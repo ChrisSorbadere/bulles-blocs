@@ -72,13 +72,14 @@ const Pave=(()=>{
   let G=null,sel=[],drag=false,moved=false,flash=null,flashT=0,note='',noteT=0,showPath=null,busy=false,W=300,H=300,cell=50,gap=6,ox=0,oy=0;
   const N=()=>G?G.size:size;
   const exportCh=()=>store.get('bb.pavCh',[]);
-  window._pave={export:()=>exportCh().slice(-6)};
+  window._pave={export:()=>exportCh().slice(-6),live:()=>L};
 
   function msg(t){msgEl.textContent=t}
   function status(){if(!G){msg('');return}
     if(noteT>0&&note){msg(note);return}
-    const who=G.mode==='duo'?G.res.length?other()+' · ':me()+' · ':G.mode==='ch'?'Défi · ':'';
-    if(G.phase==='play')msg(who+'⏱ '+fmt(G.left)+' · '+sc(G.score,G.rule)+(G.rule!=='mot'?' · '+sc(G.found.length,'mot'):''));
+    const who=G.mode==='duo'?G.res.length?other()+' · ':me()+' · ':G.mode==='ch'?'Défi · ':G.mode==='live'?'⚡ ':'';
+    if(G.phase==='play'&&G.mode==='live')msg(who+fmt(G.left)+' · '+sc(G.score,G.rule)+' · '+other()+' '+(opp?opp.off?'a abandonné':sc(opp.sc||0,G.rule):'…'));
+    else if(G.phase==='play')msg(who+'⏱ '+fmt(G.left)+' · '+sc(G.score,G.rule)+(G.rule!=='mot'?' · '+sc(G.found.length,'mot'):''));
     else if(G.phase==='end')msg('Touche un mot pour le voir dans la grille');
     else msg('')}
   function wordOf(path){return path.map(i=>cellTxt(G.cells[i])).join('')}
@@ -99,9 +100,9 @@ const Pave=(()=>{
   async function start(mode,opt){opt=opt||{};const l=opt.lang||lang,n=opt.size||size,d=opt.dur||dur,seed=opt.seed||(1+Math.floor(Math.random()*2e9));
     let D;try{D=await load_(l)}catch(e){msg('Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.');return}
     const g=makeGrid(D,l,n,seed);
-    G={mode,seed,lang:l,size:n,dur:d,rule:RN[opt.rule]?opt.rule:rule,cells:g.cells,all:g.all,found:[],score:0,left:d,phase:'play',res:[],ch:opt.ch||null};
+    G={mode,seed,lang:l,size:n,dur:d,rule:RN[opt.rule]?opt.rule:rule,cells:g.cells,all:g.all,found:[],score:0,left:d,phase:opt.phase||'play',res:[],ch:opt.ch||null};
     langSel.value=l;sizeSel.value=String(n);durSel.value=String(d);
-    sel=[];showPath=null;flash=null;ov.hidden=true;resize();ui();snd(3)}
+    sel=[];showPath=null;flash=null;if(!opt.phase){ov.hidden=true;snd(3)}resize();ui()}
   function finish(){const res={p:G.mode==='duo'&&G.res.length?other():me(),found:G.found.slice(),score:G.score};
     const longest=G.found.reduce((m,w)=>Math.max(m,w.length),0);
     if(G.mode==='duo'&&!G.res.length){G.res.push(res);G.found=[];G.score=0;G.left=G.dur;G.phase='wait';sel=[];ui();
@@ -109,6 +110,7 @@ const Pave=(()=>{
     if(res.p===me()){window._duel&&window._duel.report('pavN',res.found.length,'inc');if(longest)window._duel&&window._duel.report('pavL',longest,'hi');
       const k=G.size+'-'+G.dur+'-'+G.rule,b=store.get('bb.pavBest',{});if(res.score>(b[k]||0)){b[k]=res.score;store.set('bb.pavBest',b);res.rec=true}}
     G.res.push(res);G.phase='end';sel=[];flash=null;flashT=0;snd(2);
+    if(G.mode==='live'){liveEnd(res);return}
     if(G.mode==='duo'){const[a,b]=G.res;G.found=a.found;G.cmp=b.found;const win=a.score===b.score?'Égalité !':(a.score>b.score?a.p:b.p)+' gagne !';
       if(a.score>b.score)window._duel&&window._duel.report('pavW',1,'inc');
       ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+sc(a.score,G.rule)+' · '+b.p+' : '+sc(b.score,G.rule),'Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur,rule:G.rule}),null));return}
@@ -131,6 +133,53 @@ const Pave=(()=>{
     for(const m of mine()){const o=theirs(r).find(x=>x.id===m.id);if(o&&m.s>o.s&&!won.includes(m.id)){won.push(m.id);ch=true;window._duel&&window._duel.report('pavW',1,'inc')}}
     if(ch){store.set('bb.pavWon',won.slice(-40));Duel.push().catch(()=>{})}}
   const cr=c=>RN[c.r]?c.r:'bon';
+  /* ---------- défi en direct : invitation, départ synchronisé, score de l'autre ---------- */
+  // L = mon état publié dans le résumé du Duel (champ pavLive) : {id, by, lang, size, dur, rule, seed, st, start, sc, n, fin, w}
+  // st : inv (invitation) · ready (invitée prête) · no (refus) · go (départ fixé) · end (score final) · off (annulé)
+  let L=null,LP=null,opp=null,off=0,inflight=false,pollT=0,invShown=null,endT=0,cdLast=-1;const declined=new Set();
+  const sNow=()=>Date.now()+off;
+  function theirL(r){const o=r&&r[other()];if(!o||!o.d||!o.d.pavLive)return null;const x=o.d.pavLive;x._fresh=o.t&&sNow()-Date.parse(o.t)<60000;return x}
+  async function poll(){if(inflight)return;inflight=true;try{const t0=Date.now(),r=await Duel.fetchAll(),t1=Date.now();
+      const m=r&&r[me()];if(m&&m.t){const d=Date.parse(m.t)-(t0+t1)/2;off=Math.abs(d)>2500?d:0}onRemote(r)}catch(e){}finally{inflight=false}}
+  const pushNow=()=>Duel.push().catch(()=>{});
+  const liveTxt=x=>FLAG[x.lang]+' '+x.size+'×'+x.size+' · '+fmt(x.dur)+' · '+RN[x.rule];
+  function card(h){ov.innerHTML='<div class="card">'+h+'</div>';ov.hidden=false}
+  async function liveHost(){L={id:Date.now(),by:me(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
+    await start('live',{lang,size,dur,rule,seed:L.seed,phase:'count'});if(!G)return;
+    card(`<h2>⚡ Défi en direct</h2><p>${liveTxt(L)}</p><p class="tdet">En attente de ${other()}…</p><p><small>${other()} doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes.</small></p><div class="brow"><button class="btn alt" id="pav-lx">Annuler</button></div>`);
+    $('#pav-lx').onclick=()=>{liveStop();G=null;ui();menu()};pollT=0;poll()}
+  function liveStop(){if(L&&L.st!=='end'){L.st='off';pushNow()}LP=null}
+  function invite(x){invShown=x.id;card(`<h2>⚡ ${other()} t’invite</h2><p>${liveTxt(x)}</p><p><small>La partie démarre en même temps sur les deux téléphones.</small></p><div class="brow"><button class="btn" id="pav-ly">Je suis prêt·e</button><button class="btn alt" id="pav-ln">Pas maintenant</button></div>`);
+    $('#pav-ly').onclick=async()=>{L={id:x.id,by:x.by,lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,st:'ready'};LP='guest';
+      await start('live',{lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,phase:'count'});if(!G)return;
+      card(`<h2>⚡ Prêt·e !</h2><p>${liveTxt(x)}</p><p class="tdet">Départ dans quelques secondes…</p>`);pushNow().then(poll)};
+    $('#pav-ln').onclick=()=>{declined.add(x.id);L={id:x.id,by:x.by,st:'no'};LP=null;pushNow();invShown=null;menu()}}
+  function go(startS){L.start=startS;L.st='go';G.t0=startS-off;cdLast=-1;card('<h2>⚡ Départ dans</h2><p class="pcd" id="pav-cd"></p>')}
+  function onRemote(r){const O=theirL(r);
+    if(!LP){ // à l'écoute d'une invitation
+      if(O&&O.st==='inv'&&O.by===other()&&O._fresh&&!declined.has(O.id)&&invShown!==O.id){if(!G||G.phase!=='play')invite(O);else{note='⚡ '+other()+' t’invite (menu ☰)';noteT=6;status()}}
+      if(invShown&&(!O||O.id!==invShown||O.st!=='inv')&&!LP){invShown=null;if(!ov.hidden&&$('#pav-ly'))menu()}
+      return}
+    if(!G||!L)return;const same=O&&O.id===L.id;
+    if(LP==='host'&&L.st==='inv'&&same){if(O.st==='ready'){go(sNow()+6000);pushNow()}
+      else if(O.st==='no'){LP=null;L.st='off';G=null;ui();card(`<h2>${other()} ne peut pas jouer maintenant</h2><div class="brow"><button class="btn" id="pav-lm">Menu</button></div>`);$('#pav-lm').onclick=menu}}
+    else if(LP==='guest'&&L.st==='ready'&&same){if(O.st==='go'&&O.start)go(O.start);else if(O.st==='off'){LP=null;G=null;ui();card(`<h2>Défi annulé par ${other()}</h2><div class="brow"><button class="btn" id="pav-lm">Menu</button></div>`);$('#pav-lm').onclick=menu}}
+    if(same&&G&&G.mode==='live'){opp={sc:O.st==='end'?O.fin:O.sc,off:O.st==='off'};if(G.phase==='play')status()}
+    if(same&&L.st==='end'&&LP==='end'&&(O.st==='end'||O.st==='off'))liveResult(O)}
+  function liveFrame(dt){if(!G||G.mode!=='live'||!LP){if(!LP&&!(G&&G.phase==='play')&&watching){pollT-=dt;if(pollT<=0){pollT=5;poll()}}return}
+    if(G.phase==='count'&&L.st==='go'){const r=(G.t0-Date.now())/1000;const c=Math.ceil(r);if(c!==cdLast){cdLast=c;const e=$('#pav-cd');if(e)e.textContent=c>0?c:'';if(c>0)snd(5)}
+      if(r<=0){G.phase='play';ov.hidden=true;snd(3);ui()}}
+    pollT-=dt;if(pollT<=0){pollT=G.phase==='play'?8:2.5;if(L.st!=='go'||G.phase==='play')poll()}
+    if(LP==='end'&&Date.now()-endT>45000){LP=null;liveResult(null)}}
+  let watching=false;
+  function liveEnd(res){L.st='end';L.fin=res.score;L.n=res.found.length;L.w=res.found.join(' ').slice(0,1200);LP='end';endT=Date.now();pollT=1;
+    const list=exportCh().filter(x=>x.id!==L.id);list.push({id:L.id,by:L.by,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:L.w});store.set('bb.pavCh',list.slice(-8));
+    ui();card(`<h2>Temps écoulé !</h2><p>${me()} : ${sc(res.score,G.rule)}</p><p class="tdet">En attente du score de ${other()}…</p>`);pushNow()}
+  function liveResult(O){LP=null;ov.hidden=true;const mine=G.res[0];
+    if(!O||O.st==='off'){Celebrate.ask('Temps écoulé !',me()+' : '+sc(mine.score,G.rule)+'. '+other()+' n’a pas envoyé son score.','Voir les mots','Menu',null,menu);return}
+    G.cmp=O.w?O.w.split(' '):[];ui();settle(store.get('bb.duelCache',{}));
+    const t=mine.score===O.fin?'Égalité !':mine.score>O.fin?'Tu gagnes le défi !':other()+' gagne le défi';
+    Celebrate.run(mine.score>O.fin?'fireworks':'confetti',t,()=>Celebrate.ask(t,me()+' : '+sc(mine.score,G.rule)+' · '+other()+' : '+sc(O.fin,G.rule),'Voir les mots','Menu',null,menu))}
   const chTxt=c=>FLAG[c.lang]+' '+c.size+'×'+c.size+' · '+fmt(c.dur)+' · '+RN[cr(c)];
   function menu(){const r=store.get('bb.duelCache',{}),P=pending(r);settle(r);langSel.value=lang;sizeSel.value=String(size);durSel.value=String(dur);
     const done=mine().map(m=>({m,o:theirs(r).find(x=>x.id===m.id)})).filter(x=>x.o).slice(-4).reverse();
@@ -138,18 +187,18 @@ const Pave=(()=>{
     let h=`<div class="card bsum"><h2>Pavé</h2><p>Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.</p>
       <p class="tdet">${FLAG[lang]} ${LN[lang]} · ${size}×${size} · ${fmt(dur)} <small>(à régler en haut)</small></p>
       <p class="tdet">Victoire au nombre de :</p><div class="brow prule">${Object.keys(RN).map(k=>`<button class="btn${k===rule?'':' alt'}" data-r="${k}">${RN[k]}</button>`).join('')}</div><p class="tdet"><small>${RX[rule]}</small></p>
-      <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button><button class="btn" data-m="duo">👥 À deux sur ce téléphone</button><button class="btn" data-m="ch">📱📱 Défier ${other()} (deux téléphones)</button></div>`;
+      <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button><button class="btn" data-m="duo">👥 À deux sur ce téléphone</button><button class="btn" data-m="live">⚡ Défi en direct avec ${other()}</button><button class="btn" data-m="ch">📩 Défi en différé avec ${other()}</button></div>`;
     if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
     if(wait.length)h+=`<p class="tdet">En attente de ${other()}</p>`+wait.map(m=>`<p>${chTxt(m)} · toi : ${sc(m.s,cr(m))}</p>`).join('');
     if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${other()}</p>`).join('');
     h+=`<div class="brow"><button class="btn alt" id="pav-sync">🔄 Actualiser</button>${G&&G.phase!=='menu'?'<button class="btn alt" id="pav-close">Fermer</button>':''}</div></div>`;
     ov.innerHTML=h;ov.hidden=false;
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
-    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
+    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
     ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by}})});
     $('#pav-sync').onclick=async()=>{$('#pav-sync').textContent='…';try{await Duel.sync()}catch(e){}menu()};
     const cl=$('#pav-close');if(cl)cl.onclick=()=>{ov.hidden=true}}
-  $('#pav-menu').onclick=()=>{if(G&&G.phase==='play')Celebrate.ask('Abandonner la partie ?','La grille en cours sera perdue.','Abandonner','Continuer',()=>{G=null;ui();menu()},null);else menu()};
+  $('#pav-menu').onclick=()=>{if(G&&G.phase==='play')Celebrate.ask('Abandonner la partie ?','La grille en cours sera perdue.','Abandonner','Continuer',()=>{if(G&&G.mode==='live')liveStop();G=null;ui();menu()},null);else menu()};
   langSel.onchange=()=>{lang=langSel.value;store.set('bb.pavLang',lang);langSel.blur();dict(lang).catch(()=>{});if(!ov.hidden)menu()};
   sizeSel.onchange=()=>{size=+sizeSel.value;store.set('bb.pavSize',size);sizeSel.blur();if(!ov.hidden)menu()};
   durSel.onchange=()=>{dur=+durSel.value;store.set('bb.pavDur',dur);durSel.blur();if(!ov.hidden)menu()};
@@ -163,7 +212,7 @@ const Pave=(()=>{
   function submit(){if(!G||G.phase!=='play'){sel=[];return}const path=sel;sel=[];if(path.length<1)return;const w=wordOf(path);
     if(w.length<3){flash={w,k:'bad'};flashT=1.2}
     else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=1;snd(4)}
-    else if(G.all.has(w)||has(DICT[G.lang],w)){const p=val(w,G.rule);G.found.push(w);G.score+=p;flash={w,k:'good',p,path};flashT=.8;snd(1,w.length)}
+    else if(G.all.has(w)||has(DICT[G.lang],w)){const p=val(w,G.rule);G.found.push(w);G.score+=p;if(G.mode==='live'&&L){L.sc=G.score;L.n=G.found.length}flash={w,k:'good',p,path};flashT=.8;snd(1,w.length)}
     else{flash={w,k:'bad',path};flashT=1.5;snd(4)}
     ui()}
   cv.addEventListener('pointerdown',e=>{if(!G||G.phase!=='play'||Celebrate.active())return;const[x,y]=pos(e),i=hit(x,y);if(i<0)return;
@@ -182,10 +231,11 @@ const Pave=(()=>{
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   const ctr=i=>{const n=N(),s=cell+gap;return[ox+(i%n)*s+cell/2,oy+Math.floor(i/n)*s+cell/2]};
   function frame(dt){if(flashT>0){flashT-=dt;if(flashT<=0){flash=null;renderWord()}}if(noteT>0){noteT-=dt;if(noteT<=0)status()}
-    if(G&&G.phase==='play'&&!busy){const s0=Math.ceil(G.left);G.left-=dt;if(Math.ceil(G.left)!==s0){status();if(G.left<=10&&G.left>0)snd(5)}if(G.left<=0){G.left=0;finish()}}
+    liveFrame(dt);
+    if(G&&G.phase==='play'&&!busy){const s0=Math.ceil(G.left);G.left=G.mode==='live'?G.dur-(Date.now()-G.t0)/1000:G.left-dt;if(Math.ceil(G.left)!==s0){status();if(G.left<=10&&G.left>0)snd(5)}if(G.left<=0){G.left=0;finish()}}
     const k=DPR();ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,H);const n=N();
     const S=n*cell+(n-1)*gap;rr(ox-gap,oy-gap,S+2*gap,S+2*gap,14);ctx.fillStyle='#0e1530';ctx.fill();
-    const hide=!G||G.phase==='wait'||G.phase==='menu';
+    const hide=!G||G.phase==='wait'||G.phase==='menu'||G.phase==='count';
     const fp=flash&&flashT>0&&flash.path?flash.path:showPath&&G&&G.phase==='end'?showPath.p:null;
     const col=flash&&flashT>0?({good:'#4fd67a',dup:'#ffc54d',bad:'#ff5d6c'})[flash.k]:'#35b9f2';
     const on=new Set(sel.length?sel:fp||[]);
@@ -206,13 +256,13 @@ const Pave=(()=>{
     v.gain.setValueAtTime(.0001,t0);v.gain.exponentialRampToValueAtTime(k===0?.03:k===4?.025:.07,t0+.01);v.gain.exponentialRampToValueAtTime(.0001,t0+(k===1?.22:.12));o.connect(v).connect(AC.destination);o.start(t0);o.stop(t0+.25)}catch(e){}}
 
   /* ---------- sauvegarde ---------- */
-  function save(){if(!G||G.phase==='end')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,rule:G.rule,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch}}
+  function save(){if(!G||G.phase==='end'||G.mode==='live')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,rule:G.rule,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch}}
   async function load(o){if(!o||!LN[o.lang]||!(o.size===5||o.size===6)||!o.seed)return;try{await start(o.mode,{lang:o.lang,size:o.size,dur:o.dur,rule:o.rule||'bon',seed:o.seed,ch:o.ch})}catch(e){return}
     Object.assign(G,{found:o.found||[],score:o.score||0,left:o.left>0?o.left:G.dur,res:o.res||[],phase:o.phase==='wait'?'wait':'play'});
     if(G.phase==='wait')waitCard();ui()}
-  function enter(){resize();dict(lang).catch(()=>{});if(!G)menu();
+  function enter(){watching=true;pollT=0;resize();dict(lang).catch(()=>{});if(!G)menu();
     Duel.sync().then(()=>{if(!ov.hidden&&$('#pav-sync')&&(!G||G.phase!=='play'))menu()}).catch(()=>{})}
   ui();
-  return{frame,resize,save,load,enter,pause(){},resume(){},
-    sub:()=>{const P=pending(store.get('bb.duelCache',{}));if(P.length)return'⚔️ Défi de '+other()+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
+  return{frame,resize,save,load,enter,pause(){watching=false},resume(){watching=true},
+    sub:()=>{const O=theirL(store.get('bb.duelCache',{}));if(O&&O.st==='inv'&&O._fresh&&!declined.has(O.id))return'⚡ '+other()+' t’invite !';const P=pending(store.get('bb.duelCache',{}));if(P.length)return'⚔️ Défi de '+other()+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
 })();

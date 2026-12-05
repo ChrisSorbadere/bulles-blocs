@@ -64,6 +64,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Pavé : seul, à deux sur un téléphone (même grille à tour de rôle) ou défi sur deux téléphones (même graine,
   résultats échangés via la synchro du Duel, champ `pavC` du résumé) ; revue de tous les mots + lien définition ;
   victoire au nombre de mots, de lettres (défaut) ou bonus mots longs (`bb.pavRule`, mémorisée dans chaque défi) ;
+  défi en direct : invitation + départ synchronisé (champ `pavLive` du résumé, sondage du Duel toutes les 2,5 s,
+  puis 8 s en jeu avec score de l'autre ; horloge corrigée si écart > 2,5 s avec l'heure du serveur) ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
