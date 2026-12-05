@@ -1,0 +1,66 @@
+# Mes jeux (bulles-blocs) — notes pour Claude
+
+PWA de jeux pour Chris (FR) et Blanca (ES/EN). Publiée sur GitHub Pages :
+https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWABuilder.
+
+## Façon de travailler avec Chris
+- Français, tutoiement, concis. Travailler en silence ; message final court : ce qui a été fait + quoi tester.
+- Quand il pose une question ou signale un problème : analyser, proposer, **demander avant de coder**.
+- Options de questions à choix multiples : courtes.
+- Ne jamais committer le keystore de signature APK ni son mot de passe (dépôt public).
+- Commits : message en français, puis les lignes d'attribution demandées par la session.
+
+## Structure
+- `index.html` : tout le cœur (CSS, markup de chaque jeu dans `#g-<clé>`, scripts inline des jeux
+  historiques, navigation, duel, i18n, Celebrate, PlayTime).
+- Un fichier JS par jeu récent, chargé en script classique, exposant un module
+  `{frame, resize, save, load, pause, resume, enter?, sub}` :
+  `mots.js` (Words : Mot du jour + modes Soupe et Mots croisés), `sopa.js` (Soupe de lettres),
+  `croises.js` (Mots croisés), `points.js` (Dots), `trace.js` (Planck, `planck.min.js`),
+  `batailles.js`, `fusion.js` (2048), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
+- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,dot,fus,tar,bat,trc}` dans index.html.
+- Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
+  déf jeu de mots, emoji, rare]`), `gems/` (sprites).
+- `apps-script/duel.gs` : back-end Google Apps Script du duel Chris/Blanca.
+- `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
+
+## Ajouter ou modifier un jeu — checklist
+1. Markup dans `#g-<clé>` + CSS dans index.html ; `<script src>` ; entrée dans `GAMES` et dans l'accueil.
+2. Stockage : `store.get/set('bb.xxx')` ; sauvegarde de partie via `save()/load()` (clé `bb.save.<clé>`).
+3. Duel : `window._duel.report(clé, val, 'hi'|'inc')` ; ajouter la ligne dans `ROWS`, le champ
+   dans le résumé (`xxx:V.xxx||0`) et **chaque nouvelle clé `bb.*` dans la regex `GAME_KEYS`**.
+4. Traductions EN : dictionnaire exact `D` + regex `F` dans index.html (texte FR = source).
+5. Fins de partie : `Celebrate.run(kind,title,cb)` / `Celebrate.ask(titre,sous-titre,oui,non,onOui,onNon)`.
+6. Ajouter les nouveaux fichiers à `FILES` dans `sw.js` et **incrémenter le cache à chaque commit** :
+   `v=$(grep -o "bulles-blocs-v[0-9]*" sw.js | grep -o "[0-9]*$") && sed -i "s/bulles-blocs-v$v/bulles-blocs-v$((v+1))/" sw.js`
+7. Vérifier à 360 px de large (téléphone).
+
+## Tests
+- Serveur : `python3 -m http.server 8765` dans le dépôt (en tâche de fond).
+- Playwright (Chromium préinstallé), viewport 360×760. Cacher `#ask` (dialogue PlayTime) avant de cliquer ;
+  attention aux overlays Celebrate qui interceptent les clics.
+- Mettre `bb.me` dans localStorage pour passer l'écran d'identité.
+
+## Calibrage de la difficulté (dossier `tools/`)
+- Points : `points.js` garde un crochet permanent `Dots._sim` ; `tools/dotbot2.js` (bot) +
+  `tools/dotcal2.py A B` → `tools/dotcal_A.json`. Coups = p70 du bot (p55 environ pour les niveaux
+  multiples de 10), bornés 10–70, recopiés dans la table `MOVES`. Niveaux trop durs : re-tirage via `RS`.
+- Batailles : `tools/batbot2.js` + `tools/batcal2.py` règlent `ENEMY_K` ; ils exigent un crochet `_sim`
+  temporaire dans batailles.js (à ajouter, puis à retirer avant commit).
+- Trace : solutions stockées (`SOL`) rejouées avec tolérance pour vérifier chaque niveau.
+- Lancer 4 calibrages en parallèle par tranches de niveaux.
+
+## État des jeux (déc. 2026)
+- Trace : 6 mondes + Atelier, Fête foraine, Espace ; épingle ; défis 🎖 ; défi du jour ; mode encre illimitée.
+- Batailles : plan d'ordres, 7 missions, 8 terrains, campagne en carte, ennemi vivant, ordres Tenir / Attendre puis charger.
+- Mots : Mot du jour ; Soupe (du jour, libre, parcours 36 niveaux, contre-la-montre, mot mystère, emoji) ;
+  Mots croisés (du jour en force 3, libres forces 1 à 5, emoji en forces 1–2).
+- Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
+  défi du jour, boosters.
+
+## Idées en attente (non demandées)
+- Points : points entrant par les côtés.
+- Revue de 2048 (Fusion).
+- Trace : éditeur de niveaux, nouvelles mécaniques.
+- Mots croisés : relecture des définitions ES/EN par Blanca ; grilles plus denses (générateur glouton ≈ 58 % de cases).
+- Variété/rejouabilité pour Dames, Billard, Yams, Tarot.
