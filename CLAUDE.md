@@ -16,11 +16,17 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Un fichier JS par jeu récent, chargé en script classique, exposant un module
   `{frame, resize, save, load, pause, resume, enter?, sub}` :
   `mots.js` (Words : Mot du jour + modes Soupe et Mots croisés), `sopa.js` (Soupe de lettres),
+  `pave.js` (Pavé : mots à relier dans une grille 5×5 / 6×6),
   `croises.js` (Mots croisés), `points.js` (Dots), `trace.js` (Planck, `planck.min.js`),
   `batailles.js`, `fusion.js` (2048), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
-- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,dot,fus,tar,bat,trc}` dans index.html.
+- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,tar,bat,trc}` dans index.html.
 - Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
   déf jeu de mots, emoji, rare]`), `gems/` (sprites).
+- `pave-xx.txt` : dictionnaires du Pavé (FR 409 k, ES 713 k, EN 272 k formes fléchies, majuscules sans accents,
+  Ñ gardé en espagnol), codés par préfixe commun (lettre A–P = longueur du préfixe repris du mot précédent).
+  Sources : listes Letterpress (npm `an-array-of-*-words`, `word-list`) ∪ Hunspell développé (Grammalecte FR,
+  RLA-ES) filtré (sigles, unités, abréviations). Régénérer : `tools/pave-dico/` (`npm i` des paquets cités,
+  `node expand.js node_modules/dictionary-fr > hs-fr.txt` (idem es), puis `node build.js`).
 - `apps-script/duel.gs` : back-end Google Apps Script du duel Chris/Blanca.
 - `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
 
@@ -55,6 +61,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Batailles : plan d'ordres, 7 missions, 8 terrains, campagne en carte, ennemi vivant, ordres Tenir / Attendre puis charger.
 - Mots : Mot du jour ; Soupe (du jour, libre, parcours 36 niveaux, contre-la-montre, mot mystère, emoji) ;
   Mots croisés (du jour en force 3, libres forces 1 à 5, emoji en forces 1–2).
+- Pavé : seul, à deux sur un téléphone (même grille à tour de rôle) ou défi sur deux téléphones (même graine,
+  résultats échangés via la synchro du Duel, champ `pavC` du résumé) ; revue de tous les mots + lien définition.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
 
