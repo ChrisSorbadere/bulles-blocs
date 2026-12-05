@@ -295,7 +295,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .plist .pw.ok{color:#cfeedd;background:#1f5a3a}.plist .pw.o{border-color:#b77bff}.plist .pw.cur{outline:2px solid var(--gold)}
 .plist .plh{width:100%;margin:0;text-align:center;font-size:.8rem;color:var(--muted)}.plist .pk.o{color:#b77bff}.plist .pk.ok{color:#4fd67a}
 #pav-def{width:100%;text-align:center;font-size:.85rem;color:var(--gold)}
-#pav-ov .brow.col .btn{width:100%}
+#pav-ov .brow.col .btn{width:100%}#pav-ov .prule{flex-wrap:nowrap}#pav-ov .prule .btn{flex:1;padding-left:6px;padding-right:6px}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
 </style>
 </head>
@@ -620,6 +620,7 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    'Victoire au nombre de :':'Win by number of:','Lettres':'Letters','Bonus':'Bonus','Mots : chaque mot vaut 1 point.':'Words: each word scores 1 point.','Lettres : chaque mot vaut son nombre de lettres.':'Letters: each word scores its number of letters.','Bonus : les mots longs rapportent beaucoup plus (3 lettres 1 pt, 5 lettres 3, 8 lettres 10…).':'Bonus: long words score much more (3 letters 1 pt, 5 letters 3, 8 letters 10…).',
     'Pavé':'Word Grid','Taille de la grille':'Grid size','Durée':'Duration','Menu du jeu':'Game menu','Menu':'Menu','Touche un mot pour le voir dans la grille':'Tap a word to see it in the grid','Chargement du dictionnaire…':'Loading dictionary…','Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.':'Dictionary unavailable offline. Open this game once while online.','C’est parti':'Let’s go','Plus tard':'Later','Égalité !':'Draw!','Revanche':'Rematch','Voir les mots':'See the words','Envoi du résultat…':'Sending result…','Tu gagnes le défi !':'You win the challenge!','Défi envoyé':'Challenge sent','Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.':'Link neighbouring letters (diagonals too) to make words of 3 letters or more. Each tile can be used only once per word.','(à régler en haut)':'(set at the top)','🙂 Seul':'🙂 Solo','👥 À deux sur ce téléphone':'👥 Two players on this phone','🔄 Actualiser':'🔄 Refresh','Derniers défis':'Recent challenges','Abandonner la partie ?':'Abandon the game?','La grille en cours sera perdue.':'The current grid will be lost.','Abandonner':'Abandon','Plus long mot trouvé (lettres)':'Longest word found (letters)','Mots trouvés (total)':'Words found (total)','Défis gagnés':'Challenges won',
     'Accueil':'Home','Annuler (3 par donne)':'Undo (3 per deal)','Annuler le dernier coup':'Undo last move','Blocs':'Blocks','Bulles':'Bubbles',
     'Carte':'Map','Carte des mondes':'World map','Carte des niveaux':'Level map','Chris contre Blanca, jeu par jeu':'Chris vs Blanca, game by game',
@@ -749,13 +750,14 @@ const I18N=(()=>{
   const COLN={'cœurs':'hearts','étoiles':'stars','lunes':'moons','feuilles':'leaves','gouttes':'drops','hexagones':'hexagons'};
   const pl=(n,w)=>n+' '+w+(+n>1?'s':'');
   const F=[
-    [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/ pts · (\d+) mots$/g,' pts · $1 words'],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
-    [/^(\S+) : (\d+) pts · (\d+) mots\. Passe le téléphone à (\S+)\.$/g,'$1: $2 pts · $3 words. Pass the phone to $4.'],[/^(Chris|Blanca) gagne !$/g,'$1 wins!'],
-    [/^(\S+) : (\d+) pts \((\d+) mots\) · (\S+) : (\d+) pts \((\d+) mots\)$/g,'$1: $2 pts ($3 words) · $4: $5 pts ($6 words)'],[/^(Chris|Blanca) gagne le défi$/g,'$1 wins the challenge'],
-    [/^(Chris|Blanca) : (\d+) pts · (Chris|Blanca) : (\d+) pts$/g,'$1: $2 pts · $3: $4 pts'],[/^Ton score : (\d+) pts · (\d+) mots\. (\S+) va jouer la même grille\.$/g,'Your score: $1 pts · $2 words. $3 will play the same grid.'],
-    [/^(\d+) mots sur (\d+) possibles · record (\d+)$/g,'$1 words out of $2 possible · best $3'],[/^Au tour de (\S+)$/g,'$1’s turn'],[/^Même grille, ([\d:]+) pour trouver le plus de mots\.$/g,'Same grid, $1 to find as many words as you can.'],
-    [/^📱📱 Défier (\S+) \(deux téléphones\)$/g,'📱📱 Challenge $1 (two phones)'],[/^Défis de (\S+) à relever$/g,'$1’s challenges to take on'],[/^⚔️ (.+) · (Chris|Blanca) : (\d+) pts$/g,'⚔️ $1 · $2: $3 pts'],
-    [/^En attente de (\S+)$/g,'Waiting for $1'],[/ · toi : (\d+) pts$/g,' · you: $1 pts'],[/^⚔️ Défi de (\S+) à relever$/g,'⚔️ Challenge from $1 waiting'],[/×(\d) · record (\d+)$/g,'×$1 · best $2'],
+    [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
+    [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca) gagne le défi$/g,'$1 wins the challenge'],
+    [/^Ton score : (.+)\. (\S+) va jouer la même grille\.$/g,'Your score: $1. $2 will play the same grid.'],[/^(\d+) mots sur (\d+) · /g,'$1 words out of $2 · '],
+    [/^Au tour de (\S+)$/g,'$1’s turn'],[/^Même grille, ([\d:]+) pour trouver le plus de mots\.$/g,'Same grid, $1 to find as many words as you can.'],
+    [/^📱📱 Défier (\S+) \(deux téléphones\)$/g,'📱📱 Challenge $1 (two phones)'],[/^Défis de (\S+) à relever$/g,'$1’s challenges to take on'],
+    [/^En attente de (\S+)$/g,'Waiting for $1'],[/ · toi : /g,' · you: '],[/^⚔️ Défi de (\S+) à relever$/g,'⚔️ Challenge from $1 waiting'],
+    [/ · Lettres · /g,' · Letters · '],[/ · Mots · /g,' · Words · '],[/ · Lettres$/g,' · Letters'],[/ · Mots$/g,' · Words'],
+    [/(Chris|Blanca) : /g,'$1: '],[/ · record (\d+ (?:lettres|pts|mots?))$/g,' · best $1'],
     [/Niveau (\d+) réussi !/g,'Level $1 complete!'],[/Continuer : niveau (\d+)/g,'Continue: level $1'],[/Niv\. (\d+)/g,'Lvl $1'],
     [/ · difficile/g,' · hard'],[/Coups restants : /g,'Moves left: '],[/ · 🎁 bonus gagné : /g,' · 🎁 booster earned: '],
     [/Plus de coups\. Objectif : /g,'Out of moves. Goal: '],[/Plus de place\. Objectif : /g,'No more room. Goal: '],
@@ -821,7 +823,9 @@ const I18N=(()=>{
     [/ · petit au bout /g,' · petit au bout '],[/ · poignée /g,' · handful '],[/ · chelem /g,' · slam '],[/^Base /g,'Base '],[/^Tu finis (\d)ᵉ$/g,(m,a)=>'You finish '+a+(a==='2'?'nd':a==='3'?'rd':'th')],
     [/^Fort · /g,'Strong · '],[/^Normal · /g,'Normal · '],[/ parties? gagnées?$/g,m=>m.includes('parties')?' games won':' game won'],
     [/^Dé (\d)( \(gardé\))?$/g,(m,a,b)=>'Die '+a+(b?' (kept)':'')],
-    [/Marteau/g,'Hammer'],[/Échange libre/g,'Free swap'],[/\+5 coups/g,'+5 moves'],[/Mélange/g,'Shuffle']];
+    [/Marteau/g,'Hammer'],[/Échange libre/g,'Free swap'],[/\+5 coups/g,'+5 moves'],[/Mélange/g,'Shuffle'],
+    [/(\d+) lettres\b/g,'$1 letters'],[/(\d+) mots\b/g,'$1 words'],[/\b1 mot\b/g,'1 word'],
+  ];
   const WRE=new RegExp(Object.keys(WORLD).join('|'),'g'),FRE=new RegExp('\\b('+Object.keys(FEAT).join('|')+')\\b','g'),CRE=new RegExp(' ('+Object.keys(COLN).join('|')+')$','g');
   const memo=new Map();
   function tr(s){if(lang!=='en'||!s||typeof s!=='string'||!/[A-Za-zÀ-ÿ]/.test(s))return s;

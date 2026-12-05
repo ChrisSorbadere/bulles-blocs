@@ -62,7 +62,9 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Mots : Mot du jour ; Soupe (du jour, libre, parcours 36 niveaux, contre-la-montre, mot mystère, emoji) ;
   Mots croisés (du jour en force 3, libres forces 1 à 5, emoji en forces 1–2).
 - Pavé : seul, à deux sur un téléphone (même grille à tour de rôle) ou défi sur deux téléphones (même graine,
-  résultats échangés via la synchro du Duel, champ `pavC` du résumé) ; revue de tous les mots + lien définition.
+  résultats échangés via la synchro du Duel, champ `pavC` du résumé) ; revue de tous les mots + lien définition ;
+  victoire au nombre de mots, de lettres (défaut) ou bonus mots longs (`bb.pavRule`, mémorisée dans chaque défi) ;
+  saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
 

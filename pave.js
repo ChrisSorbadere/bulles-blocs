@@ -11,11 +11,19 @@ const Pave=(()=>{
   const VOW=new Set(['A','E','I','O','U']),RARE=new Set(['K','W','X','Y','Z','J','Q','Ñ']);
   const MINW={5:120,6:250};
   const pts=n=>n<=3?1:n===4?2:n===5?3:n===6?5:n===7?7:10+(n-8)*3;
+  // Règle de victoire : mot (1 par mot), let (nombre de lettres), bon (bonus mots longs)
+  const RN={mot:'Mots',let:'Lettres',bon:'Bonus'};
+  const RX={mot:'Mots : chaque mot vaut 1 point.',let:'Lettres : chaque mot vaut son nombre de lettres.',bon:'Bonus : les mots longs rapportent beaucoup plus (3 lettres 1 pt, 5 lettres 3, 8 lettres 10…).'};
+  const val=(w,r)=>r==='mot'?1:r==='let'?w.length:pts(w.length);
+  const tot=(f,r)=>f.reduce((a,w)=>a+val(w,r),0);
+  const sc=(n,r)=>r==='mot'?n+(n>1?' mots':' mot'):r==='let'?n+' lettres':n+' pts';
+  const all3=f=>sc(f.length,'mot')+' · '+sc(tot(f,'let'),'let')+' · '+sc(tot(f,'bon'),'bon');
   const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
   const me=()=>(typeof Duel!=='undefined'&&Duel.me())||'Chris',other=()=>me()==='Blanca'?'Chris':'Blanca';
 
   let lang=store.get('bb.pavLang',null);if(!LN[lang])lang=me()==='Blanca'?'es':'fr';
   let size=store.get('bb.pavSize',5);if(size!==5&&size!==6)size=5;
+  let rule=store.get('bb.pavRule','let');if(!RN[rule])rule='let';
   let dur=store.get('bb.pavDur',180);if(![120,180,300].includes(dur))dur=180;
   langSel.innerHTML=Object.keys(LN).map(l=>`<option value="${l}">${FLAG[l]} ${LN[l]}</option>`).join('');
   langSel.value=lang;sizeSel.value=String(size);durSel.value=String(dur);
@@ -70,7 +78,7 @@ const Pave=(()=>{
   function status(){if(!G){msg('');return}
     if(noteT>0&&note){msg(note);return}
     const who=G.mode==='duo'?G.res.length?other()+' · ':me()+' · ':G.mode==='ch'?'Défi · ':'';
-    if(G.phase==='play')msg(who+'⏱ '+fmt(G.left)+' · '+G.score+' pts · '+G.found.length+' mots');
+    if(G.phase==='play')msg(who+'⏱ '+fmt(G.left)+' · '+sc(G.score,G.rule)+(G.rule!=='mot'?' · '+sc(G.found.length,'mot'):''));
     else if(G.phase==='end')msg('Touche un mot pour le voir dans la grille');
     else msg('')}
   function wordOf(path){return path.map(i=>cellTxt(G.cells[i])).join('')}
@@ -80,7 +88,7 @@ const Pave=(()=>{
     else{wordEl.textContent=G.phase==='play'?'':showPath?showPath.w:'';wordEl.className='pword'}}
   function renderList(){if(!G){listEl.innerHTML='';return}
     if(G.phase==='end'){const all=[...G.all.keys()].sort((a,b)=>b.length-a.length||a.localeCompare(b));const f=new Set(G.found),o=G.cmp?new Set(G.cmp):null;
-      listEl.innerHTML=`<p class="plh">${G.found.length} / ${all.length} mots trouvés${o?' · <span class="pk ok">■</span> '+me()+' <span class="pk o">□</span> '+other():''}</p>`+all.map(w=>`<button class="pw${f.has(w)?' ok':''}${o&&o.has(w)?' o':''}" data-w="${w}">${w}</button>`).join('');
+      listEl.innerHTML=`<p class="plh">${G.found.length} / ${all.length} mots trouvés · ${sc(tot(G.found,'let'),'let')} · ${sc(tot(G.found,'bon'),'bon')}${o?' · <span class="pk ok">■</span> '+me()+' <span class="pk o">□</span> '+other():''}</p>`+all.map(w=>`<button class="pw${f.has(w)?' ok':''}${o&&o.has(w)?' o':''}" data-w="${w}">${w}</button>`).join('');
       listEl.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;showPath={w,p:G.all.get(w)};listEl.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');
         let a=$('#pav-def');if(!a){a=document.createElement('a');a.id='pav-def';a.target='_blank';a.rel='noopener';listEl.prepend(a)}a.href=DICO[G.lang](w.toLowerCase());a.textContent='📖 '+w+' · définition';renderWord()})}
     else listEl.innerHTML=G.found.slice().reverse().map(w=>`<span class="pw ok">${w}</span>`).join('')}
@@ -91,28 +99,28 @@ const Pave=(()=>{
   async function start(mode,opt){opt=opt||{};const l=opt.lang||lang,n=opt.size||size,d=opt.dur||dur,seed=opt.seed||(1+Math.floor(Math.random()*2e9));
     let D;try{D=await load_(l)}catch(e){msg('Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.');return}
     const g=makeGrid(D,l,n,seed);
-    G={mode,seed,lang:l,size:n,dur:d,cells:g.cells,all:g.all,found:[],score:0,left:d,phase:'play',res:[],ch:opt.ch||null};
+    G={mode,seed,lang:l,size:n,dur:d,rule:RN[opt.rule]?opt.rule:rule,cells:g.cells,all:g.all,found:[],score:0,left:d,phase:'play',res:[],ch:opt.ch||null};
     langSel.value=l;sizeSel.value=String(n);durSel.value=String(d);
     sel=[];showPath=null;flash=null;ov.hidden=true;resize();ui();snd(3)}
   function finish(){const res={p:G.mode==='duo'&&G.res.length?other():me(),found:G.found.slice(),score:G.score};
     const longest=G.found.reduce((m,w)=>Math.max(m,w.length),0);
     if(G.mode==='duo'&&!G.res.length){G.res.push(res);G.found=[];G.score=0;G.left=G.dur;G.phase='wait';sel=[];ui();
-      Celebrate.ask('Temps écoulé !',me()+' : '+res.score+' pts · '+res.found.length+' mots. Passe le téléphone à '+other()+'.','C’est parti','Plus tard',()=>{G.phase='play';ui()},()=>{G.phase='wait';ui();waitCard()});return}
+      Celebrate.ask('Temps écoulé !',me()+' : '+sc(res.score,G.rule)+'. Passe le téléphone à '+other()+'.','C’est parti','Plus tard',()=>{G.phase='play';ui()},()=>{G.phase='wait';ui();waitCard()});return}
     if(res.p===me()){window._duel&&window._duel.report('pavN',res.found.length,'inc');if(longest)window._duel&&window._duel.report('pavL',longest,'hi');
-      const k=G.size+'-'+G.dur,b=store.get('bb.pavBest',{});if(res.score>(b[k]||0)){b[k]=res.score;store.set('bb.pavBest',b);res.rec=true}}
+      const k=G.size+'-'+G.dur+'-'+G.rule,b=store.get('bb.pavBest',{});if(res.score>(b[k]||0)){b[k]=res.score;store.set('bb.pavBest',b);res.rec=true}}
     G.res.push(res);G.phase='end';sel=[];flash=null;flashT=0;snd(2);
     if(G.mode==='duo'){const[a,b]=G.res;G.found=a.found;G.cmp=b.found;const win=a.score===b.score?'Égalité !':(a.score>b.score?a.p:b.p)+' gagne !';
       if(a.score>b.score)window._duel&&window._duel.report('pavW',1,'inc');
-      ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+a.score+' pts ('+a.found.length+' mots) · '+b.p+' : '+b.score+' pts ('+b.found.length+' mots)','Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur}),null));return}
+      ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+sc(a.score,G.rule)+' · '+b.p+' : '+sc(b.score,G.rule),'Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur,rule:G.rule}),null));return}
     if(G.mode==='ch'){const c=G.ch,list=exportCh().filter(x=>x.id!==c.id);
-      list.push({id:c.id,by:c.by,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
+      list.push({id:c.id,by:c.by,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
       store.set('bb.pavCh',list.slice(-8));ui();
       Celebrate.run('confetti','Temps écoulé !',async()=>{msg('Envoi du résultat…');try{await Duel.sync()}catch(e){}
         const r=store.get('bb.duelCache',{}),o=theirs(r).find(x=>x.id===c.id);
         if(o){G.cmp=o.w?o.w.split(' '):[];settle(r);ui();const t=res.score===o.s?'Égalité !':res.score>o.s?'Tu gagnes le défi !':other()+' gagne le défi';
-          Celebrate.ask(t,me()+' : '+res.score+' pts · '+other()+' : '+o.s+' pts','Voir les mots','Menu',null,menu)}
-        else{ui();Celebrate.ask('Défi envoyé','Ton score : '+res.score+' pts · '+res.found.length+' mots. '+other()+' va jouer la même grille.','Voir les mots','Menu',null,menu)}});return}
-    ui();Celebrate.run(res.rec?'fireworks':'confetti',res.rec?'Nouveau record !':'Temps écoulé !',()=>Celebrate.ask(res.score+' points',res.found.length+' mots sur '+G.all.size+' possibles · record '+(store.get('bb.pavBest',{})[G.size+'-'+G.dur]||0),'Nouvelle grille','Voir les mots',()=>start('solo'),null))}
+          Celebrate.ask(t,me()+' : '+sc(res.score,G.rule)+' · '+other()+' : '+sc(o.s,G.rule),'Voir les mots','Menu',null,menu)}
+        else{ui();Celebrate.ask('Défi envoyé','Ton score : '+sc(res.score,G.rule)+'. '+other()+' va jouer la même grille.','Voir les mots','Menu',null,menu)}});return}
+    ui();Celebrate.run(res.rec?'fireworks':'confetti',res.rec?'Nouveau record !':'Temps écoulé !',()=>Celebrate.ask(sc(res.score,G.rule),res.found.length+' mots sur '+G.all.size+' · '+sc(tot(res.found,'let'),'let')+' · '+sc(tot(res.found,'bon'),'bon')+' · record '+sc(store.get('bb.pavBest',{})[G.size+'-'+G.dur+'-'+G.rule]||0,G.rule),'Nouvelle grille','Voir les mots',()=>start('solo'),null))}
   function waitCard(){ov.innerHTML=`<div class="card"><h2>Au tour de ${other()}</h2><p>Même grille, ${fmt(G.dur)} pour trouver le plus de mots.</p><div class="brow"><button class="btn" id="pav-go">C’est parti</button></div></div>`;ov.hidden=false;$('#pav-go').onclick=()=>{ov.hidden=true;G.phase='play';ui()}}
 
   /* ---------- défis à deux téléphones (via la synchro du Duel) ---------- */
@@ -122,20 +130,23 @@ const Pave=(()=>{
   function settle(r){const won=store.get('bb.pavWon',[]);let ch=false;
     for(const m of mine()){const o=theirs(r).find(x=>x.id===m.id);if(o&&m.s>o.s&&!won.includes(m.id)){won.push(m.id);ch=true;window._duel&&window._duel.report('pavW',1,'inc')}}
     if(ch){store.set('bb.pavWon',won.slice(-40));Duel.push().catch(()=>{})}}
-  const chTxt=c=>FLAG[c.lang]+' '+c.size+'×'+c.size+' · '+fmt(c.dur);
+  const cr=c=>RN[c.r]?c.r:'bon';
+  const chTxt=c=>FLAG[c.lang]+' '+c.size+'×'+c.size+' · '+fmt(c.dur)+' · '+RN[cr(c)];
   function menu(){const r=store.get('bb.duelCache',{}),P=pending(r);settle(r);langSel.value=lang;sizeSel.value=String(size);durSel.value=String(dur);
     const done=mine().map(m=>({m,o:theirs(r).find(x=>x.id===m.id)})).filter(x=>x.o).slice(-4).reverse();
     const wait=mine().filter(m=>m.by===me()&&!theirs(r).some(x=>x.id===m.id)).slice(-3).reverse();
     let h=`<div class="card bsum"><h2>Pavé</h2><p>Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.</p>
       <p class="tdet">${FLAG[lang]} ${LN[lang]} · ${size}×${size} · ${fmt(dur)} <small>(à régler en haut)</small></p>
+      <p class="tdet">Victoire au nombre de :</p><div class="brow prule">${Object.keys(RN).map(k=>`<button class="btn${k===rule?'':' alt'}" data-r="${k}">${RN[k]}</button>`).join('')}</div><p class="tdet"><small>${RX[rule]}</small></p>
       <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button><button class="btn" data-m="duo">👥 À deux sur ce téléphone</button><button class="btn" data-m="ch">📱📱 Défier ${other()} (deux téléphones)</button></div>`;
-    if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${c.s} pts</button>`).join('')+'</div>';
-    if(wait.length)h+=`<p class="tdet">En attente de ${other()}</p>`+wait.map(m=>`<p>${chTxt(m)} · toi : ${m.s} pts</p>`).join('');
+    if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
+    if(wait.length)h+=`<p class="tdet">En attente de ${other()}</p>`+wait.map(m=>`<p>${chTxt(m)} · toi : ${sc(m.s,cr(m))}</p>`).join('');
     if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${other()}</p>`).join('');
     h+=`<div class="brow"><button class="btn alt" id="pav-sync">🔄 Actualiser</button>${G&&G.phase!=='menu'?'<button class="btn alt" id="pav-close">Fermer</button>':''}</div></div>`;
     ov.innerHTML=h;ov.hidden=false;
+    ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
     ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
-    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,seed:c.seed,ch:{id:c.id,by:c.by}})});
+    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by}})});
     $('#pav-sync').onclick=async()=>{$('#pav-sync').textContent='…';try{await Duel.sync()}catch(e){}menu()};
     const cl=$('#pav-close');if(cl)cl.onclick=()=>{ov.hidden=true}}
   $('#pav-menu').onclick=()=>{if(G&&G.phase==='play')Celebrate.ask('Abandonner la partie ?','La grille en cours sera perdue.','Abandonner','Continuer',()=>{G=null;ui();menu()},null);else menu()};
@@ -144,22 +155,26 @@ const Pave=(()=>{
   durSel.onchange=()=>{dur=+durSel.value;store.set('bb.pavDur',dur);durSel.blur();if(!ov.hidden)menu()};
 
   /* ---------- saisie ---------- */
-  function hit(x,y){const n=N(),s=cell+gap;const c=Math.floor((x-ox)/s),r=Math.floor((y-oy)/s);if(c<0||r<0||c>=n||r>=n)return-1;
-    const cx=ox+c*s+cell/2,cy=oy+r*s+cell/2;return Math.hypot(x-cx,y-cy)<cell*.46?r*n+c:-1}
+  function hit(x,y,rad){const n=N(),s=cell+gap;const c=Math.floor((x-ox)/s),r=Math.floor((y-oy)/s);if(c<0||r<0||c>=n||r>=n)return-1;
+    const cx=ox+c*s+cell/2,cy=oy+r*s+cell/2;return Math.hypot(x-cx,y-cy)<cell*(rad||.46)?r*n+c:-1}
   const adj=(a,b)=>{const n=N();return Math.abs(Math.floor(a/n)-Math.floor(b/n))<=1&&Math.abs(a%n-b%n)<=1&&a!==b};
   const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  function extend(i){if(i<0)return;const k=sel.indexOf(i);if(k>=0){if(k===sel.length-2)sel.pop();return}if(!sel.length||adj(sel[sel.length-1],i)){sel.push(i);snd(0,sel.length)}}
+  function extend(i,x,y){if(i<0)return;const k=sel.indexOf(i);if(k>=0){if(k===sel.length-2&&hit(x,y,.3)===i)sel.pop();return} /* retour en arrière : seulement près du centre */if(!sel.length||adj(sel[sel.length-1],i)){sel.push(i);snd(0,sel.length)}}
   function submit(){if(!G||G.phase!=='play'){sel=[];return}const path=sel;sel=[];if(path.length<1)return;const w=wordOf(path);
-    if(w.length<3){flash={w,k:'bad'};flashT=.5}
-    else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=.6;snd(4)}
-    else if(G.all.has(w)||has(DICT[G.lang],w)){const p=pts(w.length);G.found.push(w);G.score+=p;flash={w,k:'good',p,path};flashT=.7;snd(1,w.length)}
-    else{flash={w,k:'bad',path};flashT=.6;snd(4)}
+    if(w.length<3){flash={w,k:'bad'};flashT=1.2}
+    else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=1;snd(4)}
+    else if(G.all.has(w)||has(DICT[G.lang],w)){const p=val(w,G.rule);G.found.push(w);G.score+=p;flash={w,k:'good',p,path};flashT=.8;snd(1,w.length)}
+    else{flash={w,k:'bad',path};flashT=1.5;snd(4)}
     ui()}
   cv.addEventListener('pointerdown',e=>{if(!G||G.phase!=='play'||Celebrate.active())return;const[x,y]=pos(e),i=hit(x,y);if(i<0)return;
     try{cv.setPointerCapture(e.pointerId)}catch(_){}drag=true;moved=false;
     if(sel.length&&i===sel[sel.length-1]){drag=false;submit();return} // touché la dernière lettre : valider (mode lettre par lettre)
-    if(sel.length&&!adj(sel[sel.length-1],i)||sel.includes(i))sel=[];extend(i);renderWord()});
-  cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pos(e),i=hit(x,y);if(i>=0&&i!==sel[sel.length-1]){moved=true;extend(i);renderWord()}});
+    if(sel.length&&!adj(sel[sel.length-1],i)||sel.includes(i))sel=[];extend(i,x,y);lx=x;ly=y;renderWord()});
+  let lx=0,ly=0;
+  // on suit tout le trajet du doigt entre deux évènements (glissé rapide) pour ne sauter aucune case
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pos(e),d=Math.hypot(x-lx,y-ly),k=Math.max(1,Math.ceil(d/(cell*.15)));
+    for(let q=1;q<=k;q++){const px=lx+(x-lx)*q/k,py=ly+(y-ly)*q/k,i=hit(px,py);if(i>=0&&i!==sel[sel.length-1]){moved=true;extend(i,px,py)}}
+    lx=x;ly=y;renderWord()});
   const up=()=>{if(!drag)return;drag=false;if(moved)submit();else renderWord()}; // simple toucher : mode lettre par lettre
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
@@ -191,13 +206,13 @@ const Pave=(()=>{
     v.gain.setValueAtTime(.0001,t0);v.gain.exponentialRampToValueAtTime(k===0?.03:k===4?.025:.07,t0+.01);v.gain.exponentialRampToValueAtTime(.0001,t0+(k===1?.22:.12));o.connect(v).connect(AC.destination);o.start(t0);o.stop(t0+.25)}catch(e){}}
 
   /* ---------- sauvegarde ---------- */
-  function save(){if(!G||G.phase==='end')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch}}
-  async function load(o){if(!o||!LN[o.lang]||!(o.size===5||o.size===6)||!o.seed)return;try{await start(o.mode,{lang:o.lang,size:o.size,dur:o.dur,seed:o.seed,ch:o.ch})}catch(e){return}
+  function save(){if(!G||G.phase==='end')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,rule:G.rule,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch}}
+  async function load(o){if(!o||!LN[o.lang]||!(o.size===5||o.size===6)||!o.seed)return;try{await start(o.mode,{lang:o.lang,size:o.size,dur:o.dur,rule:o.rule||'bon',seed:o.seed,ch:o.ch})}catch(e){return}
     Object.assign(G,{found:o.found||[],score:o.score||0,left:o.left>0?o.left:G.dur,res:o.res||[],phase:o.phase==='wait'?'wait':'play'});
     if(G.phase==='wait')waitCard();ui()}
   function enter(){resize();dict(lang).catch(()=>{});if(!G)menu();
     Duel.sync().then(()=>{if(!ov.hidden&&$('#pav-sync')&&(!G||G.phase!=='play'))menu()}).catch(()=>{})}
   ui();
   return{frame,resize,save,load,enter,pause(){},resume(){},
-    sub:()=>{const P=pending(store.get('bb.duelCache',{}));if(P.length)return'⚔️ Défi de '+other()+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.values(b));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+m:'')}}
+    sub:()=>{const P=pending(store.get('bb.duelCache',{}));if(P.length)return'⚔️ Défi de '+other()+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
 })();
