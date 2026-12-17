@@ -17,6 +17,12 @@ function norm(w, lang) {
   return w;
 }
 const VOW = /[aeiouy]/;
+const SHORT = {
+  fr: new Set('yoyo hifi snif apax pils hadj hajj'.split(' ')),
+  es: new Set('bio biz bot pub spa wok kif tri kiwi kivi folk look jeep mini moka kart funk glam gore camp brie flap bluf kohl kipa haka luge mami'.split(' ')),
+  en: new Set(),
+};
+const BLOCK = new Set('niggaz nigga niggas niggers'.split(' '));
 // abréviations de la liste Hunspell espagnole (hno., ldo., sra., afmo., dcho., ltdo.…)
 const ES_BAD = new Set('hno hna hnos hnas ldo lda ldos ldas pta ptas sra sras sres sto sta stos stas vto vta vtos vtas afmo afma afmos afmas dcho dcha dchos dchas ltdo ltda ltdos ltdas admon coord depto dupdo geogr impto izqdo izqda telef aprox atto atta attos attas ierro ierra ierre hervo herva'.split(' '));
 for (const lang of ['fr', 'es', 'en']) {
@@ -35,6 +41,11 @@ for (const lang of ['fr', 'es', 'en']) {
   if (lang === 'en') fs.readFileSync('node_modules/word-list/words.txt', 'utf8').split('\n').forEach(w => add(w, false));
   if (lang !== 'en') hs.forEach(w => add(w, true)); // en_US Hunspell : surtout des abréviations, non retenu
   SUP[lang].split(' ').forEach(w => add(w, false));
+  // sources supplémentaires (extra.js) : formes de 5 lettres et plus, plus une courte liste vérifiée de mots courts
+  if (fs.existsSync('extra-' + lang + '.txt')) fs.readFileSync('extra-' + lang + '.txt', 'utf8').split('\n').forEach(w => {
+    const n = norm(w, lang);
+    if (n.length >= 5 || SHORT[lang].has(n)) { if (!BLOCK.has(n)) add(w, true); }
+  });
   const arr = [...set].sort();
   let prev = '', s = '';
   for (const w of arr) {

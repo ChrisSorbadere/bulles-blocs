@@ -72,7 +72,21 @@ const Pave=(()=>{
   let G=null,sel=[],drag=false,moved=false,flash=null,flashT=0,note='',noteT=0,showPath=null,busy=false,W=300,H=300,cell=50,gap=6,ox=0,oy=0;
   const N=()=>G?G.size:size;
   const exportCh=()=>store.get('bb.pavCh',[]);
-  window._pave={export:()=>exportCh().slice(-6),live:()=>L};
+  /* ---------- mots ajoutés à la main (liste partagée avec l'autre téléphone par la synchro du Duel) ---------- */
+  // bb.pavPlus = {add:{fr:[],es:[],en:[]}, del:{…}} ; l'ensemble utilisé = (mes ajouts ∪ les siens) − (mes retraits ∪ les siens)
+  const PL0=()=>({add:{fr:[],es:[],en:[]},del:{fr:[],es:[],en:[]}});
+  const myPlus=()=>{const p=store.get('bb.pavPlus',null);return p&&p.add?p:PL0()};
+  function plusSet(l){const a=myPlus(),r=store.get('bb.duelCache',{}),o=r&&r[other()]&&r[other()].d&&r[other()].d.pavPlus;
+    const add=new Set([...(a.add[l]||[]),...(o&&o.add&&o.add[l]||[])]),del=new Set([...(a.del[l]||[]),...(o&&o.del&&o.del[l]||[])]);
+    for(const w of del)add.delete(w);return add}
+  function plusEdit(l,w,on){const p=myPlus();for(const k of ['add','del'])p[k][l]=(p[k][l]||[]).filter(x=>x!==w);(on?p.add:p.del)[l].push(w);
+    p.add[l]=p.add[l].slice(-400);p.del[l]=p.del[l].slice(-400);store.set('bb.pavPlus',p);Duel.push().catch(()=>{})}
+  function pathFor(w){if(!G)return null;const n=G.size,NB=nbrs(n),used=new Uint8Array(n*n),path=[];
+    function dfs(i,k){const t=cellTxt(G.cells[i]);if(w.substr(k,t.length)!==t)return false;used[i]=1;path.push(i);if(k+t.length===w.length)return true;
+      for(const j of NB[i])if(!used[j]&&dfs(j,k+t.length))return true;used[i]=0;path.pop();return false}
+    for(let i=0;i<n*n;i++)if(dfs(i,0))return path.slice();return null}
+  const LNF={fr:'français',es:'espagnol',en:'anglais'};
+  window._pave={export:()=>exportCh().slice(-6),live:()=>L,plus:()=>myPlus()};
 
   function msg(t){msgEl.textContent=t}
   function status(){if(!G){msg('');return}
@@ -101,6 +115,8 @@ const Pave=(()=>{
     let D;try{D=await load_(l)}catch(e){msg('Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.');return}
     const g=makeGrid(D,l,n,seed);
     G={mode,seed,lang:l,size:n,dur:d,rule:RN[opt.rule]?opt.rule:rule,cells:g.cells,all:g.all,found:[],score:0,left:d,phase:opt.phase||'play',res:[],ch:opt.ch||null};
+    G.fair=mode==='ch'||mode==='live';if(!G.fair)for(const w of plusSet(l))if(!G.all.has(w)){const pth=pathFor(w);if(pth)G.all.set(w,pth)}
+    refused=null;subUI();
     langSel.value=l;sizeSel.value=String(n);durSel.value=String(d);
     sel=[];showPath=null;flash=null;if(!opt.phase){ov.hidden=true;snd(3)}resize();ui()}
   function finish(){const res={p:G.mode==='duo'&&G.res.length?other():me(),found:G.found.slice(),score:G.score};
@@ -191,13 +207,20 @@ const Pave=(()=>{
     if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
     if(wait.length)h+=`<p class="tdet">En attente de ${other()}</p>`+wait.map(m=>`<p>${chTxt(m)} · toi : ${sc(m.s,cr(m))}</p>`).join('');
     if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${other()}</p>`).join('');
+    const PS=[...plusSet(lang)].sort();h+=`<p class="tdet"><button class="btn alt" id="pav-pl">➕ Mots ajoutés ${FLAG[lang]} : ${PS.length}</button></p>`;
     h+=`<div class="brow"><button class="btn alt" id="pav-sync">🔄 Actualiser</button>${G&&G.phase!=='menu'?'<button class="btn alt" id="pav-close">Fermer</button>':''}</div></div>`;
     ov.innerHTML=h;ov.hidden=false;
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
     ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
     ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by}})});
+    $('#pav-pl').onclick=plusMenu;
     $('#pav-sync').onclick=async()=>{$('#pav-sync').textContent='…';try{await Duel.sync()}catch(e){}menu()};
     const cl=$('#pav-close');if(cl)cl.onclick=()=>{ov.hidden=true}}
+  function plusMenu(){const PS=[...plusSet(lang)].sort();
+    ov.innerHTML=`<div class="card"><h2>➕ Mots ajoutés ${FLAG[lang]}</h2><p><small>Mots refusés par le dictionnaire et ajoutés à la main, partagés avec ${other()}. Touche un mot pour le retirer.</small></p>
+      <div class="plist pplus">${PS.length?PS.map(w=>`<button class="pw ok" data-x="${w}">${w} ✕</button>`).join(''):'<p class="plh">Aucun mot pour l’instant.</p>'}</div>
+      <div class="brow"><button class="btn" id="pav-plb">Retour</button></div></div>`;ov.hidden=false;
+    ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{plusEdit(lang,b.dataset.x,false);plusMenu()});$('#pav-plb').onclick=menu}
   $('#pav-menu').onclick=()=>{if(G&&G.phase==='play')Celebrate.ask('Abandonner la partie ?','La grille en cours sera perdue.','Abandonner','Continuer',()=>{if(G&&G.mode==='live')liveStop();G=null;ui();menu()},null);else menu()};
   langSel.onchange=()=>{lang=langSel.value;store.set('bb.pavLang',lang);langSel.blur();dict(lang).catch(()=>{});if(!ov.hidden)menu()};
   sizeSel.onchange=()=>{size=+sizeSel.value;store.set('bb.pavSize',size);sizeSel.blur();if(!ov.hidden)menu()};
@@ -213,8 +236,18 @@ const Pave=(()=>{
     if(w.length<3){flash={w,k:'bad'};flashT=1.2}
     else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=1;snd(4)}
     else if(G.all.has(w)||has(DICT[G.lang],w)){const p=val(w,G.rule);G.found.push(w);G.score+=p;if(G.mode==='live'&&L){L.sc=G.score;L.n=G.found.length}flash={w,k:'good',p,path};flashT=.8;snd(1,w.length)}
-    else{flash={w,k:'bad',path};flashT=1.5;snd(4)}
+    else{flash={w,k:'bad',path};flashT=1.5;snd(4);if(w.length>=3)refuse(w,path)}
     ui()}
+  /* mot refusé : on propose de l'ajouter et on signale s'il existe dans une autre langue */
+  let refused=null,subT=0;const subEl=$('#pav-sub');
+  function subUI(){if(!refused||!G){subEl.innerHTML='';return}const r=refused;
+    subEl.innerHTML=(r.other?`<span>${r.w} : mot ${LNF[r.other]} · grille en ${LNF[G.lang]}</span>`:'')+`<button class="btn alt" id="pav-plus">➕ ${r.w} existe</button>`;
+    $('#pav-plus').onclick=()=>{plusEdit(G.lang,r.w,true);refused=null;
+      if(G.fair||G.phase!=='play'||G.found.includes(r.w)){note='➕ '+r.w+' ajouté (compte dès la prochaine partie)';noteT=3;subUI();status();return}
+      G.all.set(r.w,r.path);G.found.push(r.w);const p=val(r.w,G.rule);G.score+=p;flash={w:r.w,k:'good',p,path:r.path};flashT=.8;snd(1,r.w.length);subUI();ui()}}
+  function refuse(w,path){refused={w,path};subT=6;subUI();
+    const others=Object.keys(LN).filter(x=>x!==G.lang);
+    (async()=>{for(const o of others){let D;try{D=await dict(o)}catch(e){continue}if(refused&&refused.w===w&&has(D,w)){refused.other=o;subUI();return}}})()}
   cv.addEventListener('pointerdown',e=>{if(!G||G.phase!=='play'||Celebrate.active())return;const[x,y]=pos(e),i=hit(x,y);if(i<0)return;
     try{cv.setPointerCapture(e.pointerId)}catch(_){}drag=true;moved=false;
     if(sel.length&&i===sel[sel.length-1]){drag=false;submit();return} // touché la dernière lettre : valider (mode lettre par lettre)
@@ -230,7 +263,7 @@ const Pave=(()=>{
   /* ---------- dessin ---------- */
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   const ctr=i=>{const n=N(),s=cell+gap;return[ox+(i%n)*s+cell/2,oy+Math.floor(i/n)*s+cell/2]};
-  function frame(dt){if(flashT>0){flashT-=dt;if(flashT<=0){flash=null;renderWord()}}if(noteT>0){noteT-=dt;if(noteT<=0)status()}
+  function frame(dt){if(subT>0){subT-=dt;if(subT<=0&&refused){refused=null;subUI()}}if(flashT>0){flashT-=dt;if(flashT<=0){flash=null;renderWord()}}if(noteT>0){noteT-=dt;if(noteT<=0)status()}
     liveFrame(dt);
     if(G&&G.phase==='play'&&!busy){const s0=Math.ceil(G.left);G.left=G.mode==='live'?G.dur-(Date.now()-G.t0)/1000:G.left-dt;if(Math.ceil(G.left)!==s0){status();if(G.left<=10&&G.left>0)snd(5)}if(G.left<=0){G.left=0;finish()}}
     const k=DPR();ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,H);const n=N();

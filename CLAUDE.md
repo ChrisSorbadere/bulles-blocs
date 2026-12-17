@@ -22,11 +22,15 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,tar,bat,trc}` dans index.html.
 - Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
   déf jeu de mots, emoji, rare]`), `gems/` (sprites).
-- `pave-xx.txt` : dictionnaires du Pavé (FR 409 k, ES 713 k, EN 272 k formes fléchies, majuscules sans accents,
+- `pave-xx.txt` : dictionnaires du Pavé (FR 416 k, ES 736 k, EN 274 k formes fléchies, majuscules sans accents,
   Ñ gardé en espagnol), codés par préfixe commun (lettre A–P = longueur du préfixe repris du mot précédent).
   Sources : listes Letterpress (npm `an-array-of-*-words`, `word-list`) ∪ Hunspell développé (Grammalecte FR,
-  RLA-ES) filtré (sigles, unités, abréviations). Régénérer : `tools/pave-dico/` (`npm i` des paquets cités,
-  `node expand.js node_modules/dictionary-fr > hs-fr.txt` (idem es), puis `node build.js`).
+  RLA-ES) filtré (sigles, unités, abréviations) ∪ `extra.js` : lexique Dicollecte 6.4.1 (GitHub chrplr/openlexicon),
+  lemario RAE 2025 + féminins/pluriels (JorgeDuenasLerin/diccionario-espanol-txt), conjugaisons (olea/lemarios),
+  SCOWL ≤ 70 (npm `wordlist-english`) — formes de 5 lettres et plus seulement (sauf liste `SHORT`).
+  Morphalou (ortolang.fr) inaccessible depuis le bac à sable. Régénérer : `tools/pave-dico/` (`npm i` des paquets,
+  `node expand.js node_modules/dictionary-fr > hs-fr.txt` (idem es), `node extra.js <sources clonées>`, `node build.js`).
+  Contrôle : les 20 000 mots les plus fréquents (hermitdave/FrequencyWords) manquants = noms propres et anglicismes.
 - `apps-script/duel.gs` : back-end Google Apps Script du duel Chris/Blanca.
 - `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
 
@@ -66,6 +70,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   victoire au nombre de mots, de lettres (défaut) ou bonus mots longs (`bb.pavRule`, mémorisée dans chaque défi) ;
   défi en direct : invitation + départ synchronisé (champ `pavLive` du résumé, sondage du Duel toutes les 2,5 s,
   puis 8 s en jeu avec score de l'autre ; horloge corrigée si écart > 2,5 s avec l'heure du serveur) ;
+  mots ajoutés à la main (`bb.pavPlus` {add,del} par langue, partagés via `pavPlus` du résumé ; comptent tout de suite
+  sauf en défi) ; mot refusé : bouton « ➕ existe » + indice s'il existe dans une autre langue ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.

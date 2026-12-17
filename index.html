@@ -294,6 +294,9 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .plist .pw{font:700 .8rem var(--display);letter-spacing:.04em;padding:3px 7px;border-radius:8px;background:var(--tab);color:var(--muted);border:1px solid transparent;cursor:pointer}
 .plist .pw.ok{color:#cfeedd;background:#1f5a3a}.plist .pw.o{border-color:#b77bff}.plist .pw.cur{outline:2px solid var(--gold)}
 .plist .plh{width:100%;margin:0;text-align:center;font-size:.8rem;color:var(--muted)}.plist .pk.o{color:#b77bff}.plist .pk.ok{color:#4fd67a}
+#g-pav .psub{flex:none;min-height:3.3rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:.8rem;color:#ffb36b;text-align:center}
+#g-pav .psub .btn{padding:4px 10px;font-size:.8rem;min-height:0;margin:0}
+#pav-ov .pplus{max-height:45vh;margin:.5em 0}
 #pav-def{width:100%;text-align:center;font-size:.85rem;color:var(--gold)}
 #pav-ov .brow.col .btn{width:100%}#pav-ov .prule{flex-wrap:nowrap}#pav-ov .pcd{font:700 4rem var(--display);color:var(--gold);margin:.2em 0;min-height:1.2em}#pav-ov .prule .btn{flex:1;padding-left:6px;padding-right:6px}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
@@ -510,6 +513,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
     </div>
     <p class="gstatus" id="pav-msg"></p>
     <div class="pword" id="pav-word"></div>
+    <div class="psub" id="pav-sub"></div>
     <div class="stage" id="pav-stage"><canvas id="pav-cv"></canvas></div>
     <div class="plist" id="pav-list"></div>
     <div class="over" id="pav-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
@@ -620,6 +624,7 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    'Aucun mot pour l’instant.':'No words yet.','Retour':'Back',
     '⚡ Défi en direct':'⚡ Live challenge','La partie démarre en même temps sur les deux téléphones.':'The game starts at the same time on both phones.','Je suis prêt·e':'I’m ready','Pas maintenant':'Not now','⚡ Prêt·e !':'⚡ Ready!','Départ dans quelques secondes…':'Starting in a few seconds…','⚡ Départ dans':'⚡ Starting in','Annuler':'Cancel',
     'Victoire au nombre de :':'Win by number of:','Lettres':'Letters','Bonus':'Bonus','Mots : chaque mot vaut 1 point.':'Words: each word scores 1 point.','Lettres : chaque mot vaut son nombre de lettres.':'Letters: each word scores its number of letters.','Bonus : les mots longs rapportent beaucoup plus (3 lettres 1 pt, 5 lettres 3, 8 lettres 10…).':'Bonus: long words score much more (3 letters 1 pt, 5 letters 3, 8 letters 10…).',
     'Pavé':'Word Grid','Taille de la grille':'Grid size','Durée':'Duration','Menu du jeu':'Game menu','Menu':'Menu','Touche un mot pour le voir dans la grille':'Tap a word to see it in the grid','Chargement du dictionnaire…':'Loading dictionary…','Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.':'Dictionary unavailable offline. Open this game once while online.','C’est parti':'Let’s go','Plus tard':'Later','Égalité !':'Draw!','Revanche':'Rematch','Voir les mots':'See the words','Envoi du résultat…':'Sending result…','Tu gagnes le défi !':'You win the challenge!','Défi envoyé':'Challenge sent','Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.':'Link neighbouring letters (diagonals too) to make words of 3 letters or more. Each tile can be used only once per word.','(à régler en haut)':'(set at the top)','🙂 Seul':'🙂 Solo','👥 À deux sur ce téléphone':'👥 Two players on this phone','🔄 Actualiser':'🔄 Refresh','Derniers défis':'Recent challenges','Abandonner la partie ?':'Abandon the game?','La grille en cours sera perdue.':'The current grid will be lost.','Abandonner':'Abandon','Plus long mot trouvé (lettres)':'Longest word found (letters)','Mots trouvés (total)':'Words found (total)','Défis gagnés':'Challenges won',
@@ -755,6 +760,7 @@ const I18N=(()=>{
     [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca) gagne le défi$/g,'$1 wins the challenge'],
     [/^Ton score : (.+)\. (\S+) va jouer la même grille\.$/g,'Your score: $1. $2 will play the same grid.'],[/^(\d+) mots sur (\d+) · /g,'$1 words out of $2 · '],
     [/^Au tour de (\S+)$/g,'$1’s turn'],[/^Même grille, ([\d:]+) pour trouver le plus de mots\.$/g,'Same grid, $1 to find as many words as you can.'],
+    [/^(\S+) : mot (français|espagnol|anglais) · grille en (français|espagnol|anglais)$/g,(m,w,a,b)=>{const N={'français':'French','espagnol':'Spanish','anglais':'English'};return w+': '+N[a]+' word · grid in '+N[b]}],[/^➕ (\S+) existe$/g,'➕ $1 is a word'],[/^➕ (\S+) ajouté \(compte dès la prochaine partie\)$/g,'➕ $1 added (counts from the next game)'],[/^➕ Mots ajoutés (.+) : (\d+)$/g,'➕ Added words $1: $2'],[/^➕ Mots ajoutés (.+)$/g,'➕ Added words $1'],[/^Mots refusés par le dictionnaire et ajoutés à la main, partagés avec (\S+)\. Touche un mot pour le retirer\.$/g,'Words refused by the dictionary and added by hand, shared with $1. Tap a word to remove it.'],
     [/^⚡ Défi en direct avec (\S+)$/g,'⚡ Live challenge with $1'],[/^📩 Défi en différé avec (\S+)$/g,'📩 Delayed challenge with $1'],[/^⚡ (Chris|Blanca) t’invite( \(menu ☰\)| !)?$/g,'⚡ $1 invites you$2'],[/^En attente de (\S+)…$/g,'Waiting for $1…'],[/^En attente du score de (\S+)…$/g,'Waiting for $1’s score…'],[/^(\S+) doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes\.$/g,'$1 must open Word Grid on their phone: the invitation shows up within a few seconds.'],[/^(Chris|Blanca) ne peut pas jouer maintenant$/g,'$1 can’t play right now'],[/^Défi annulé par (\S+)$/g,'Challenge cancelled by $1'],[/\. (\S+) n’a pas envoyé son score\.$/g,'. $1 didn’t send a score.'],[/ · (Chris|Blanca) a abandonné$/g,' · $1 gave up'],[/^Défis de (\S+) à relever$/g,'$1’s challenges to take on'],
     [/^En attente de (\S+)$/g,'Waiting for $1'],[/ · toi : /g,' · you: '],[/^⚔️ Défi de (\S+) à relever$/g,'⚔️ Challenge from $1 waiting'],
     [/ · Lettres · /g,' · Letters · '],[/ · Mots · /g,' · Words · '],[/ · Lettres$/g,' · Letters'],[/ · Mots$/g,' · Words'],
@@ -2242,7 +2248,7 @@ const Duel=(()=>{
   window._duel={report};
   function summary(){const V=S.v,cv=Object.values(S.cdy);
     return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
-      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null}}
+      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null}}
   const LV4=['Facile','Moyen','Difficile','Expert'];
   const ROWS=[
     ['Bulles',LV4.map((n,i)=>['Record '+n.toLowerCase(),d=>d.bub&&d.bub[i],'hi'])],
