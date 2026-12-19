@@ -72,6 +72,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   puis 8 s en jeu avec score de l'autre ; horloge corrigée si écart > 2,5 s avec l'heure du serveur) ;
   mots ajoutés à la main (`bb.pavPlus` {add,del} par langue, partagés via `pavPlus` du résumé ; comptent tout de suite
   sauf en défi) ; mot refusé : bouton « ➕ existe » + indice s'il existe dans une autre langue ;
+  menu : langue, grille, durée et règle en boutons (toujours accessibles hors partie) ; sous le mot : « déjà trouvé »
+  (le mot clignote dans la liste), « pas dans le dictionnaire », « 3 lettres minimum » ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.

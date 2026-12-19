@@ -292,7 +292,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 @keyframes pshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .plist{flex:none;max-height:24vh;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px 6px;justify-content:center;align-content:flex-start;padding:2px 4px 8px;overscroll-behavior:contain}
 .plist .pw{font:700 .8rem var(--display);letter-spacing:.04em;padding:3px 7px;border-radius:8px;background:var(--tab);color:var(--muted);border:1px solid transparent;cursor:pointer}
-.plist .pw.ok{color:#cfeedd;background:#1f5a3a}.plist .pw.o{border-color:#b77bff}.plist .pw.cur{outline:2px solid var(--gold)}
+.plist .pw.ok{color:#cfeedd;background:#1f5a3a}.plist .pw.blink{animation:pblink .45s 3}@keyframes pblink{50%{background:#ffc54d;color:#1d2340}}.plist .pw.o{border-color:#b77bff}.plist .pw.cur{outline:2px solid var(--gold)}
 .plist .plh{width:100%;margin:0;text-align:center;font-size:.8rem;color:var(--muted)}.plist .pk.o{color:#b77bff}.plist .pk.ok{color:#4fd67a}
 #g-pav .psub{flex:none;min-height:3.3rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:.8rem;color:#ffb36b;text-align:center}
 #g-pav .psub .btn{padding:4px 10px;font-size:.8rem;min-height:0;margin:0}
@@ -624,6 +624,7 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    'Langue :':'Language:','Grille et durée :':'Grid and time:','déjà trouvé':'already found','pas dans le dictionnaire':'not in the dictionary','3 lettres minimum':'3 letters minimum',
     'Aucun mot pour l’instant.':'No words yet.','Retour':'Back',
     '⚡ Défi en direct':'⚡ Live challenge','La partie démarre en même temps sur les deux téléphones.':'The game starts at the same time on both phones.','Je suis prêt·e':'I’m ready','Pas maintenant':'Not now','⚡ Prêt·e !':'⚡ Ready!','Départ dans quelques secondes…':'Starting in a few seconds…','⚡ Départ dans':'⚡ Starting in','Annuler':'Cancel',
     'Victoire au nombre de :':'Win by number of:','Lettres':'Letters','Bonus':'Bonus','Mots : chaque mot vaut 1 point.':'Words: each word scores 1 point.','Lettres : chaque mot vaut son nombre de lettres.':'Letters: each word scores its number of letters.','Bonus : les mots longs rapportent beaucoup plus (3 lettres 1 pt, 5 lettres 3, 8 lettres 10…).':'Bonus: long words score much more (3 letters 1 pt, 5 letters 3, 8 letters 10…).',

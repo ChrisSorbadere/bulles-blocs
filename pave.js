@@ -106,7 +106,7 @@ const Pave=(()=>{
       listEl.innerHTML=`<p class="plh">${G.found.length} / ${all.length} mots trouvés · ${sc(tot(G.found,'let'),'let')} · ${sc(tot(G.found,'bon'),'bon')}${o?' · <span class="pk ok">■</span> '+me()+' <span class="pk o">□</span> '+other():''}</p>`+all.map(w=>`<button class="pw${f.has(w)?' ok':''}${o&&o.has(w)?' o':''}" data-w="${w}">${w}</button>`).join('');
       listEl.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;showPath={w,p:G.all.get(w)};listEl.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');
         let a=$('#pav-def');if(!a){a=document.createElement('a');a.id='pav-def';a.target='_blank';a.rel='noopener';listEl.prepend(a)}a.href=DICO[G.lang](w.toLowerCase());a.textContent='📖 '+w+' · définition';renderWord()})}
-    else listEl.innerHTML=G.found.slice().reverse().map(w=>`<span class="pw ok">${w}</span>`).join('')}
+    else listEl.innerHTML=G.found.slice().reverse().map(w=>`<span class="pw ok" data-w="${w}">${w}</span>`).join('')}
   function ui(){status();renderWord();renderList();[langSel,sizeSel,durSel].forEach(s=>s.disabled=!!G&&G.phase==='play')}
 
   /* ---------- parties ---------- */
@@ -201,7 +201,8 @@ const Pave=(()=>{
     const done=mine().map(m=>({m,o:theirs(r).find(x=>x.id===m.id)})).filter(x=>x.o).slice(-4).reverse();
     const wait=mine().filter(m=>m.by===me()&&!theirs(r).some(x=>x.id===m.id)).slice(-3).reverse();
     let h=`<div class="card bsum"><h2>Pavé</h2><p>Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.</p>
-      <p class="tdet">${FLAG[lang]} ${LN[lang]} · ${size}×${size} · ${fmt(dur)} <small>(à régler en haut)</small></p>
+      <p class="tdet">Langue :</p><div class="brow prule">${Object.keys(LN).map(k=>`<button class="btn${k===lang?'':' alt'}" data-o="lang:${k}">${FLAG[k]} ${k.toUpperCase()}</button>`).join('')}</div>
+      <p class="tdet">Grille et durée :</p><div class="brow prule">${[5,6].map(k=>`<button class="btn${k===size?'':' alt'}" data-o="size:${k}">${k}×${k}</button>`).join('')}${[120,180,300].map(k=>`<button class="btn${k===dur?'':' alt'}" data-o="dur:${k}">${k/60} min</button>`).join('')}</div>
       <p class="tdet">Victoire au nombre de :</p><div class="brow prule">${Object.keys(RN).map(k=>`<button class="btn${k===rule?'':' alt'}" data-r="${k}">${RN[k]}</button>`).join('')}</div><p class="tdet"><small>${RX[rule]}</small></p>
       <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button><button class="btn" data-m="duo">👥 À deux sur ce téléphone</button><button class="btn" data-m="live">⚡ Défi en direct avec ${other()}</button><button class="btn" data-m="ch">📩 Défi en différé avec ${other()}</button></div>`;
     if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
@@ -210,6 +211,8 @@ const Pave=(()=>{
     const PS=[...plusSet(lang)].sort();h+=`<p class="tdet"><button class="btn alt" id="pav-pl">➕ Mots ajoutés ${FLAG[lang]} : ${PS.length}</button></p>`;
     h+=`<div class="brow"><button class="btn alt" id="pav-sync">🔄 Actualiser</button>${G&&G.phase!=='menu'?'<button class="btn alt" id="pav-close">Fermer</button>':''}</div></div>`;
     ov.innerHTML=h;ov.hidden=false;
+    ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.o.split(':');
+      if(k==='lang'){lang=v;store.set('bb.pavLang',lang);dict(lang).catch(()=>{})}else if(k==='size'){size=+v;store.set('bb.pavSize',size)}else{dur=+v;store.set('bb.pavDur',dur)}menu()});
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
     ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
     ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by}})});
@@ -233,15 +236,19 @@ const Pave=(()=>{
   const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
   function extend(i,x,y){if(i<0)return;const k=sel.indexOf(i);if(k>=0){if(k===sel.length-2&&hit(x,y,.3)===i)sel.pop();return} /* retour en arrière : seulement près du centre */if(!sel.length||adj(sel[sel.length-1],i)){sel.push(i);snd(0,sel.length)}}
   function submit(){if(!G||G.phase!=='play'){sel=[];return}const path=sel;sel=[];if(path.length<1)return;const w=wordOf(path);
-    if(w.length<3){flash={w,k:'bad'};flashT=1.2}
-    else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=1;snd(4)}
+    refused=null;info=null;
+    if(w.length<3){flash={w,k:'bad'};flashT=1.2;tell('3 lettres minimum')}
+    else if(G.found.includes(w)){flash={w,k:'dup',path};flashT=1.2;snd(4);tell('déjà trouvé');ui();
+      const c=listEl.querySelector(`[data-w="${w}"]`);if(c){c.classList.remove('blink');void c.offsetWidth;c.classList.add('blink');c.scrollIntoView({block:'nearest'})}return}
     else if(G.all.has(w)||has(DICT[G.lang],w)){const p=val(w,G.rule);G.found.push(w);G.score+=p;if(G.mode==='live'&&L){L.sc=G.score;L.n=G.found.length}flash={w,k:'good',p,path};flashT=.8;snd(1,w.length)}
     else{flash={w,k:'bad',path};flashT=1.5;snd(4);if(w.length>=3)refuse(w,path)}
     ui()}
   /* mot refusé : on propose de l'ajouter et on signale s'il existe dans une autre langue */
-  let refused=null,subT=0;const subEl=$('#pav-sub');
-  function subUI(){if(!refused||!G){subEl.innerHTML='';return}const r=refused;
-    subEl.innerHTML=(r.other?`<span>${r.w} : mot ${LNF[r.other]} · grille en ${LNF[G.lang]}</span>`:'')+`<button class="btn alt" id="pav-plus">➕ ${r.w} existe</button>`;
+  let refused=null,info=null,subT=0;const subEl=$('#pav-sub');
+  function tell(t){info=t;subT=2;subUI()}
+  function subUI(){if(!G||!refused&&!info){subEl.innerHTML='';return}
+    if(!refused){subEl.innerHTML=`<span>${info}</span>`;return}const r=refused;
+    subEl.innerHTML=(r.other?`<span>${r.w} : mot ${LNF[r.other]} · grille en ${LNF[G.lang]}</span>`:'<span>pas dans le dictionnaire</span>')+`<button class="btn alt" id="pav-plus">➕ ${r.w} existe</button>`;
     $('#pav-plus').onclick=()=>{plusEdit(G.lang,r.w,true);refused=null;
       if(G.fair||G.phase!=='play'||G.found.includes(r.w)){note='➕ '+r.w+' ajouté (compte dès la prochaine partie)';noteT=3;subUI();status();return}
       G.all.set(r.w,r.path);G.found.push(r.w);const p=val(r.w,G.rule);G.score+=p;flash={w:r.w,k:'good',p,path:r.path};flashT=.8;snd(1,r.w.length);subUI();ui()}}
@@ -263,7 +270,7 @@ const Pave=(()=>{
   /* ---------- dessin ---------- */
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   const ctr=i=>{const n=N(),s=cell+gap;return[ox+(i%n)*s+cell/2,oy+Math.floor(i/n)*s+cell/2]};
-  function frame(dt){if(subT>0){subT-=dt;if(subT<=0&&refused){refused=null;subUI()}}if(flashT>0){flashT-=dt;if(flashT<=0){flash=null;renderWord()}}if(noteT>0){noteT-=dt;if(noteT<=0)status()}
+  function frame(dt){if(subT>0){subT-=dt;if(subT<=0&&(refused||info)){refused=null;info=null;subUI()}}if(flashT>0){flashT-=dt;if(flashT<=0){flash=null;renderWord()}}if(noteT>0){noteT-=dt;if(noteT<=0)status()}
     liveFrame(dt);
     if(G&&G.phase==='play'&&!busy){const s0=Math.ceil(G.left);G.left=G.mode==='live'?G.dur-(Date.now()-G.t0)/1000:G.left-dt;if(Math.ceil(G.left)!==s0){status();if(G.left<=10&&G.left>0)snd(5)}if(G.left<=0){G.left=0;finish()}}
     const k=DPR();ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,H);const n=N();
