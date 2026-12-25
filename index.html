@@ -2465,7 +2465,7 @@ const PlayTime=(()=>{
       <h3 class="tsec">Ce mois-ci</h3>
       <p class="tequiv">${P.map((p,k)=>ST[k]?`<b>${p}</b> : ${fmt(ST[k].month)} ${equiv(ST[k].month)}`:'').filter(Boolean).join('<br>')}</p>
       <h3 class="tsec">Ma limite quotidienne</h3>
-      <div class="tlimit"><select id="tlim-sel" class="sel">${[1800,2700,3600,5400,7200].map(v=>`<option value="${v}"${v===T.limit?' selected':''}>${fmtS(v)}</option>`).join('')}</select>
+      <div class="tlimit"><select id="tlim-sel" class="sel">${[1800,2700,3600,5400,7200,10800,14400].map(v=>`<option value="${v}"${v===T.limit?' selected':''}>${fmtS(v)}</option>`).join('')}</select>
       <span class="tmuted tsmall">Rappel à 80 %, alerte à 100 %, pause des yeux toutes les 20 min, rappel après 23 h.</span></div>`;
     $('#tlim-sel').onchange=e=>{T.limit=+e.target.value;save();render();Duel.push();renderPage(remote)}}
   async function open(){renderPage(store.get('bb.duelCache',{}));const r=await Duel.fetchAll();renderPage(r)}
