@@ -246,6 +246,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .who-chip b{color:var(--gold)}
 .dtile{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;border:1px solid #6a4fb8;background:linear-gradient(120deg,#5b2f8f,#2a3a8a 60%,#1f6a8a);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .dtile b{display:block;font-size:1.15rem}.dtile small{font-size:.8rem;opacity:.85}.dsw{font-size:1.9rem}
+.only-pav .tiles .tile:not([data-g=pav]){display:none}
 .dhead{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
 .dp{display:flex;flex-direction:column;align-items:center}.dp b{font-size:1rem}.dp span{font-size:2rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 .dp.me b{color:#7fd0ff}.dvs{font-weight:700;color:var(--muted)}
@@ -2287,7 +2288,7 @@ const Duel=(()=>{
   function render(){const P=[me()||'Moi',...others()];
     const D=P.map((p,k)=>{if(!k)return summary();const o=remote[p]&&remote[p].d;return o&&o.sid===S.id?o:{}});
     const W=P.map(()=>0);let html='';
-    for(const[game,rows]of ROWS){html+=`<div class="dgame">${game}</div>`;
+    for(const[game,rows]of ROWS){if(store.get('bb.only',null)==='pav'&&game!=='Pavé')continue;html+=`<div class="dgame">${game}</div>`;
       for(const[label,get,kind]of rows){const v=D.map(d=>get(d)||0),has=v.filter(x=>x);let best=-1;
         if(has.length){const b=kind==='hi'?Math.max(...has):Math.min(...has);if(v.filter(x=>x===b).length===1)best=v.indexOf(b)}
         if(best>=0)W[best]++;
@@ -2494,10 +2495,13 @@ function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].p
   if(t==='home'){Home.refresh();Duel.sync();$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris, Blanca et Manou'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
 $$('.tile').forEach(b=>b.onclick=()=>show(b.dataset.g));
 $$('.homeb').forEach(b=>b.onclick=()=>show('home'));
+// Version « Pavé seul » : lien index.html?seul=pave (mémorisé sur le téléphone) ; index.html?seul=non pour tout réafficher
+{const q=new URLSearchParams(location.search).get('seul');if(q==='pave')store.set('bb.only','pav');else if(q==='non')store.set('bb.only',null)}
+const ONLY=store.get('bb.only',null)==='pav';document.body.classList.toggle('only-pav',ONLY);
 $('#duel-tile').onclick=()=>show('duel');$('#lang-chip').textContent=I18N.lang==='en'?'EN':'FR';$('#lang-chip').onclick=()=>I18N.set(I18N.lang==='en'?'fr':'en');$('#time-tile').onclick=()=>show('times');$('#who-chip').onclick=()=>Duel.askWho(true);
 const Saver={one(k){const G=GAMES[k];if(!G||!G.save)return;try{const o=G.save();if(o!==undefined)store.set('bb.save.'+k,o)}catch(e){}}};
 for(const k in GAMES){const o=store.get('bb.save.'+k,null);if(o&&GAMES[k].load)try{GAMES[k].load(o)}catch(e){store.set('bb.save.'+k,null)}}
-{const L=store.get('bb.last','home');show(GAMES[L]&&store.get('bb.save.'+L,null)?L:'home')}Duel.askWho(false);
+{const L=store.get('bb.last','home');show(ONLY?'pav':GAMES[L]&&store.get('bb.save.'+L,null)?L:'home')}Duel.askWho(false);
 setInterval(()=>{if(GAMES[active]&&document.visibilityState==='visible')Saver.one(active)},2000);
 document.addEventListener('visibilitychange',()=>{const G=GAMES[active];if(!G)return;if(document.visibilityState==='hidden'){Saver.one(active);G.pause&&G.pause()}else G.resume&&G.resume()});
 addEventListener('pagehide',()=>{if(GAMES[active])Saver.one(active)});

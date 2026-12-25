@@ -34,6 +34,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - `apps-script/duel.gs` : back-end Google Apps Script du Duel (joueurs autorisés : Chris, Blanca, Manou —
   Manou ajoutée le 25/12/2026 : le script doit être **redéployé par Chris** (Gérer les déploiements › Nouvelle version)
   pour que ses données se synchronisent ; Claude n'a pas accès au script).
+- Version « Pavé seul » (pour Manou) : lien `index.html?seul=pave` → `bb.only='pav'` mémorisé (accueil réduit au Pavé,
+  Duel limité aux lignes Pavé, ouverture directe du Pavé) ; `?seul=non` pour tout réafficher.
 - Joueurs : `Duel.PLAYERS`, `Duel.others()` ; Duel et Temps de jeu en 3 colonnes ; Pavé : adversaire choisi
   (`OP`), défis avec destinataire `to` (anciens défis sans `to` = entre Chris et Blanca).
 - `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
