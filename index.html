@@ -509,7 +509,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
       <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
       <select id="pav-lang" class="sel" aria-label="Langue des mots"></select>
       <select id="pav-size" class="sel" aria-label="Taille de la grille"><option value="5">5×5</option><option value="6">6×6</option></select>
-      <select id="pav-dur" class="sel" aria-label="Durée"><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select>
+      <select id="pav-dur" class="sel" aria-label="Durée"><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="0">∞</option></select>
       <button id="pav-menu" class="btn ico" aria-label="Menu du jeu" title="Menu">☰</button>
     </div>
     <p class="gstatus" id="pav-msg"></p>
@@ -626,6 +626,7 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    'Grille :':'Grid:','Durée :':'Time:','Terminer la partie ?':'End the game?','Tu verras ton score et tous les mots de la grille.':'You’ll see your score and all the words in the grid.','Terminer':'End','Les défis à distance demandent une durée limitée.':'Remote challenges need a time limit.','Même grille, sans limite de temps : ☰ pour terminer.':'Same grid, no time limit: ☰ to finish.',
     '👥 À deux sur ce téléphone avec :':'👥 Two players on this phone with:','⚡ Défi en direct avec :':'⚡ Live challenge with:','📩 Défi en différé avec :':'📩 Delayed challenge with:','Défis à relever':'Challenges to take on','En attente':'Waiting',
     'Langue :':'Language:','Grille et durée :':'Grid and time:','déjà trouvé':'already found','pas dans le dictionnaire':'not in the dictionary','3 lettres minimum':'3 letters minimum',
     'Aucun mot pour l’instant.':'No words yet.','Retour':'Back',
