@@ -19,7 +19,9 @@ const Pave=(()=>{
   const sc=(n,r)=>r==='mot'?n+(n>1?' mots':' mot'):r==='let'?n+' lettres':n+' pts';
   const all3=f=>sc(f.length,'mot')+' · '+sc(tot(f,'let'),'let')+' · '+sc(tot(f,'bon'),'bon');
   const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-  const me=()=>(typeof Duel!=='undefined'&&Duel.me())||'Chris',other=()=>me()==='Blanca'?'Chris':'Blanca';
+  const me=()=>(typeof Duel!=='undefined'&&Duel.me())||'Chris',others=()=>typeof Duel!=='undefined'&&Duel.others?Duel.others():[me()==='Blanca'?'Chris':'Blanca'];
+  let OP=null; // adversaire de la partie ou du défi en cours (Chris, Blanca ou Manou)
+  const other=()=>OP||others()[0];
 
   let lang=store.get('bb.pavLang',null);if(!LN[lang])lang=me()==='Blanca'?'es':'fr';
   let size=store.get('bb.pavSize',5);if(size!==5&&size!==6)size=5;
@@ -76,8 +78,8 @@ const Pave=(()=>{
   // bb.pavPlus = {add:{fr:[],es:[],en:[]}, del:{…}} ; l'ensemble utilisé = (mes ajouts ∪ les siens) − (mes retraits ∪ les siens)
   const PL0=()=>({add:{fr:[],es:[],en:[]},del:{fr:[],es:[],en:[]}});
   const myPlus=()=>{const p=store.get('bb.pavPlus',null);return p&&p.add?p:PL0()};
-  function plusSet(l){const a=myPlus(),r=store.get('bb.duelCache',{}),o=r&&r[other()]&&r[other()].d&&r[other()].d.pavPlus;
-    const add=new Set([...(a.add[l]||[]),...(o&&o.add&&o.add[l]||[])]),del=new Set([...(a.del[l]||[]),...(o&&o.del&&o.del[l]||[])]);
+  function plusSet(l){const a=myPlus(),r=store.get('bb.duelCache',{}),os=others().map(p=>r&&r[p]&&r[p].d&&r[p].d.pavPlus).filter(Boolean);
+    const add=new Set([...(a.add[l]||[]),...os.flatMap(o=>o.add&&o.add[l]||[])]),del=new Set([...(a.del[l]||[]),...os.flatMap(o=>o.del&&o.del[l]||[])]);
     for(const w of del)add.delete(w);return add}
   function plusEdit(l,w,on){const p=myPlus();for(const k of ['add','del'])p[k][l]=(p[k][l]||[]).filter(x=>x!==w);(on?p.add:p.del)[l].push(w);
     p.add[l]=p.add[l].slice(-400);p.del[l]=p.del[l].slice(-400);store.set('bb.pavPlus',p);Duel.push().catch(()=>{})}
@@ -131,10 +133,10 @@ const Pave=(()=>{
       if(a.score>b.score)window._duel&&window._duel.report('pavW',1,'inc');
       ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+sc(a.score,G.rule)+' · '+b.p+' : '+sc(b.score,G.rule),'Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur,rule:G.rule}),null));return}
     if(G.mode==='ch'){const c=G.ch,list=exportCh().filter(x=>x.id!==c.id);
-      list.push({id:c.id,by:c.by,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
+      list.push({id:c.id,by:c.by,to:c.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
       store.set('bb.pavCh',list.slice(-8));ui();
       Celebrate.run('confetti','Temps écoulé !',async()=>{msg('Envoi du résultat…');try{await Duel.sync()}catch(e){}
-        const r=store.get('bb.duelCache',{}),o=theirs(r).find(x=>x.id===c.id);
+        const r=store.get('bb.duelCache',{}),o=resOf(r,{id:c.id,by:c.by,to:c.to});
         if(o){G.cmp=o.w?o.w.split(' '):[];settle(r);ui();const t=res.score===o.s?'Égalité !':res.score>o.s?'Tu gagnes le défi !':other()+' gagne le défi';
           Celebrate.ask(t,me()+' : '+sc(res.score,G.rule)+' · '+other()+' : '+sc(o.s,G.rule),'Voir les mots','Menu',null,menu)}
         else{ui();Celebrate.ask('Défi envoyé','Ton score : '+sc(res.score,G.rule)+'. '+other()+' va jouer la même grille.','Voir les mots','Menu',null,menu)}});return}
@@ -142,11 +144,15 @@ const Pave=(()=>{
   function waitCard(){ov.innerHTML=`<div class="card"><h2>Au tour de ${other()}</h2><p>Même grille, ${fmt(G.dur)} pour trouver le plus de mots.</p><div class="brow"><button class="btn" id="pav-go">C’est parti</button></div></div>`;ov.hidden=false;$('#pav-go').onclick=()=>{ov.hidden=true;G.phase='play';ui()}}
 
   /* ---------- défis à deux téléphones (via la synchro du Duel) ---------- */
-  const theirs=r=>{const o=r&&r[other()]&&r[other()].d;return o&&Array.isArray(o.pavC)?o.pavC:[]};
+  // résultats publiés par les autres joueurs, chacun marqué de son nom (_p)
+  const theirs=r=>others().flatMap(p=>{const o=r&&r[p]&&r[p].d;return o&&Array.isArray(o.pavC)?o.pavC.map(x=>Object.assign({},x,{_p:p})):[]});
   const mine=()=>exportCh();
-  const pending=r=>theirs(r).filter(x=>x.by===other()&&!mine().some(m=>m.id===x.id));
+  const forMe=x=>x.to?x.to===me():me()!=='Manou'; // anciens défis sans destinataire : entre Chris et Blanca
+  const pending=r=>theirs(r).filter(x=>x.by===x._p&&forMe(x)&&!mine().some(m=>m.id===x.id));
+  const oppOf=m=>m.by===me()?m.to:m.by; // adversaire d'un de mes défis
+  const resOf=(r,m)=>theirs(r).find(x=>x.id===m.id&&(!oppOf(m)||x._p===oppOf(m)));
   function settle(r){const won=store.get('bb.pavWon',[]);let ch=false;
-    for(const m of mine()){const o=theirs(r).find(x=>x.id===m.id);if(o&&m.s>o.s&&!won.includes(m.id)){won.push(m.id);ch=true;window._duel&&window._duel.report('pavW',1,'inc')}}
+    for(const m of mine()){const o=resOf(r,m);if(o&&m.s>o.s&&!won.includes(m.id)){won.push(m.id);ch=true;window._duel&&window._duel.report('pavW',1,'inc')}}
     if(ch){store.set('bb.pavWon',won.slice(-40));Duel.push().catch(()=>{})}}
   const cr=c=>RN[c.r]?c.r:'bon';
   /* ---------- défi en direct : invitation, départ synchronisé, score de l'autre ---------- */
@@ -154,28 +160,32 @@ const Pave=(()=>{
   // st : inv (invitation) · ready (invitée prête) · no (refus) · go (départ fixé) · end (score final) · off (annulé)
   let L=null,LP=null,opp=null,off=0,inflight=false,pollT=0,invShown=null,endT=0,cdLast=-1;const declined=new Set();
   const sNow=()=>Date.now()+off;
-  function theirL(r){const o=r&&r[other()];if(!o||!o.d||!o.d.pavLive)return null;const x=o.d.pavLive;x._fresh=o.t&&sNow()-Date.parse(o.t)<60000;return x}
+  function theirL(r,p){p=p||other();const o=r&&r[p];if(!o||!o.d||!o.d.pavLive)return null;const x=Object.assign({},o.d.pavLive,{_p:p});x._fresh=o.t&&sNow()-Date.parse(o.t)<60000;return x}
+  // invitation en direct qui m'est adressée, venant de n'importe quel autre joueur
+  const invFor=r=>others().map(p=>theirL(r,p)).find(O=>O&&O.st==='inv'&&O.by===O._p&&(O.to?O.to===me():me()!=='Manou')&&O._fresh&&!declined.has(O.id));
   async function poll(){if(inflight)return;inflight=true;try{const t0=Date.now(),r=await Duel.fetchAll(),t1=Date.now();
       const m=r&&r[me()];if(m&&m.t){const d=Date.parse(m.t)-(t0+t1)/2;off=Math.abs(d)>2500?d:0}onRemote(r)}catch(e){}finally{inflight=false}}
   const pushNow=()=>Duel.push().catch(()=>{});
   const liveTxt=x=>FLAG[x.lang]+' '+x.size+'×'+x.size+' · '+fmt(x.dur)+' · '+RN[x.rule];
   function card(h){ov.innerHTML='<div class="card">'+h+'</div>';ov.hidden=false}
-  async function liveHost(){L={id:Date.now(),by:me(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
+  async function liveHost(){L={id:Date.now(),by:me(),to:other(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
     await start('live',{lang,size,dur,rule,seed:L.seed,phase:'count'});if(!G)return;
     card(`<h2>⚡ Défi en direct</h2><p>${liveTxt(L)}</p><p class="tdet">En attente de ${other()}…</p><p><small>${other()} doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes.</small></p><div class="brow"><button class="btn alt" id="pav-lx">Annuler</button></div>`);
     $('#pav-lx').onclick=()=>{liveStop();G=null;ui();menu()};pollT=0;poll()}
   function liveStop(){if(L&&L.st!=='end'){L.st='off';pushNow()}LP=null}
-  function invite(x){invShown=x.id;card(`<h2>⚡ ${other()} t’invite</h2><p>${liveTxt(x)}</p><p><small>La partie démarre en même temps sur les deux téléphones.</small></p><div class="brow"><button class="btn" id="pav-ly">Je suis prêt·e</button><button class="btn alt" id="pav-ln">Pas maintenant</button></div>`);
-    $('#pav-ly').onclick=async()=>{L={id:x.id,by:x.by,lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,st:'ready'};LP='guest';
+  function invite(x){invShown=x.id;OP=x._p;card(`<h2>⚡ ${other()} t’invite</h2><p>${liveTxt(x)}</p><p><small>La partie démarre en même temps sur les deux téléphones.</small></p><div class="brow"><button class="btn" id="pav-ly">Je suis prêt·e</button><button class="btn alt" id="pav-ln">Pas maintenant</button></div>`);
+    $('#pav-ly').onclick=async()=>{L={id:x.id,by:x.by,to:me(),lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,st:'ready'};LP='guest';
       await start('live',{lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,phase:'count'});if(!G)return;
       card(`<h2>⚡ Prêt·e !</h2><p>${liveTxt(x)}</p><p class="tdet">Départ dans quelques secondes…</p>`);pushNow().then(poll)};
-    $('#pav-ln').onclick=()=>{declined.add(x.id);L={id:x.id,by:x.by,st:'no'};LP=null;pushNow();invShown=null;menu()}}
+    $('#pav-ln').onclick=()=>{declined.add(x.id);L={id:x.id,by:x.by,to:me(),st:'no'};LP=null;pushNow();invShown=null;menu()}}
   function go(startS){L.start=startS;L.st='go';G.t0=startS-off;cdLast=-1;card('<h2>⚡ Départ dans</h2><p class="pcd" id="pav-cd"></p>')}
-  function onRemote(r){const O=theirL(r);
+  function onRemote(r){
     if(!LP){ // à l'écoute d'une invitation
-      if(O&&O.st==='inv'&&O.by===other()&&O._fresh&&!declined.has(O.id)&&invShown!==O.id){if(!G||G.phase!=='play')invite(O);else{note='⚡ '+other()+' t’invite (menu ☰)';noteT=6;status()}}
-      if(invShown&&(!O||O.id!==invShown||O.st!=='inv')&&!LP){invShown=null;if(!ov.hidden&&$('#pav-ly'))menu()}
+      const I=invFor(r);
+      if(I&&invShown!==I.id){if(!G||G.phase!=='play')invite(I);else{note='⚡ '+I._p+' t’invite (menu ☰)';noteT=6;status()}}
+      if(invShown&&(!I||I.id!==invShown)){invShown=null;if(!ov.hidden&&$('#pav-ly'))menu()}
       return}
+    const O=theirL(r);
     if(!G||!L)return;const same=O&&O.id===L.id;
     if(LP==='host'&&L.st==='inv'&&same){if(O.st==='ready'){go(sNow()+6000);pushNow()}
       else if(O.st==='no'){LP=null;L.st='off';G=null;ui();card(`<h2>${other()} ne peut pas jouer maintenant</h2><div class="brow"><button class="btn" id="pav-lm">Menu</button></div>`);$('#pav-lm').onclick=menu}}
@@ -189,7 +199,7 @@ const Pave=(()=>{
     if(LP==='end'&&Date.now()-endT>45000){LP=null;liveResult(null)}}
   let watching=false;
   function liveEnd(res){L.st='end';L.fin=res.score;L.n=res.found.length;L.w=res.found.join(' ').slice(0,1200);LP='end';endT=Date.now();pollT=1;
-    const list=exportCh().filter(x=>x.id!==L.id);list.push({id:L.id,by:L.by,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:L.w});store.set('bb.pavCh',list.slice(-8));
+    const list=exportCh().filter(x=>x.id!==L.id);list.push({id:L.id,by:L.by,to:L.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:L.w});store.set('bb.pavCh',list.slice(-8));
     ui();card(`<h2>Temps écoulé !</h2><p>${me()} : ${sc(res.score,G.rule)}</p><p class="tdet">En attente du score de ${other()}…</p>`);pushNow()}
   function liveResult(O){LP=null;ov.hidden=true;const mine=G.res[0];
     if(!O||O.st==='off'){Celebrate.ask('Temps écoulé !',me()+' : '+sc(mine.score,G.rule)+'. '+other()+' n’a pas envoyé son score.','Voir les mots','Menu',null,menu);return}
@@ -198,29 +208,32 @@ const Pave=(()=>{
     Celebrate.run(mine.score>O.fin?'fireworks':'confetti',t,()=>Celebrate.ask(t,me()+' : '+sc(mine.score,G.rule)+' · '+other()+' : '+sc(O.fin,G.rule),'Voir les mots','Menu',null,menu))}
   const chTxt=c=>FLAG[c.lang]+' '+c.size+'×'+c.size+' · '+fmt(c.dur)+' · '+RN[cr(c)];
   function menu(){const r=store.get('bb.duelCache',{}),P=pending(r);settle(r);langSel.value=lang;sizeSel.value=String(size);durSel.value=String(dur);
-    const done=mine().map(m=>({m,o:theirs(r).find(x=>x.id===m.id)})).filter(x=>x.o).slice(-4).reverse();
-    const wait=mine().filter(m=>m.by===me()&&!theirs(r).some(x=>x.id===m.id)).slice(-3).reverse();
+    const done=mine().map(m=>({m,o:resOf(r,m)})).filter(x=>x.o).slice(-4).reverse();
+    const wait=mine().filter(m=>m.by===me()&&!resOf(r,m)).slice(-3).reverse();
     let h=`<div class="card bsum"><h2>Pavé</h2><p>Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.</p>
       <p class="tdet">Langue :</p><div class="brow prule">${Object.keys(LN).map(k=>`<button class="btn${k===lang?'':' alt'}" data-o="lang:${k}">${FLAG[k]} ${k.toUpperCase()}</button>`).join('')}</div>
       <p class="tdet">Grille et durée :</p><div class="brow prule">${[5,6].map(k=>`<button class="btn${k===size?'':' alt'}" data-o="size:${k}">${k}×${k}</button>`).join('')}${[120,180,300].map(k=>`<button class="btn${k===dur?'':' alt'}" data-o="dur:${k}">${k/60} min</button>`).join('')}</div>
       <p class="tdet">Victoire au nombre de :</p><div class="brow prule">${Object.keys(RN).map(k=>`<button class="btn${k===rule?'':' alt'}" data-r="${k}">${RN[k]}</button>`).join('')}</div><p class="tdet"><small>${RX[rule]}</small></p>
-      <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button><button class="btn" data-m="duo">👥 À deux sur ce téléphone</button><button class="btn" data-m="live">⚡ Défi en direct avec ${other()}</button><button class="btn" data-m="ch">📩 Défi en différé avec ${other()}</button></div>`;
-    if(P.length)h+=`<p class="tdet">Défis de ${other()} à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${other()} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
-    if(wait.length)h+=`<p class="tdet">En attente de ${other()}</p>`+wait.map(m=>`<p>${chTxt(m)} · toi : ${sc(m.s,cr(m))}</p>`).join('');
-    if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${other()}</p>`).join('');
+      <div class="brow col"><button class="btn" data-m="solo">🙂 Seul</button></div>
+      <p class="tdet">👥 À deux sur ce téléphone avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="duo:${p}">${p}</button>`).join('')}</div>
+      <p class="tdet">⚡ Défi en direct avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="live:${p}">${p}</button>`).join('')}</div>
+      <p class="tdet">📩 Défi en différé avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="ch:${p}">${p}</button>`).join('')}</div>`;
+    if(P.length)h+=`<p class="tdet">Défis à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${c._p} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
+    if(wait.length)h+=`<p class="tdet">En attente</p>`+wait.map(m=>`<p>${chTxt(m)} · ${m.to||others()[0]} · toi : ${sc(m.s,cr(m))}</p>`).join('');
+    if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${o._p}</p>`).join('');
     const PS=[...plusSet(lang)].sort();h+=`<p class="tdet"><button class="btn alt" id="pav-pl">➕ Mots ajoutés ${FLAG[lang]} : ${PS.length}</button></p>`;
     h+=`<div class="brow"><button class="btn alt" id="pav-sync">🔄 Actualiser</button>${G&&G.phase!=='menu'?'<button class="btn alt" id="pav-close">Fermer</button>':''}</div></div>`;
     ov.innerHTML=h;ov.hidden=false;
     ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.o.split(':');
       if(k==='lang'){lang=v;store.set('bb.pavLang',lang);dict(lang).catch(()=>{})}else if(k==='size'){size=+v;store.set('bb.pavSize',size)}else{dur=+v;store.set('bb.pavDur',dur)}menu()});
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
-    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me()}});else start(m)});
-    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by}})});
+    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[m,p]=b.dataset.m.split(':');if(p)OP=p;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me(),to:p}});else start(m)});
+    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c){OP=c._p;start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by,to:me()}})}});
     $('#pav-pl').onclick=plusMenu;
     $('#pav-sync').onclick=async()=>{$('#pav-sync').textContent='…';try{await Duel.sync()}catch(e){}menu()};
     const cl=$('#pav-close');if(cl)cl.onclick=()=>{ov.hidden=true}}
   function plusMenu(){const PS=[...plusSet(lang)].sort();
-    ov.innerHTML=`<div class="card"><h2>➕ Mots ajoutés ${FLAG[lang]}</h2><p><small>Mots refusés par le dictionnaire et ajoutés à la main, partagés avec ${other()}. Touche un mot pour le retirer.</small></p>
+    ov.innerHTML=`<div class="card"><h2>➕ Mots ajoutés ${FLAG[lang]}</h2><p><small>Mots refusés par le dictionnaire et ajoutés à la main, partagés avec ${others().join(' et ')}. Touche un mot pour le retirer.</small></p>
       <div class="plist pplus">${PS.length?PS.map(w=>`<button class="pw ok" data-x="${w}">${w} ✕</button>`).join(''):'<p class="plh">Aucun mot pour l’instant.</p>'}</div>
       <div class="brow"><button class="btn" id="pav-plb">Retour</button></div></div>`;ov.hidden=false;
     ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{plusEdit(lang,b.dataset.x,false);plusMenu()});$('#pav-plb').onclick=menu}
@@ -304,5 +317,5 @@ const Pave=(()=>{
     Duel.sync().then(()=>{if(!ov.hidden&&$('#pav-sync')&&(!G||G.phase!=='play'))menu()}).catch(()=>{})}
   ui();
   return{frame,resize,save,load,enter,pause(){watching=false},resume(){watching=true},
-    sub:()=>{const O=theirL(store.get('bb.duelCache',{}));if(O&&O.st==='inv'&&O._fresh&&!declined.has(O.id))return'⚡ '+other()+' t’invite !';const P=pending(store.get('bb.duelCache',{}));if(P.length)return'⚔️ Défi de '+other()+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
+    sub:()=>{const rc=store.get('bb.duelCache',{}),I=invFor(rc);if(I)return'⚡ '+I._p+' t’invite !';const P=pending(rc);if(P.length)return'⚔️ Défi de '+P[0]._p+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
 })();

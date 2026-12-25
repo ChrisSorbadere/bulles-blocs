@@ -1,6 +1,6 @@
 # Mes jeux (bulles-blocs) — notes pour Claude
 
-PWA de jeux pour Chris (FR) et Blanca (ES/EN). Publiée sur GitHub Pages :
+PWA de jeux pour Chris (FR), Blanca (ES/EN) et Manou (FR). Publiée sur GitHub Pages :
 https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWABuilder.
 
 ## Façon de travailler avec Chris
@@ -31,7 +31,11 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   Morphalou (ortolang.fr) inaccessible depuis le bac à sable. Régénérer : `tools/pave-dico/` (`npm i` des paquets,
   `node expand.js node_modules/dictionary-fr > hs-fr.txt` (idem es), `node extra.js <sources clonées>`, `node build.js`).
   Contrôle : les 20 000 mots les plus fréquents (hermitdave/FrequencyWords) manquants = noms propres et anglicismes.
-- `apps-script/duel.gs` : back-end Google Apps Script du duel Chris/Blanca.
+- `apps-script/duel.gs` : back-end Google Apps Script du Duel (joueurs autorisés : Chris, Blanca, Manou —
+  Manou ajoutée le 25/12/2026 : le script doit être **redéployé par Chris** (Gérer les déploiements › Nouvelle version)
+  pour que ses données se synchronisent ; Claude n'a pas accès au script).
+- Joueurs : `Duel.PLAYERS`, `Duel.others()` ; Duel et Temps de jeu en 3 colonnes ; Pavé : adversaire choisi
+  (`OP`), défis avec destinataire `to` (anciens défis sans `to` = entre Chris et Blanca).
 - `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
 
 ## Ajouter ou modifier un jeu — checklist

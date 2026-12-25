@@ -21,7 +21,7 @@ function doGet(e) {
 }
 function doPost(e) {
   const b = JSON.parse(e.postData.contents || '{}');
-  if (b.k !== SECRET || ['Chris', 'Blanca'].indexOf(b.p) < 0) return json_({ ok: false });
+  if (b.k !== SECRET || ['Chris', 'Blanca', 'Manou'].indexOf(b.p) < 0) return json_({ ok: false });
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const sh = sheet_(), rows = sh.getDataRange().getValues();

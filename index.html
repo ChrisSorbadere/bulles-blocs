@@ -246,17 +246,17 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .who-chip b{color:var(--gold)}
 .dtile{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;border:1px solid #6a4fb8;background:linear-gradient(120deg,#5b2f8f,#2a3a8a 60%,#1f6a8a);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .dtile b{display:block;font-size:1.15rem}.dtile small{font-size:.8rem;opacity:.85}.dsw{font-size:1.9rem}
-.dhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+.dhead{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
 .dp{display:flex;flex-direction:column;align-items:center}.dp b{font-size:1rem}.dp span{font-size:2rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 .dp.me b{color:#7fd0ff}.dvs{font-weight:700;color:var(--muted)}
-.dcols,.drow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.dcols,.drow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
 .dcols{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 8px}.dcols span{text-align:center}
 .dlist{display:flex;flex-direction:column;gap:4px}
 .dgame{margin-top:8px;font-weight:700;color:var(--gold);font-size:.95rem}
 .drow{background:var(--panel);border-radius:10px;padding:7px 8px;font-size:.82rem}
 .dl{color:var(--muted)}.dv{text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .dv.win{color:#ffe14d}
-.dvs{display:flex;flex-direction:column;align-items:center;gap:2px}.dvs small{font-size:.62rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.dvs{display:flex;flex-direction:column;align-items:center;gap:2px;grid-column:1/-1}.dvs small{font-size:.62rem;font-weight:500;color:var(--muted);white-space:nowrap}
 .dbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:8px}.dbtns .btn{margin:0;padding:10px 6px}.dbtns .alt{background:var(--panel);color:#ff8a8a;border-color:#6b3040}
 #who .btn{min-width:160px}
 .ptime{flex:none;margin:-4px 0 -4px;text-align:center;font-size:.66rem;letter-spacing:.06em;color:var(--muted);opacity:.8;font-variant-numeric:tabular-nums}
@@ -281,7 +281,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .tchart .ba{fill:#7fd0ff}.tchart .bb{fill:#ff7ad9}.tchart .tgrid{stroke:#2c3a72;stroke-width:1}.tchart .tax{fill:#8e9bcc;font:500 9px Fredoka,sans-serif}
 .tchart .tlim{stroke:#ffb03a;stroke-width:1.5;stroke-dasharray:5 4}.tchart .tlimt{fill:#ffb03a}
 .tleg{display:flex;gap:14px;justify-content:center;font-size:.75rem}.tleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.tleg .la::before{background:#7fd0ff}.tleg .lb::before{background:#ff7ad9}
+.tleg .la::before{background:#7fd0ff}.tleg .lb::before{background:#ff7ad9}.tleg .lc::before{background:#ffc54d}.tchart .bc{fill:#ffc54d}
 .tequiv{margin:0;font-size:.85rem;line-height:1.5;color:var(--ink)}
 .tlimit{display:flex;align-items:center;gap:10px;padding-bottom:10px}.tlimit .sel{margin:0;flex:none}
 #tstats{display:flex;flex-direction:column;gap:10px}
@@ -298,7 +298,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 #g-pav .psub .btn{padding:4px 10px;font-size:.8rem;min-height:0;margin:0}
 #pav-ov .pplus{max-height:45vh;margin:.5em 0}
 #pav-def{width:100%;text-align:center;font-size:.85rem;color:var(--gold)}
-#pav-ov .brow.col .btn{width:100%}#pav-ov .prule{flex-wrap:nowrap}#pav-ov .pcd{font:700 4rem var(--display);color:var(--gold);margin:.2em 0;min-height:1.2em}#pav-ov .prule .btn{flex:1;padding-left:6px;padding-right:6px}
+#pav-ov .brow.col .btn{width:100%}#pav-ov .prule{flex-wrap:nowrap}#pav-ov .bsum .brow:not(:last-child){position:static;box-shadow:none;padding:0 0 4px}#pav-ov .pcd{font:700 4rem var(--display);color:var(--gold);margin:.2em 0;min-height:1.2em}#pav-ov .prule .btn{flex:1;padding-left:6px;padding-right:6px}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
 </style>
 </head>
@@ -309,8 +309,8 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
   <div id="ptime" class="ptime" hidden></div>
   <section id="home" class="home">
     <div class="hhead"><h1 class="htitle">Mes jeux</h1><button class="who-chip" id="lang-chip" aria-label="Langue / Language">FR</button><button class="who-chip" id="who-chip">👤 <b id="who-name">?</b></button></div>
-    <button class="dtile" id="duel-tile"><span class="dsw">⚔️</span><span><b>Duel</b><small>Chris contre Blanca, jeu par jeu</small></span></button>
-    <button class="dtile ttile" id="time-tile"><span class="dsw">⏱</span><span><b>Temps de jeu</b><small id="time-sub">Chris et Blanca : aujourd’hui, moyenne, total</small></span></button>
+    <button class="dtile" id="duel-tile"><span class="dsw">⚔️</span><span><b>Duel</b><small>Chris, Blanca et Manou, jeu par jeu</small></span></button>
+    <button class="dtile ttile" id="time-tile"><span class="dsw">⏱</span><span><b>Temps de jeu</b><small id="time-sub">Chris, Blanca, Manou : aujourd’hui, moyenne, total</small></span></button>
     <div class="tiles">
       <button class="tile" data-g="bub"><canvas class="ticon" data-i="bub"></canvas><span class="tname">Bulles</span><span class="tsub" id="sub-bub"></span></button>
       <button class="tile" data-g="blk"><canvas class="ticon" data-i="blk"></canvas><span class="tname">Blocs</span><span class="tsub" id="sub-blk"></span></button>
@@ -605,7 +605,8 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 <div class="over ask" id="who" hidden><div class="card">
   <h2>Qui joue sur ce téléphone ?</h2><p>Tes records seront comparés dans le Duel.</p>
   <button class="btn" data-p="Chris">Chris</button>
-  <button class="btn" data-p="Blanca">Blanca</button></div></div>
+  <button class="btn" data-p="Blanca">Blanca</button>
+  <button class="btn" data-p="Manou">Manou</button></div></div>
 <canvas id="drag" class="drag" hidden></canvas>
 <div class="over ask" id="ask" hidden><div class="card">
   <h2 id="ask-t"></h2><p id="ask-s"></p>
@@ -624,13 +625,14 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    '👥 À deux sur ce téléphone avec :':'👥 Two players on this phone with:','⚡ Défi en direct avec :':'⚡ Live challenge with:','📩 Défi en différé avec :':'📩 Delayed challenge with:','Défis à relever':'Challenges to take on','En attente':'Waiting',
     'Langue :':'Language:','Grille et durée :':'Grid and time:','déjà trouvé':'already found','pas dans le dictionnaire':'not in the dictionary','3 lettres minimum':'3 letters minimum',
     'Aucun mot pour l’instant.':'No words yet.','Retour':'Back',
     '⚡ Défi en direct':'⚡ Live challenge','La partie démarre en même temps sur les deux téléphones.':'The game starts at the same time on both phones.','Je suis prêt·e':'I’m ready','Pas maintenant':'Not now','⚡ Prêt·e !':'⚡ Ready!','Départ dans quelques secondes…':'Starting in a few seconds…','⚡ Départ dans':'⚡ Starting in','Annuler':'Cancel',
     'Victoire au nombre de :':'Win by number of:','Lettres':'Letters','Bonus':'Bonus','Mots : chaque mot vaut 1 point.':'Words: each word scores 1 point.','Lettres : chaque mot vaut son nombre de lettres.':'Letters: each word scores its number of letters.','Bonus : les mots longs rapportent beaucoup plus (3 lettres 1 pt, 5 lettres 3, 8 lettres 10…).':'Bonus: long words score much more (3 letters 1 pt, 5 letters 3, 8 letters 10…).',
     'Pavé':'Word Grid','Taille de la grille':'Grid size','Durée':'Duration','Menu du jeu':'Game menu','Menu':'Menu','Touche un mot pour le voir dans la grille':'Tap a word to see it in the grid','Chargement du dictionnaire…':'Loading dictionary…','Dictionnaire indisponible hors ligne. Ouvre ce jeu une fois avec une connexion.':'Dictionary unavailable offline. Open this game once while online.','C’est parti':'Let’s go','Plus tard':'Later','Égalité !':'Draw!','Revanche':'Rematch','Voir les mots':'See the words','Envoi du résultat…':'Sending result…','Tu gagnes le défi !':'You win the challenge!','Défi envoyé':'Challenge sent','Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.':'Link neighbouring letters (diagonals too) to make words of 3 letters or more. Each tile can be used only once per word.','(à régler en haut)':'(set at the top)','🙂 Seul':'🙂 Solo','👥 À deux sur ce téléphone':'👥 Two players on this phone','🔄 Actualiser':'🔄 Refresh','Derniers défis':'Recent challenges','Abandonner la partie ?':'Abandon the game?','La grille en cours sera perdue.':'The current grid will be lost.','Abandonner':'Abandon','Plus long mot trouvé (lettres)':'Longest word found (letters)','Mots trouvés (total)':'Words found (total)','Défis gagnés':'Challenges won',
     'Accueil':'Home','Annuler (3 par donne)':'Undo (3 per deal)','Annuler le dernier coup':'Undo last move','Blocs':'Blocks','Bulles':'Bubbles',
-    'Carte':'Map','Carte des mondes':'World map','Carte des niveaux':'Level map','Chris contre Blanca, jeu par jeu':'Chris vs Blanca, game by game',
+    'Carte':'Map','Carte des mondes':'World map','Carte des niveaux':'Level map','Chris, Blanca et Manou, jeu par jeu':'Chris, Blanca and Manou, game by game',
     'Continuer':'Continue','Coups':'Moves','Difficile':'Hard','Démineur':'Minesweeper','Erreurs':'Mistakes','Facile':'Easy','Moyen':'Medium','Expert':'Expert',
     'Gemmes':'Gems','Les bulles ont gagné':'The bubbles won','Mes jeux':'My games','Mode de jeu':'Game mode','Mode drapeau':'Flag mode','Niveau':'Level',
     'Niveau suivant':'Next level','Nouvelle donne':'New deal','Nouvelle grille':'New grid','Nouvelle partie':'New game','Pioche':'Draw',
@@ -758,21 +760,22 @@ const I18N=(()=>{
   const pl=(n,w)=>n+' '+w+(+n>1?'s':'');
   const F=[
     [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
-    [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca) gagne le défi$/g,'$1 wins the challenge'],
+    [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca|Manou) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca|Manou) gagne le défi$/g,'$1 wins the challenge'],
     [/^Ton score : (.+)\. (\S+) va jouer la même grille\.$/g,'Your score: $1. $2 will play the same grid.'],[/^(\d+) mots sur (\d+) · /g,'$1 words out of $2 · '],
     [/^Au tour de (\S+)$/g,'$1’s turn'],[/^Même grille, ([\d:]+) pour trouver le plus de mots\.$/g,'Same grid, $1 to find as many words as you can.'],
     [/^(\S+) : mot (français|espagnol|anglais) · grille en (français|espagnol|anglais)$/g,(m,w,a,b)=>{const N={'français':'French','espagnol':'Spanish','anglais':'English'};return w+': '+N[a]+' word · grid in '+N[b]}],[/^➕ (\S+) existe$/g,'➕ $1 is a word'],[/^➕ (\S+) ajouté \(compte dès la prochaine partie\)$/g,'➕ $1 added (counts from the next game)'],[/^➕ Mots ajoutés (.+) : (\d+)$/g,'➕ Added words $1: $2'],[/^➕ Mots ajoutés (.+)$/g,'➕ Added words $1'],[/^Mots refusés par le dictionnaire et ajoutés à la main, partagés avec (\S+)\. Touche un mot pour le retirer\.$/g,'Words refused by the dictionary and added by hand, shared with $1. Tap a word to remove it.'],
-    [/^⚡ Défi en direct avec (\S+)$/g,'⚡ Live challenge with $1'],[/^📩 Défi en différé avec (\S+)$/g,'📩 Delayed challenge with $1'],[/^⚡ (Chris|Blanca) t’invite( \(menu ☰\)| !)?$/g,'⚡ $1 invites you$2'],[/^En attente de (\S+)…$/g,'Waiting for $1…'],[/^En attente du score de (\S+)…$/g,'Waiting for $1’s score…'],[/^(\S+) doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes\.$/g,'$1 must open Word Grid on their phone: the invitation shows up within a few seconds.'],[/^(Chris|Blanca) ne peut pas jouer maintenant$/g,'$1 can’t play right now'],[/^Défi annulé par (\S+)$/g,'Challenge cancelled by $1'],[/\. (\S+) n’a pas envoyé son score\.$/g,'. $1 didn’t send a score.'],[/ · (Chris|Blanca) a abandonné$/g,' · $1 gave up'],[/^Défis de (\S+) à relever$/g,'$1’s challenges to take on'],
+    [/^Mots refusés par le dictionnaire et ajoutés à la main, partagés avec (.+?)\. Touche un mot pour le retirer\.$/g,'Words refused by the dictionary and added by hand, shared with $1. Tap a word to remove it.'],[/ et Manou\b/g,' and Manou'],
+    [/^⚡ Défi en direct avec (\S+)$/g,'⚡ Live challenge with $1'],[/^📩 Défi en différé avec (\S+)$/g,'📩 Delayed challenge with $1'],[/^⚡ (Chris|Blanca|Manou) t’invite( \(menu ☰\)| !)?$/g,'⚡ $1 invites you$2'],[/^En attente de (\S+)…$/g,'Waiting for $1…'],[/^En attente du score de (\S+)…$/g,'Waiting for $1’s score…'],[/^(\S+) doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes\.$/g,'$1 must open Word Grid on their phone: the invitation shows up within a few seconds.'],[/^(Chris|Blanca|Manou) ne peut pas jouer maintenant$/g,'$1 can’t play right now'],[/^Défi annulé par (\S+)$/g,'Challenge cancelled by $1'],[/\. (\S+) n’a pas envoyé son score\.$/g,'. $1 didn’t send a score.'],[/ · (Chris|Blanca|Manou) a abandonné$/g,' · $1 gave up'],[/^Défis de (\S+) à relever$/g,'$1’s challenges to take on'],
     [/^En attente de (\S+)$/g,'Waiting for $1'],[/ · toi : /g,' · you: '],[/^⚔️ Défi de (\S+) à relever$/g,'⚔️ Challenge from $1 waiting'],
     [/ · Lettres · /g,' · Letters · '],[/ · Mots · /g,' · Words · '],[/ · Lettres$/g,' · Letters'],[/ · Mots$/g,' · Words'],
-    [/(Chris|Blanca) : /g,'$1: '],[/ · record (\d+ (?:lettres|pts|mots?))$/g,' · best $1'],
+    [/(Chris|Blanca|Manou) : /g,'$1: '],[/ · record (\d+ (?:lettres|pts|mots?))$/g,' · best $1'],
     [/Niveau (\d+) réussi !/g,'Level $1 complete!'],[/Continuer : niveau (\d+)/g,'Continue: level $1'],[/Niv\. (\d+)/g,'Lvl $1'],
     [/ · difficile/g,' · hard'],[/Coups restants : /g,'Moves left: '],[/ · 🎁 bonus gagné : /g,' · 🎁 booster earned: '],
     [/Plus de coups\. Objectif : /g,'Out of moves. Goal: '],[/Plus de place\. Objectif : /g,'No more room. Goal: '],
     [/ cases de glace/g,' ice tiles'],[/ gemmes /g,' gems '],
     [/Monde (\d+) · /g,'World $1 · '],[/🔒 (\d+) ★ requises · tu en as (\d+)/g,'🔒 $1 ★ required · you have $2'],[/Nouveau : /g,'New: '],
     [/^Niveau (\d+)/g,'Level $1'],[/^Record (\d)/g,'Best $1'],[/ · aventure niv\. /g,' · adventure lvl '],[/Pioche (\d)/g,'Draw $1'],[/ · record /g,' · best '],
-    [/Aujourd’hui : /g,'Today: '],[/ · bilans de Chris et Blanca/g,' · Chris & Blanca reports'],[/^Indice (\d)/g,'Hint $1'],
+    [/Aujourd’hui : /g,'Today: '],[/ · bilans de Chris, Blanca et Manou/g,' · Chris, Blanca & Manou reports'],[/^Indice (\d)/g,'Hint $1'],
     [/^Facile/g,'Easy'],[/^Moyen/g,'Medium'],[/^Difficile/g,'Hard'],
     [/Résultats de (\S+) mis à jour le (.+) à (.+)/g,'$1’s results updated on $2 at $3'],[/(\S+) n’a pas encore synchronisé ses résultats\./g,'$1 hasn’t synced results yet.'],
     [/manche du /g,'round of '],[/pas encore de semaine complète/g,'no full week yet'],[/^limite /g,'limit '],
@@ -783,8 +786,8 @@ const I18N=(()=>{
     [/Tu as atteint ta limite de (.+) pour aujourd’hui\. Prends soin de toi : une pause, un peu de marche, un livre \?/g,'You’ve reached your $1 limit for today. Take care of yourself: a break, a walk, a book?'],
     [/Tu as dépassé ta limite de (.+)\. Et si on s’arrêtait là pour aujourd’hui \?/g,'You’re $1 over your limit. How about stopping for today?'],
     [/Il est (.+)\. Le sommeil compte aussi : et si tu reprenais demain \?/g,'It’s $1. Sleep matters too: how about continuing tomorrow?'],
-    [/Le Duel repart à zéro pour (\S+) et (\S+)\. Vos records personnels dans les jeux sont conservés\./g,'The Duel restarts from zero for $1 and $2. Your personal records in the games are kept.'],
-    [/Les records et la progression de tous les jeux seront remis à zéro, sur le téléphone de (\S+) et sur celui de (\S+)\. C’est définitif\./g,'All records and progress in every game will be reset, on $1’s phone and on $2’s. This cannot be undone.'],
+    [/Le Duel repart à zéro pour Chris, Blanca et Manou\. Vos records personnels dans les jeux sont conservés\./g,'The Duel restarts from zero for Chris, Blanca and Manou. Your personal records in the games are kept.'],
+    [/Les records et la progression de tous les jeux seront remis à zéro, sur les téléphones de Chris, Blanca et Manou\. C’est définitif\./g,'All records and progress in every game will be reset, on Chris’s, Blanca’s and Manou’s phones. This cannot be undone.'],[/^Mises à jour · (.*)$/g,(m,x)=>'Updated · '+x.replace(/ à (\d)/g,' at $1').replace(/pas encore synchronisé/g,'not synced yet')],
     [/En (.+) avec (\d+) erreurs?\. Une nouvelle grille \?/g,(m,a,b)=>'In '+a+' with '+pl(b,'mistake')+'. A new grid?'],
     [/En (\d+) coups et (.+)\. Une nouvelle donne \?/g,'In $1 moves and $2. A new deal?'],[/^En (.+)\. Une nouvelle grille \?/g,'In $1. A new grid?'],
     [/⏱ (.+) de jeu aujourd’hui/g,'⏱ $1 of play today'],[/Déjà (\d+) heures? de jeu/g,(m,a)=>'Already '+pl(a,'hour')+' of play'],
@@ -2225,10 +2228,11 @@ const Mines=(()=>{
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
   const SECRET='bb-duel-chris-blanca';
-  const PLAYERS=['Chris','Blanca'];
+  const PLAYERS=['Chris','Blanca','Manou'];
   const fmt=s=>{if(!s)return'–';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   const me=()=>store.get('bb.me',null);
-  const other=()=>PLAYERS.find(p=>p!==me());
+  const others=()=>PLAYERS.filter(p=>p!==me());
+  const other=()=>others()[0];
   const lead=a=>{let n=0;while(Array.isArray(a)&&a[n])n++;return n};
   const empty=id=>({id,v:{},blkA:[],cdy:{}});
   // Manche en cours : au premier lancement, on part des records existants
@@ -2274,37 +2278,39 @@ const Duel=(()=>{
   async function pull(){if(!SYNC_URL){status='Synchronisation pas encore configurée.';return false}
     try{const r=await fetch(SYNC_URL+'?k='+encodeURIComponent(SECRET)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
       remote=j||{};store.set('bb.duelCache',remote);status=''}catch(e){status='Hors ligne : derniers résultats connus.';return false}
-    const o=remote[other()];if(!o||!o.d)return false;
-    if((o.d.wid||0)>store.get('bb.wipe',0)){wipe(o.d.wid,false);return true}
-    if((o.d.sid||0)>S.id){S=empty(o.d.sid);save();push()}
+    const os=others().map(p=>remote[p]).filter(o=>o&&o.d);if(!os.length)return false;
+    const wid=Math.max(...os.map(o=>o.d.wid||0)),sid=Math.max(...os.map(o=>o.d.sid||0));
+    if(wid>store.get('bb.wipe',0)){wipe(wid,false);return true}
+    if(sid>S.id){S=empty(sid);save();push()}
     return false}
   function cellTxt(v,kind){return !v?'–':kind==='lo'?fmt(v):Number(v).toLocaleString('fr-FR')}
-  function render(){const A=me(),B=other(),da=summary(),o=remote[B]&&remote[B].d,db=o&&o.sid===S.id?o:{};
-    let wa=0,wb=0,html='';
+  function render(){const P=[me()||'Moi',...others()];
+    const D=P.map((p,k)=>{if(!k)return summary();const o=remote[p]&&remote[p].d;return o&&o.sid===S.id?o:{}});
+    const W=P.map(()=>0);let html='';
     for(const[game,rows]of ROWS){html+=`<div class="dgame">${game}</div>`;
-      for(const[label,get,kind]of rows){const va=get(da)||0,vb=get(db)||0;let win=0;
-        if(va&&!vb)win=1;else if(vb&&!va)win=2;else if(va&&vb&&va!==vb)win=(kind==='hi'?va>vb:va<vb)?1:2;
-        if(win===1)wa++;if(win===2)wb++;
-        html+=`<div class="drow"><span class="dl">${label}</span><span class="dv${win===1?' win':''}">${win===1?'👑 ':''}${cellTxt(va,kind)}</span><span class="dv${win===2?' win':''}">${win===2?'👑 ':''}${cellTxt(vb,kind)}</span></div>`}}
-    const upd=remote[B]&&remote[B].t?new Date(remote[B].t):null;
-    $('#duel-head').innerHTML=`<div class="dp me"><b>${A}</b><span>${wa}</span></div><div class="dvs">VS<small>${S.id>1?'manche du '+new Date(S.id).toLocaleDateString('fr-FR'):'première manche'}</small></div><div class="dp"><b>${B}</b><span>${wb}</span></div>`;
-    $('#duel-cols').innerHTML=`<span></span><span>${A}</span><span>${B}</span>`;
+      for(const[label,get,kind]of rows){const v=D.map(d=>get(d)||0),has=v.filter(x=>x);let best=-1;
+        if(has.length){const b=kind==='hi'?Math.max(...has):Math.min(...has);if(v.filter(x=>x===b).length===1)best=v.indexOf(b)}
+        if(best>=0)W[best]++;
+        html+=`<div class="drow"><span class="dl">${label}</span>`+v.map((x,k)=>`<span class="dv${k===best?' win':''}">${k===best?'👑 ':''}${cellTxt(x,kind)}</span>`).join('')+'</div>'}}
+    $('#duel-head').innerHTML=P.map((p,k)=>`<div class="dp${k?'':' me'}"><b>${p}</b><span>${W[k]}</span></div>`).join('')+`<div class="dvs"><small>${S.id>1?'manche du '+new Date(S.id).toLocaleDateString('fr-FR'):'première manche'}</small></div>`;
+    $('#duel-cols').innerHTML=`<span></span>`+P.map(p=>`<span>${p}</span>`).join('');
     $('#duel-list').innerHTML=html;
-    $('#duel-status').textContent=status||(upd?'Résultats de '+B+' mis à jour le '+upd.toLocaleDateString('fr-FR')+' à '+upd.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):B+' n’a pas encore synchronisé ses résultats.')}
+    const st=others().map(p=>{const t=remote[p]&&remote[p].t?new Date(remote[p].t):null;return t?p+' : '+t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):p+' : pas encore synchronisé'});
+    $('#duel-status').textContent=status||'Mises à jour · '+st.join(' · ')}
   async function open(){render();await push();if(await pull())return;render()}
   async function sync(){await push();await pull()}
-  function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour '+me()+' et '+other()+'. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
+  function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
       S=empty(Date.now());save();render();await push()},null)}
   const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
   async function wipe(wid,mine){
     Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
     store.set('bb.wipe',wid);S=empty(wid);save();if(mine)await push();location.reload()}
-  function wipeAll(){Celebrate.ask('Tout effacer ?','Les records et la progression de tous les jeux seront remis à zéro, sur le téléphone de '+me()+' et sur celui de '+other()+'. C’est définitif.','Tout effacer','Annuler',()=>wipe(Date.now(),true),null)}
+  function wipeAll(){Celebrate.ask('Tout effacer ?','Les records et la progression de tous les jeux seront remis à zéro, sur les téléphones de Chris, Blanca et Manou. C’est définitif.','Tout effacer','Annuler',()=>wipe(Date.now(),true),null)}
   function askWho(force){if(me()&&!force)return;const box=$('#who');box.hidden=false;
     box.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{store.set('bb.me',b.dataset.p);box.hidden=true;Home.refresh();await push();const l=b.dataset.p==='Blanca'?'en':'fr';if(l!==I18N.lang)I18N.set(l)})}
   $('#duel-new').onclick=newRound;$('#duel-wipe').onclick=wipeAll;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-  return{open,push,sync,askWho,me,fetchAll:async()=>{await push();await pull();return remote}}
+  return{open,push,sync,askWho,me,others,PLAYERS,fetchAll:async()=>{await push();await pull();return remote}}
 })();
 
 /* ================= ACCUEIL ================= */
@@ -2379,7 +2385,7 @@ const Home=(()=>{
 /* ================= TEMPS DE JEU ================= */
 const PlayTime=(()=>{
   const el=$('#ptime');
-  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',dot:'Points',fus:'2048',tar:'Tarot',bat:'Batailles',trc:'Trace'};
+  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',tar:'Tarot',bat:'Batailles',trc:'Trace'};
   const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today=()=>dkey(new Date());
   const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2436,26 +2442,26 @@ const PlayTime=(()=>{
       <dt>Série sous la limite</dt><dd>${plant(st.streak)} ${st.streak} j</dd></dl>
       <div class="tmuted tsmall">depuis le ${parse(st.start).toLocaleDateString('fr-FR')} · ${st.nd} jour${st.nd>1?'s':''}</div>
       ${g?`<div class="tgs">${g}</div>`:''}</div>`}
-  function chart(a,b,na,nb){const W=320,H=150,pad=22,n=14,keys=[...Array(n)].map((_,i)=>addDays(today(),i-n+1));
-    const va=keys.map(k=>a?a.days[k]||0:0),vb=keys.map(k=>b?b.days[k]||0:0),lims=[a&&a.limit,b&&b.limit].filter(Boolean);
-    const max=Math.max(3600,...va,...vb,...lims)*1.1,bw=(W-pad)/n,y=v=>H-18-(v/max)*(H-30);
+  function chart(arr,names){const W=320,H=150,pad=22,n=14,keys=[...Array(n)].map((_,i)=>addDays(today(),i-n+1)),m=arr.length;
+    const vals=arr.map(a=>keys.map(k=>a?a.days[k]||0:0)),lims=arr.map(a=>a&&a.limit).filter(Boolean);
+    const max=Math.max(3600,...vals.flat(),...lims)*1.1,bw=(W-pad)/n,y=v=>H-18-(v/max)*(H-30),cls=['ba','bb','bc'],w=bw*.76/m;
     let s=`<svg viewBox="0 0 ${W} ${H}" class="tchart" role="img" aria-label="Temps de jeu des 14 derniers jours">`;
     for(const hh of[1,2,3,4,5,6])if(hh*3600<max)s+=`<line x1="${pad}" x2="${W}" y1="${y(hh*3600)}" y2="${y(hh*3600)}" class="tgrid"/><text x="${pad-3}" y="${y(hh*3600)+3}" class="tax" text-anchor="end">${hh}h</text>`;
-    keys.forEach((k,i)=>{const x=pad+i*bw;s+=`<rect x="${x+bw*.12}" y="${y(va[i])}" width="${bw*.36}" height="${H-18-y(va[i])}" rx="2" class="ba"/><rect x="${x+bw*.52}" y="${y(vb[i])}" width="${bw*.36}" height="${H-18-y(vb[i])}" rx="2" class="bb"/>`;
+    keys.forEach((k,i)=>{const x=pad+i*bw;vals.forEach((v,q)=>{s+=`<rect x="${x+bw*.12+q*w}" y="${y(v[i])}" width="${w*.9}" height="${H-18-y(v[i])}" rx="1.5" class="${cls[q]}"/>`});
       if(i%2===(n-1)%2)s+=`<text x="${x+bw/2}" y="${H-5}" class="tax" text-anchor="middle">${parse(k).getDate()}</text>`});
     [...new Set(lims)].forEach(L=>{s+=`<line x1="${pad}" x2="${W}" y1="${y(L)}" y2="${y(L)}" class="tlim"/><text x="${W-2}" y="${y(L)-3}" class="tax tlimt" text-anchor="end">limite</text>`});
-    s+='</svg>';return s+`<div class="tleg"><span class="la">${na}</span><span class="lb">${nb}</span></div>`}
+    s+='</svg>';return s+`<div class="tleg">${names.map((nm,q)=>`<span class="l${'abc'[q]}">${nm}</span>`).join('')}</div>`}
   function trend(st){if(!st)return'';const a=st.lastW,b=st.prevW;if(!a&&!b)return'pas encore de semaine complète';
     if(!b)return fmt(a);const d=Math.round((a-b)/b*100);return`${fmt(a)} <b class="${d>0?'up':'down'}">${d>0?'↗ +':'↘ '}${d} %</b>`}
-  function renderPage(remote){save();const A=Duel.me()||'Moi',B=['Chris','Blanca'].find(p=>p!==A)||'Autre';
-    const pa=export_(),pb=remote&&remote[B]&&remote[B].d&&remote[B].d.play;const sa=stats(pa),sb=stats(pb);
+  function renderPage(remote){save();const P=[Duel.me()||'Moi',...Duel.others()];
+    const PD=P.map((p,k)=>k?remote&&remote[p]&&remote[p].d&&remote[p].d.play:export_()),ST=PD.map(stats);
     const isMon=new Date().getDay()===1;
     $('#tstats').innerHTML=`
-      <div class="tweek${isMon?' mon':''}"><b>${isMon?'📅 Bilan de la semaine dernière':'Semaine dernière'}</b><span>${A} : ${trend(sa)}</span><span>${B} : ${trend(sb)}</span></div>
-      <div class="tcards">${card(A,sa,true)}${card(B,sb,false)}</div>
-      <h3 class="tsec">14 derniers jours</h3>${chart(pa,pb,A,B)}
+      <div class="tweek${isMon?' mon':''}"><b>${isMon?'📅 Bilan de la semaine dernière':'Semaine dernière'}</b>${P.map((p,k)=>`<span>${p} : ${trend(ST[k])}</span>`).join('')}</div>
+      <div class="tcards">${P.map((p,k)=>card(p,ST[k],!k)).join('')}</div>
+      <h3 class="tsec">14 derniers jours</h3>${chart(PD,P)}
       <h3 class="tsec">Ce mois-ci</h3>
-      <p class="tequiv"><b>${A}</b> : ${fmt(sa.month)} ${equiv(sa.month)}${sb?`<br><b>${B}</b> : ${fmt(sb.month)} ${equiv(sb.month)}`:''}</p>
+      <p class="tequiv">${P.map((p,k)=>ST[k]?`<b>${p}</b> : ${fmt(ST[k].month)} ${equiv(ST[k].month)}`:'').filter(Boolean).join('<br>')}</p>
       <h3 class="tsec">Ma limite quotidienne</h3>
       <div class="tlimit"><select id="tlim-sel" class="sel">${[1800,2700,3600,5400,7200].map(v=>`<option value="${v}"${v===T.limit?' selected':''}>${fmtS(v)}</option>`).join('')}</select>
       <span class="tmuted tsmall">Rappel à 80 %, alerte à 100 %, pause des yeux toutes les 20 min, rappel après 23 h.</span></div>`;
@@ -2485,7 +2491,7 @@ const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Min
 let active='home';
 function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
   for(const x in GAMES)$('#g-'+x).hidden=t!==x;
-  if(t==='home'){Home.refresh();Duel.sync();$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris et Blanca'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
+  if(t==='home'){Home.refresh();Duel.sync();$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris, Blanca et Manou'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
 $$('.tile').forEach(b=>b.onclick=()=>show(b.dataset.g));
 $$('.homeb').forEach(b=>b.onclick=()=>show('home'));
 $('#duel-tile').onclick=()=>show('duel');$('#lang-chip').textContent=I18N.lang==='en'?'EN':'FR';$('#lang-chip').onclick=()=>I18N.set(I18N.lang==='en'?'fr':'en');$('#time-tile').onclick=()=>show('times');$('#who-chip').onclick=()=>Duel.askWho(true);
