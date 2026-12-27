@@ -81,6 +81,9 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   durées 2, 3, 5, 10 min ou illimitée (`dur=0` : ☰ › Terminer ; défis à distance masqués) ;
   menu : langue, grille, durée et règle en boutons (toujours accessibles hors partie) ; sous le mot : « déjà trouvé »
   (le mot clignote dans la liste), « pas dans le dictionnaire », « 3 lettres minimum » ;
+  salle des records (menu ☰ › 🏆) : classement par médailles + records par grille/durée/règle des 3 joueurs, et « Mes scores »
+  (totaux, records, 100 dernières parties) ; `bb.pavBest`, `bb.pavTot` {n,w,ll,L}, `bb.pavHist`, partagés via `pavB` / `pavT`
+  du résumé (l'historique reste sur le téléphone) ; non remis à zéro par « Nouvelle manche » ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
