@@ -111,7 +111,7 @@ const Pave=(()=>{
       listEl.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;showPath={w,p:G.all.get(w)};listEl.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');
         let a=$('#pav-def');if(!a){a=document.createElement('a');a.id='pav-def';a.target='_blank';a.rel='noopener';listEl.prepend(a)}a.href=DICO[G.lang](w.toLowerCase());a.textContent='📖 '+w+' · définition';renderWord()})}
     else listEl.innerHTML=G.found.slice().reverse().map(w=>`<span class="pw ok" data-w="${w}">${w}</span>`).join('')}
-  function ui(){status();renderWord();renderList();[langSel,sizeSel,durSel].forEach(s=>s.disabled=!!G&&G.phase==='play')}
+  function ui(){$('#g-pav').classList.toggle('fin',!!G&&G.phase==='end');status();renderWord();renderList();[langSel,sizeSel,durSel].forEach(s=>s.disabled=!!G&&G.phase==='play')}
 
   /* ---------- parties ---------- */
   async function load_(l){if(DICT[l])return DICT[l];busy=true;msg('Chargement du dictionnaire…');try{return await dict(l)}finally{busy=false}}

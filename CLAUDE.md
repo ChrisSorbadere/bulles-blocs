@@ -84,6 +84,7 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   salle des records (menu ☰ › 🏆) : classement par médailles + records par grille/durée/règle des 3 joueurs, et « Mes scores »
   (totaux, records, 100 dernières parties) ; `bb.pavBest`, `bb.pavTot` {n,w,ll,L}, `bb.pavHist`, partagés via `pavB` / `pavT`
   du résumé (l'historique reste sur le téléphone) ; non remis à zéro par « Nouvelle manche » ;
+  grille de taille fixe pendant la partie (la liste des mots défile dans la place restante ; agrandie à la fin, classe `fin`) ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.

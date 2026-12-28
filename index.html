@@ -295,6 +295,9 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 .plist .pw{font:700 .8rem var(--display);letter-spacing:.04em;padding:3px 7px;border-radius:8px;background:var(--tab);color:var(--muted);border:1px solid transparent;cursor:pointer}
 .plist .pw.ok{color:#cfeedd;background:#1f5a3a}.plist .pw.blink{animation:pblink .45s 3}@keyframes pblink{50%{background:#ffc54d;color:#1d2340}}.plist .pw.o{border-color:#b77bff}.plist .pw.cur{outline:2px solid var(--gold)}
 .plist .plh{width:100%;margin:0;text-align:center;font-size:.8rem;color:var(--muted)}.plist .pk.o{color:#b77bff}.plist .pk.ok{color:#4fd67a}
+/* grille de taille fixe pendant la partie : la liste des mots occupe la place restante et défile ; à la fin, liste agrandie */
+#pav-stage{flex:0 1 calc(100vw - 24px)}@media(min-width:524px){#pav-stage{flex-basis:500px}}
+#pav-list{flex:1 1 0;min-height:38px;max-height:none}#g-pav.fin #pav-list{min-height:24vh}
 #g-pav .psub{flex:none;min-height:3.3rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:.8rem;color:#ffb36b;text-align:center}
 #g-pav .psub .btn{padding:4px 10px;font-size:.8rem;min-height:0;margin:0}
 #pav-ov .pplus{max-height:45vh;margin:.5em 0}
