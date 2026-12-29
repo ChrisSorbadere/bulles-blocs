@@ -18,8 +18,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   `mots.js` (Words : Mot du jour + modes Soupe et Mots croisés), `sopa.js` (Soupe de lettres),
   `pave.js` (Pavé : mots à relier dans une grille 5×5 / 6×6),
   `croises.js` (Mots croisés), `points.js` (Dots), `trace.js` (Planck, `planck.min.js`),
-  `batailles.js`, `fusion.js` (2048), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
-- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,tar,bat,trc}` dans index.html.
+  `batailles.js`, `fusion.js` (2048), `jetons.js` (Tokens : jetons à trier, niveaux dans `jetons-lv.js`), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
+- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,jet,tar,bat,trc}` dans index.html.
 - Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
   déf jeu de mots, emoji, rare]`), `gems/` (sprites).
 - `pave-xx.txt` : dictionnaires du Pavé (FR 416 k, ES 736 k, EN 274 k formes fléchies, majuscules sans accents,
@@ -86,6 +86,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   du résumé (l'historique reste sur le téléphone) ; non remis à zéro par « Nouvelle manche » ;
   grille de taille fixe pendant la partie (la liste des mots défile dans la place restante ; agrandie à la fin, classe `fin`) ;
   saisie : trajet du doigt interpolé (glissé rapide), retour arrière seulement près du centre de la case.
+- Jetons : jetons de couleur à trier un par un sur des supports en bois ; 2 règles de 60 niveaux (`lib` = pose libre,
+  `cla` = même couleur ou support vide) ; étoiles selon le nombre de coups (3 si ≤ 115 % du solveur, 2 si ≤ 150 %) ;
+  annulation illimitée, « ➕ Support » (1 étoile max) ; toucher ou glisser ; `bb.jetStars`, `bb.jetBest`, `bb.jetSel`, `bb.jetSeen`.
+  Niveaux tous résolus par `tools/jetons-levels.js lib 2500` / `cla 5000` (deux tableaux JSON à placer dans `JETLV`).
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
 
