@@ -18,8 +18,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   `mots.js` (Words : Mot du jour + modes Soupe et Mots croisés), `sopa.js` (Soupe de lettres),
   `pave.js` (Pavé : mots à relier dans une grille 5×5 / 6×6),
   `croises.js` (Mots croisés), `points.js` (Dots), `trace.js` (Planck, `planck.min.js`),
-  `batailles.js`, `fusion.js` (2048), `jetons.js` (Tokens : jetons à trier, niveaux dans `jetons-lv.js`), `quatre.js` (Four : Aligne 4), `bac.js` (Bac : Petit bac), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
-- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,jet,qua,bac,tar,bat,trc}` dans index.html.
+  `batailles.js`, `fusion.js` (2048), `jetons.js` (Tokens : jetons à trier, niveaux dans `jetons-lv.js`), `quatre.js` (Four : Aligne 4), `bac.js` (Bac : Petit bac), `nono.js` (Nono + NonoLogic : Nonogramme, images dans `nono-lv.js`), `tuyaux.js` (Pipes), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
+- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,jet,qua,bac,non,tuy,tar,bat,trc}` dans index.html.
 - Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
   déf jeu de mots, emoji, rare]`), `gems/` (sprites).
 - `pave-xx.txt` : dictionnaires du Pavé (FR 416 k, ES 736 k, EN 274 k formes fléchies, majuscules sans accents,
@@ -94,15 +94,17 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   chacun valide les réponses de l'autre) ; 15 / 10 / 5 points ; champ `bac` {g:[{id,by,to,L,l,a,v}]} du résumé ; `bb.bacG`, `bb.bacCur`
   (manche en cours, heure de fin fixe), `bb.bacBest`, `bb.bacLang`, `bb.bacLast`. Mots connus et idées : `bac-data.json`
   (généré par `tools/bac/build.mjs`). Texte saisi : toujours échappé et placé dans `data-raw` (jamais traduit).
+- Nonogramme (type Logimage) : 5×5 (16), 10×10 (42), 15×15 (42), grille du jour (86 images en boucle), grilles au hasard illimitées ;
+  toutes résolubles par la logique ligne par ligne (`NonoLogic`, partagé avec l'outil) ; reprise de 8 grilles (`bb.nonProg`), `bb.nonDone`
+  {clé: temps}, `bb.nonTab`, `bb.nonLast`. Régénérer : `tools/nono/emojis.py` puis `build.js brut.json "noms exclus en 10×10"`.
+- Tuyaux : niveaux illimités tirés du numéro (arbre couvrant, 4×3 à 11×8) ; étoiles selon les rotations ; appui long = verrou ;
+  aide = pièce placée (+3 rotations) ; `bb.tuyStars`, `bb.tuyLv`.
 - Jetons : jetons de couleur à trier un par un sur des supports en bois ; 2 règles de 60 niveaux (`lib` = pose libre,
   `cla` = même couleur ou support vide) ; étoiles selon le nombre de coups (3 si ≤ 115 % du solveur, 2 si ≤ 150 %) ;
   annulation illimitée, « ➕ Support » (1 étoile max) ; toucher ou glisser ; `bb.jetStars`, `bb.jetBest`, `bb.jetSel`, `bb.jetSeen`.
   Niveaux tous résolus par `tools/jetons-levels.js lib 2500` / `cla 5000` (deux tableaux JSON à placer dans `JETLV`).
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
-
-## Demandé par Chris, à faire (29/12/2026, dans cet ordre)
-- Logimage (5×5 à 15×15, grille du jour) ; Tuyaux.
 
 ## Idées en attente (non demandées)
 - Points : points entrant par les côtés.

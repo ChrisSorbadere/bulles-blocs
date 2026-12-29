@@ -99,6 +99,8 @@
 .bans{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 44px;align-items:center;gap:4px 8px;background:var(--panel);border-radius:10px;padding:7px 8px;min-height:44px;box-sizing:border-box}.bcat{font-size:.82rem;color:var(--muted)}.bw{font-weight:700;overflow-wrap:anywhere}.bw a{text-decoration:none}.bk{font-weight:500;color:#7fd99a;white-space:nowrap}
 .bmain .bv{padding:8px 0;background:#2f8f52;color:#fff}.bmain .bv.no{background:#a83a48}.bidea{grid-column:1/-1;color:var(--muted);font-size:.78rem}.bpts{text-align:center;font-weight:700;color:var(--gold)}
 .bres{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:5px;text-align:center;align-items:stretch}.bres>span{align-self:center}.bres div{background:var(--panel);border-radius:10px;padding:7px 6px;overflow-wrap:anywhere;font-weight:600;font-size:.95rem}.bres div.ko{opacity:.5}.bres small{display:block;color:var(--gold);font-size:.75rem}.bres .bt{font-size:1.8rem;color:var(--gold)}
+.jbar .btn.sel1{background:var(--gold);color:#1a1300;border-color:var(--gold)}#non-ov .jl{min-height:54px;justify-content:center}#non-ov .jl canvas{width:30px;height:30px;image-rendering:pixelated}#non-ov .jl.ok{background:#f4efe2}#non-ov .jl.ok i{color:#6a5a2a}#non-ov .jtabs,#tuy-ov .jtabs{margin:2px 0}
+
 #qua-ov .jmenu,#jet-ov .jmenu{width:94%;max-width:460px;box-sizing:border-box}.jtabs{display:flex;gap:8px;width:100%}.jtabs .btn{flex:1;margin:0}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.jl{font:700 1rem var(--display);color:var(--ink);background:var(--tab);border:1px solid var(--line);border-radius:10px;padding:6px 0 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .jl i{font-style:normal;font-size:.62rem;color:var(--gold);min-height:1em}.jl.ok{background:#1f5a3a}.jl.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.jl:disabled{opacity:.4;cursor:default}
@@ -352,6 +354,8 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
       <button class="tile" data-g="jet"><canvas class="ticon" data-i="jet"></canvas><span class="tname">Jetons</span><span class="tsub" id="sub-jet"></span></button>
       <button class="tile" data-g="qua"><canvas class="ticon" data-i="qua"></canvas><span class="tname">Aligne 4</span><span class="tsub" id="sub-qua"></span></button>
       <button class="tile" data-g="bac"><canvas class="ticon" data-i="bac"></canvas><span class="tname">Petit bac</span><span class="tsub" id="sub-bac"></span></button>
+      <button class="tile" data-g="non"><canvas class="ticon" data-i="non"></canvas><span class="tname">Nonogramme</span><span class="tsub" id="sub-non"></span></button>
+      <button class="tile" data-g="tuy"><canvas class="ticon" data-i="tuy"></canvas><span class="tname">Tuyaux</span><span class="tsub" id="sub-tuy"></span></button>
       <button class="tile" data-g="tar"><canvas class="ticon" data-i="tar"></canvas><span class="tname">Tarot</span><span class="tsub" id="sub-tar"></span></button>
       <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></button>
       <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></button>
@@ -582,6 +586,32 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
     <div id="bac-main" class="bmain"></div>
   </section>
 
+  <section id="g-non" class="game" hidden>
+    <div class="hud">
+      <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
+      <b class="bname" id="non-t">Nonogramme</b>
+      <button id="non-menu" class="btn ico" aria-label="Menu du jeu" title="Menu">☰</button>
+    </div>
+    <p class="gstatus" id="non-msg"></p>
+    <div class="stage" id="non-stage"><canvas id="non-cv"></canvas></div>
+    <div class="jbar"><button id="non-fill" class="btn">■ Remplir</button><button id="non-x" class="btn">✕ Croix</button><button id="non-undo" class="btn" aria-label="Annuler">↶</button><button id="non-help" class="btn">💡 Aide</button></div>
+    <div class="over" id="non-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
+  </section>
+
+  <section id="g-tuy" class="game" hidden>
+    <div class="hud">
+      <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
+      <div class="stat"><span class="lbl">Niveau</span><span id="tuy-lv" class="val">1</span></div>
+      <div class="stat"><span class="lbl">Coups</span><span id="tuy-mv" class="val">0</span></div>
+      <div class="stat best"><span class="lbl">Objectif</span><span id="tuy-goal" class="val" style="white-space:nowrap"></span></div>
+      <button id="tuy-menu" class="btn ico" aria-label="Menu du jeu" title="Menu">☰</button>
+    </div>
+    <p class="gstatus" id="tuy-msg"></p>
+    <div class="stage" id="tuy-stage"><canvas id="tuy-cv"></canvas></div>
+    <div class="jbar"><button id="tuy-undo" class="btn">↶ Annuler</button><button id="tuy-help" class="btn">💡 Aide</button><button id="tuy-re" class="btn">↻ Recommencer</button></div>
+    <div class="over" id="tuy-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
+  </section>
+
   <section id="g-jet" class="game" hidden>
     <div class="hud">
       <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
@@ -691,6 +721,8 @@ const I18N=(()=>{
   const D={
     'Aligne 4':'Line up 4','Victoires à distance':'Remote wins','Ordi, à deux ou à distance':'Computer, two players or remote','Aligne 4 jetons de ta couleur : en ligne, en colonne ou en diagonale.':'Line up 4 tokens of your colour: in a row, a column or a diagonal.','Parties en cours':'Games in progress','à toi de jouer':'your turn','en attente':'waiting','Sur ce téléphone':'On this phone','👥 À deux':'👥 Two players','À distance avec':'Remote with','Chacun joue quand il veut : la partie attend.':'Play whenever you like: the game waits.','Aucun joueur joignable pour l’instant.':'No player reachable yet.','Dernières parties':'Recent games','gagné 👑':'won 👑','perdu':'lost','égalité':'draw','La grille est pleine.':'The board is full.','L’ordi gagne':'The computer wins','Gagné !':'You win!','Partie terminée · ☰ pour rejouer':'Game over · ☰ to play again','L’ordi réfléchit…':'The computer is thinking…','Quitter la partie ?':'Leave the game?','Rouge':'Red','Jaune':'Yellow','Ordi':'Computer','Touche une colonne, ou glisse pour viser puis relâche':'Tap a column, or slide to aim and release',
     'Confirmer':'Confirm','Petit bac':'Categories','Meilleur score seul':'Best solo score','👤 Prénom':'👤 First name','🐾 Animal':'🐾 Animal','🌍 Pays ou ville':'🌍 Country or city','🧰 Métier':'🧰 Job','🍎 Aliment':'🍎 Food','La lettre est…':'The letter is…','Lettre':'Letter','📗 connu':'📗 known','À toi de juger : touche ✓ pour refuser une réponse.':'You decide: tap ✓ to reject an answer.','Touche ✓ pour refuser une réponse.':'Tap ✓ to reject an answer.','C’est noté !':'Got it!','15 si l’autre n’a rien, 10 sinon, 5 si c’est le même mot.':'15 if the other has nothing, 10 otherwise, 5 for the same word.','Une lettre, 5 catégories, 2 minutes. Chacun joue dans sa langue et valide les réponses de l’autre.':'One letter, 5 categories, 2 minutes. Each plays in their own language and checks the other’s answers.','Abandonner la manche ?':'Give up this round?','Tes réponses actuelles seront envoyées.':'Your current answers will be sent.','Elle ne sera pas comptée.':'It won’t count.',
+    'Nonogramme':'Nonogram','Grilles terminées':'Grids completed','Grilles du jour terminées':'Daily grids completed','■ Remplir':'■ Fill','✕ Croix':'✕ Cross','💡 Aide':'💡 Hint','Chaque chiffre donne une série de cases pleines, dans l’ordre. Un dessin apparaît.':'Each number is a run of filled cells, in order. A picture appears.','📅 Grille du jour':'📅 Daily grid','🎲 Au hasard':'🎲 Random','Grille suivante':'Next grid','Revoir le dessin':'See the picture',
+    'Oui':'Yes','Tuyaux':'Pipes','Touche une pièce pour la tourner. L’eau doit arriver partout. Appui long : verrouiller.':'Tap a piece to turn it. Water must reach everywhere. Long press: lock.','Une aide ?':'A hint?','Une pièce est bien placée et verrouillée, pour 3 rotations de plus.':'One piece is placed correctly and locked, for 3 extra turns.','💧 Tout est relié !':'💧 All connected!',
     'Jetons':'Tokens','Couleurs':'Colours','Libre':'Free','Ce support est plein':'This peg is full','Il faut la même couleur ou un support vide':'Same colour or an empty peg only','Plus de coup possible : ↶ ou ➕':'No move left: ↶ or ➕',
     'Ajouter un support ?':'Add a peg?','Un support vide en plus pour ce niveau, mais une seule étoile au maximum.':'One extra empty peg for this level, but one star at most.','Ajouter':'Add','Niveaux':'Levels','↶ Annuler':'↶ Undo','➕ Support':'➕ Peg','↻ Recommencer':'↻ Restart',
     'Range les jetons : une seule couleur par support, un jeton à la fois.':'Sort the tokens: one colour per peg, one token at a time.','Pose un jeton sur n’importe quel support qui a de la place.':'Put a token on any peg that has room.','Un jeton se pose seulement sur la même couleur ou sur un support vide.':'A token only goes on the same colour or on an empty peg.',
@@ -832,6 +864,8 @@ const I18N=(()=>{
   const F=[
     [/^Contre l’ordi (facile|moyen|difficile) : (\d+) victoires?$/g,(m,a,b)=>'Against the computer ('+LV[a]+'): '+b+(+b>1?' wins':' win')],[/^(Rouge|Jaune) gagne !$/g,(m,a)=>D[a]+' wins!'],[/^(\d+) jetons joués$/g,'$1 tokens played'],[/^(\S+) a abandonné\.$/g,'$1 gave up.'],[/^En attente du coup de (\S+)…$/g,'Waiting for $1’s move…'],[/^⚔️ À toi contre (\S+)$/g,'⚔️ Your turn vs $1'],[/^Elle reste en attente dans le menu\. Abandonner donne la victoire à (\S+)\.$/g,'It stays in the menu. Giving up lets $1 win.'],
     [/^Réponses de (\S+)$/g,'$1’s answers'],[/^✅ Réponses de (\S+) à valider$/g,'✅ Check $1’s answers'],[/^🏁 Résultat contre (\S+)$/g,'🏁 Result vs $1'],[/^⚔️ Défier (\S+)$/g,'⚔️ Challenge $1'],[/^Réponses envoyées\. (\S+) doit jouer la même lettre\.$/g,'Answers sent. $1 has to play the same letter.'],[/^Le résultat arrivera quand (\S+) aura validé tes réponses\.$/g,'The result comes once $1 has checked your answers.'],[/^(\S+) doit valider tes réponses$/g,'$1 has to check your answers'],[/^(\S+) doit jouer$/g,'$1 has to play'],[/^record (\d+) points$/g,'best $1 points'],[/^(\S+) record (\d+) points$/g,'$1 best $2 points'],[/ 5 catégories, 2 min$/g,' 5 categories, 2 min'],[/ · bonus temps \+/g,' · time bonus +'],[/^Record (\S+) : (\d+) points$/g,'Best $1: $2 points'],
+    [/^Grille (\d+)$/g,'Grid $1'],[/^📅 Grille du jour · /g,'📅 Daily grid · '],[/^En ([\d:]+) · (\d+) aides?/g,(m,a,b)=>'In '+a+' · '+b+(+b>1?' hints':' hint')],[/^En ([\d:]+)(?= · nouveau record$| · record [\d:]+$|$)/g,'In $1'],[/ · nouveau record$/g,' · new best'],
+    [/^(\d+) rotations( · 3 étoiles en (\d+))?$/g,(m,a,b,c)=>a+' turns'+(b?' · 3 stars in '+c:'')],
     [/^(Libre|Couleurs) · record (\d+) coups$/g,(m,a,b)=>D[a]+' · best '+b+' moves'],[/^(\d+) coups · record (\d+)( · 3 étoiles en (\d+) coups)?$/g,(m,a,b,c,d)=>a+' moves · best '+b+(c?' · 3 stars in '+d+' moves':'')],
     [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
     [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca|Manou) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca|Manou) gagne le défi$/g,'$1 wins the challenge'],
@@ -2327,7 +2361,7 @@ const Duel=(()=>{
   window._duel={report};
   function summary(){const V=S.v,cv=Object.values(S.cdy);
     return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
-      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
+      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
   const LV4=['Facile','Moyen','Difficile','Expert'];
   const ROWS=[
     ['Bulles',LV4.map((n,i)=>['Record '+n.toLowerCase(),d=>d.bub&&d.bub[i],'hi'])],
@@ -2346,6 +2380,8 @@ const Duel=(()=>{
     ['Jetons',[['Niveaux réussis',d=>d.jetL,'hi'],['Étoiles',d=>d.jetS,'hi']]],
     ['Aligne 4',[['Victoires contre l’ordi',d=>d.quaV,'hi'],['Victoires à distance',d=>d.quaR,'hi']]],
     ['Petit bac',[['Défis gagnés',d=>d.bacR,'hi'],['Meilleur score seul',d=>d.bacS,'hi']]],
+    ['Nonogramme',[['Grilles terminées',d=>d.nonL,'hi'],['Grilles du jour terminées',d=>d.nonD,'hi']]],
+    ['Tuyaux',[['Niveaux réussis',d=>d.tuyL,'hi'],['Étoiles',d=>d.tuyS,'hi']]],
     ['Tarot',[['Donnes gagnées comme preneur',d=>d.tarT,'hi'],['Parties gagnées',d=>d.tarP,'hi'],['Meilleur score de partie',d=>d.tarB,'hi']]],
     ['Batailles',[['Niveaux réussis',d=>d.batL,'hi'],['Étoiles',d=>d.batS,'hi'],['Défis du jour gagnés',d=>d.batD,'hi']]],
     ['Trace',[['Niveaux réussis',d=>d.trcL,'hi'],['Étoiles',d=>d.trcS,'hi'],['Défis du jour gagnés',d=>d.trcD,'hi']]]];
@@ -2378,7 +2414,7 @@ const Duel=(()=>{
   async function sync(){await push();await pull()}
   function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
       S=empty(Date.now());save();render();await push()},null)}
-  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
+  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tuy|non|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
   async function wipe(wid,mine){
     Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
     store.set('bb.wipe',wid);S=empty(wid);save();if(mine)await push();location.reload()}
@@ -2448,6 +2484,9 @@ const Home=(()=>{
       cd(S*.5,S*.46,0,()=>{g.fillStyle='#e3e9ff';rr(g,-S*.11,-S*.1,S*.22,S*.26,S*.03);g.fill();g.fillStyle='#c0392b';g.font='700 '+Math.round(S*.17)+'px Fredoka, sans-serif';g.fillText('21',0,S*.03)})},
     bac(g,S){rr(g,S*.16,S*.1,S*.68,S*.8,S*.07);g.fillStyle='#fbf6e8';g.fill();g.fillStyle='#f2b632';rr(g,S*.24,S*.18,S*.26,S*.26,S*.05);g.fill();g.fillStyle='#1d2340';g.font='700 '+Math.round(S*.2)+'px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('A',S*.37,S*.32);
       ['#e5383b','#2f7fe0','#2fa84a'].forEach((c,i)=>{const y=S*(.54+i*.12);g.fillStyle=c;g.beginPath();g.arc(S*.28,y,S*.03,0,7);g.fill();g.fillStyle='#b9b3a2';g.fillRect(S*.36,y-S*.015,S*(.36-i*.07),S*.03)})},
+    non(g,S){const o=S*.16,c=S*.68/5;['01010','11111','11111','01110','00100'].forEach((l,r)=>[...l].forEach((v,q)=>{g.fillStyle=v==='1'?'#e5383b':'#f4efe2';g.fillRect(o+q*c+.7,o+r*c+.7,c-1.4,c-1.4)}))},
+    tuy(g,S){const P=()=>{g.beginPath();g.moveTo(S*.1,S*.3);g.lineTo(S*.38,S*.3);g.quadraticCurveTo(S*.5,S*.3,S*.5,S*.42);g.lineTo(S*.5,S*.58);g.quadraticCurveTo(S*.5,S*.72,S*.64,S*.72);g.lineTo(S*.9,S*.72)};g.lineCap='butt';P();g.strokeStyle='#8d9bc9';g.lineWidth=S*.24;g.stroke();P();g.strokeStyle='#2aa9ff';g.lineWidth=S*.15;g.stroke();
+      g.fillStyle='#c3cdf0';[[.08,.17,.07,.26],[.85,.59,.07,.26]].forEach(([x,y,w,h])=>{rr(g,S*x,S*y,S*w,S*h,S*.02);g.fill()})},
     qua(g,S){rr(g,S*.1,S*.14,S*.8,S*.72,S*.09);g.fillStyle='#2c63d8';g.fill();['...y','.yr.','yrry'].forEach((l,r)=>[...l].forEach((v,c)=>{g.fillStyle=v==='r'?'#ec4141':v==='y'?'#f8c823':'#0f1838';g.beginPath();g.arc(S*(.215+c*.19),S*(.28+r*.22),S*.08,0,7);g.fill()}))},
     jet(g,S){g.fillStyle='#c99a66';rr(g,S*.08,S*.76,S*.84,S*.13,S*.03);g.fill();[['#f4c91c','#e5383b','#f4c91c'],['#2fa84a','#2fa84a'],['#2f7fe0','#f4c91c','#2f7fe0','#e5383b']].forEach((P,i)=>{const x=S*(.23+i*.27);g.fillStyle='#f0d6ae';g.fillRect(x-S*.025,S*.12,S*.05,S*.64);
         P.forEach((c,k)=>{rr(g,x-S*.115,S*(.65-k*.125),S*.23,S*.115,S*.04);g.fillStyle=c;g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-S*.08,S*(.665-k*.125),S*.16,S*.025)})})},
@@ -2460,14 +2499,14 @@ const Home=(()=>{
     $('#sub-blk').textContent='Record '+store.get('bb.blkBest',0)+' · aventure niv. '+an;
     $('#sub-cdy').textContent=Candies.sub();
     const d=store.get('bb.solDraw',1),sb=store.get('bb.solBest'+d,0);$('#sub-sol').textContent='Pioche '+d+(sb?' · record '+t(sb):'');
-    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
+    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-non').textContent=Nono.sub();$('#sub-tuy').textContent=Pipes.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
   return{draw,refresh:()=>{draw();subs();$('#who-name').textContent=Duel.me()||'?'}}
 })();
 
 /* ================= TEMPS DE JEU ================= */
 const PlayTime=(()=>{
   const el=$('#ptime');
-  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',qua:'Aligne 4',bac:'Petit bac',tar:'Tarot',bat:'Batailles',trc:'Trace'};
+  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',qua:'Aligne 4',bac:'Petit bac',non:'Nonogramme',tuy:'Tuyaux',tar:'Tarot',bat:'Batailles',trc:'Trace'};
   const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today=()=>dkey(new Date());
   const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2566,6 +2605,9 @@ const PlayTime=(()=>{
 <script src="fusion.js"></script>
 <script src="quatre.js"></script>
 <script src="bac.js"></script>
+<script src="nono-lv.js"></script>
+<script src="nono.js"></script>
+<script src="tuyaux.js"></script>
 <script src="jetons-lv.js"></script>
 <script src="jetons.js"></script>
 <script src="tarot.js"></script>
@@ -2573,7 +2615,7 @@ const PlayTime=(()=>{
 <script src="trace.js"></script>
 <script>
 /* ================= Navigation ================= */
-const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,bac:Bac,tar:Tarot,bat:Battle,trc:Trace};
+const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,bac:Bac,non:Nono,tuy:Pipes,tar:Tarot,bat:Battle,trc:Trace};
 let active='home';
 function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
   for(const x in GAMES)$('#g-'+x).hidden=t!==x;
