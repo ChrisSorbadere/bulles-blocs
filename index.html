@@ -87,7 +87,10 @@
 #fus-undo{margin-left:auto}
 .jbar{flex:none;display:flex;gap:8px;padding-bottom:4px}.jbar .btn{flex:1 1 auto;margin:0;padding:11px 4px;font-size:.88rem;white-space:nowrap}.jbar .btn:disabled{opacity:.4}
 #jet-goal{white-space:nowrap}#jet-stage canvas{touch-action:none}
-#jet-ov .jmenu{width:94%;max-width:460px;box-sizing:border-box}.jtabs{display:flex;gap:8px;width:100%}.jtabs .btn{flex:1;margin:0}
+#qua-undo{margin-left:auto}#qua-undo[hidden]+.ico{margin-left:auto}#qua-undo[hidden]{display:none}#qua-undo:disabled{opacity:.4}
+.qpl{display:flex;gap:6px;min-width:0;flex:1}.qpl>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:.9rem;padding:7px 4px;border-radius:10px;border:1px solid transparent;opacity:.6}.qpl>span.on{opacity:1;background:var(--tab);border-color:var(--gold)}
+.qcol{display:flex;flex-direction:column;gap:6px;width:100%}.qcol .btn{width:100%;margin:0!important}.qcol p{text-align:center}#qua-ov .jtabs .btn small{display:block;font-size:.72rem;opacity:.8}#qua-ov .jtabs .btn{padding:9px 4px}
+#qua-ov .jmenu,#jet-ov .jmenu{width:94%;max-width:460px;box-sizing:border-box}.jtabs{display:flex;gap:8px;width:100%}.jtabs .btn{flex:1;margin:0}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.jl{font:700 1rem var(--display);color:var(--ink);background:var(--tab);border:1px solid var(--line);border-radius:10px;padding:6px 0 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .jl i{font-style:normal;font-size:.62rem;color:var(--gold);min-height:1em}.jl.ok{background:#1f5a3a}.jl.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.jl:disabled{opacity:.4;cursor:default}
 .tpanel{flex:none}.tbids{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.tbids .btn{margin:0;padding:9px 12px;font-size:.92rem}
@@ -338,6 +341,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
       <button class="tile" data-g="dot"><canvas class="ticon" data-i="dot"></canvas><span class="tname">Points</span><span class="tsub" id="sub-dot"></span></button>
       <button class="tile" data-g="fus"><canvas class="ticon" data-i="fus"></canvas><span class="tname">2048</span><span class="tsub" id="sub-fus"></span></button>
       <button class="tile" data-g="jet"><canvas class="ticon" data-i="jet"></canvas><span class="tname">Jetons</span><span class="tsub" id="sub-jet"></span></button>
+      <button class="tile" data-g="qua"><canvas class="ticon" data-i="qua"></canvas><span class="tname">Aligne 4</span><span class="tsub" id="sub-qua"></span></button>
       <button class="tile" data-g="tar"><canvas class="ticon" data-i="tar"></canvas><span class="tname">Tarot</span><span class="tsub" id="sub-tar"></span></button>
       <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></button>
       <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></button>
@@ -545,6 +549,19 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
     <p class="hint">Boucle = toute la couleur + 💣 · ligne de 7 = ⚡</p>
   </section>
 
+  <section id="g-qua" class="game" hidden>
+    <div class="hud">
+      <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
+      <div class="qpl"><span id="qua-p0"></span><span id="qua-p1"></span></div>
+      <button id="qua-undo" class="btn ico" aria-label="Annuler le coup" title="Annuler">↶</button>
+      <button id="qua-menu" class="btn ico" aria-label="Menu du jeu" title="Menu">☰</button>
+    </div>
+    <p class="gstatus" id="qua-msg"></p>
+    <div class="stage" id="qua-stage"><canvas id="qua-cv"></canvas></div>
+    <p class="hint">Touche une colonne, ou glisse pour viser puis relâche</p>
+    <div class="over" id="qua-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
+  </section>
+
   <section id="g-jet" class="game" hidden>
     <div class="hud">
       <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
@@ -652,6 +669,7 @@ const I18N=(()=>{
   if(!lang){let me=null;try{me=JSON.parse(localStorage.getItem('bb.me'))}catch(e){}lang=me==='Blanca'?'en':'fr'}
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
+    'Aligne 4':'Line up 4','Victoires à distance':'Remote wins','Ordi, à deux ou à distance':'Computer, two players or remote','Aligne 4 jetons de ta couleur : en ligne, en colonne ou en diagonale.':'Line up 4 tokens of your colour: in a row, a column or a diagonal.','Parties en cours':'Games in progress','à toi de jouer':'your turn','en attente':'waiting','Sur ce téléphone':'On this phone','👥 À deux':'👥 Two players','À distance avec':'Remote with','Chacun joue quand il veut : la partie attend.':'Play whenever you like: the game waits.','Aucun joueur joignable pour l’instant.':'No player reachable yet.','Dernières parties':'Recent games','gagné 👑':'won 👑','perdu':'lost','égalité':'draw','La grille est pleine.':'The board is full.','L’ordi gagne':'The computer wins','Gagné !':'You win!','Partie terminée · ☰ pour rejouer':'Game over · ☰ to play again','L’ordi réfléchit…':'The computer is thinking…','Quitter la partie ?':'Leave the game?','Rouge':'Red','Jaune':'Yellow','Ordi':'Computer','Touche une colonne, ou glisse pour viser puis relâche':'Tap a column, or slide to aim and release',
     'Jetons':'Tokens','Couleurs':'Colours','Libre':'Free','Ce support est plein':'This peg is full','Il faut la même couleur ou un support vide':'Same colour or an empty peg only','Plus de coup possible : ↶ ou ➕':'No move left: ↶ or ➕',
     'Ajouter un support ?':'Add a peg?','Un support vide en plus pour ce niveau, mais une seule étoile au maximum.':'One extra empty peg for this level, but one star at most.','Ajouter':'Add','Niveaux':'Levels','↶ Annuler':'↶ Undo','➕ Support':'➕ Peg','↻ Recommencer':'↻ Restart',
     'Range les jetons : une seule couleur par support, un jeton à la fois.':'Sort the tokens: one colour per peg, one token at a time.','Pose un jeton sur n’importe quel support qui a de la place.':'Put a token on any peg that has room.','Un jeton se pose seulement sur la même couleur ou sur un support vide.':'A token only goes on the same colour or on an empty peg.',
@@ -791,6 +809,7 @@ const I18N=(()=>{
   const COLN={'cœurs':'hearts','étoiles':'stars','lunes':'moons','feuilles':'leaves','gouttes':'drops','hexagones':'hexagons'};
   const pl=(n,w)=>n+' '+w+(+n>1?'s':'');
   const F=[
+    [/^Contre l’ordi (facile|moyen|difficile) : (\d+) victoires?$/g,(m,a,b)=>'Against the computer ('+LV[a]+'): '+b+(+b>1?' wins':' win')],[/^(Rouge|Jaune) gagne !$/g,(m,a)=>D[a]+' wins!'],[/^(\d+) jetons joués$/g,'$1 tokens played'],[/^(\S+) a abandonné\.$/g,'$1 gave up.'],[/^En attente du coup de (\S+)…$/g,'Waiting for $1’s move…'],[/^⚔️ À toi contre (\S+)$/g,'⚔️ Your turn vs $1'],[/^Elle reste en attente dans le menu\. Abandonner donne la victoire à (\S+)\.$/g,'It stays in the menu. Giving up lets $1 win.'],
     [/^(Libre|Couleurs) · record (\d+) coups$/g,(m,a,b)=>D[a]+' · best '+b+' moves'],[/^(\d+) coups · record (\d+)( · 3 étoiles en (\d+) coups)?$/g,(m,a,b,c,d)=>a+' moves · best '+b+(c?' · 3 stars in '+d+' moves':'')],
     [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
     [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca|Manou) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca|Manou) gagne le défi$/g,'$1 wins the challenge'],
@@ -2286,7 +2305,7 @@ const Duel=(()=>{
   window._duel={report};
   function summary(){const V=S.v,cv=Object.values(S.cdy);
     return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
-      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
+      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
   const LV4=['Facile','Moyen','Difficile','Expert'];
   const ROWS=[
     ['Bulles',LV4.map((n,i)=>['Record '+n.toLowerCase(),d=>d.bub&&d.bub[i],'hi'])],
@@ -2303,6 +2322,7 @@ const Duel=(()=>{
     ['Points',[['Niveaux réussis',d=>d.dot,'hi'],['Étoiles',d=>d.dotS,'hi'],['Défis du jour réussis',d=>d.dotD,'hi']]],
     ['2048',[['Record',d=>d.fusS,'hi'],['Plus grande tuile',d=>d.fusT,'hi']]],
     ['Jetons',[['Niveaux réussis',d=>d.jetL,'hi'],['Étoiles',d=>d.jetS,'hi']]],
+    ['Aligne 4',[['Victoires contre l’ordi',d=>d.quaV,'hi'],['Victoires à distance',d=>d.quaR,'hi']]],
     ['Tarot',[['Donnes gagnées comme preneur',d=>d.tarT,'hi'],['Parties gagnées',d=>d.tarP,'hi'],['Meilleur score de partie',d=>d.tarB,'hi']]],
     ['Batailles',[['Niveaux réussis',d=>d.batL,'hi'],['Étoiles',d=>d.batS,'hi'],['Défis du jour gagnés',d=>d.batD,'hi']]],
     ['Trace',[['Niveaux réussis',d=>d.trcL,'hi'],['Étoiles',d=>d.trcS,'hi'],['Défis du jour gagnés',d=>d.trcD,'hi']]]];
@@ -2335,7 +2355,7 @@ const Duel=(()=>{
   async function sync(){await push();await pull()}
   function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
       S=empty(Date.now());save();render();await push()},null)}
-  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
+  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
   async function wipe(wid,mine){
     Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
     store.set('bb.wipe',wid);S=empty(wid);save();if(mine)await push();location.reload()}
@@ -2403,6 +2423,7 @@ const Home=(()=>{
       cd(S*.32,S*.52,-.3,()=>{g.fillStyle='#d23a3a';g.font=Math.round(S*.2)+'px sans-serif';g.fillText('♥',0,S*.02)});
       cd(S*.68,S*.52,.3,()=>{g.fillStyle='#7b3fb8';g.font='700 '+Math.round(S*.2)+'px Fredoka, sans-serif';g.fillText('★',0,S*.02)});
       cd(S*.5,S*.46,0,()=>{g.fillStyle='#e3e9ff';rr(g,-S*.11,-S*.1,S*.22,S*.26,S*.03);g.fill();g.fillStyle='#c0392b';g.font='700 '+Math.round(S*.17)+'px Fredoka, sans-serif';g.fillText('21',0,S*.03)})},
+    qua(g,S){rr(g,S*.1,S*.14,S*.8,S*.72,S*.09);g.fillStyle='#2c63d8';g.fill();['...y','.yr.','yrry'].forEach((l,r)=>[...l].forEach((v,c)=>{g.fillStyle=v==='r'?'#ec4141':v==='y'?'#f8c823':'#0f1838';g.beginPath();g.arc(S*(.215+c*.19),S*(.28+r*.22),S*.08,0,7);g.fill()}))},
     jet(g,S){g.fillStyle='#c99a66';rr(g,S*.08,S*.76,S*.84,S*.13,S*.03);g.fill();[['#f4c91c','#e5383b','#f4c91c'],['#2fa84a','#2fa84a'],['#2f7fe0','#f4c91c','#2f7fe0','#e5383b']].forEach((P,i)=>{const x=S*(.23+i*.27);g.fillStyle='#f0d6ae';g.fillRect(x-S*.025,S*.12,S*.05,S*.64);
         P.forEach((c,k)=>{rr(g,x-S*.115,S*(.65-k*.125),S*.23,S*.115,S*.04);g.fillStyle=c;g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-S*.08,S*(.665-k*.125),S*.16,S*.025)})})},
     fus(g,S){const s=S*.36,o=S*.12,gp=S*.04;[['2','#3b4a8f'],['0','#f2c230'],['4','#e8457a'],['8','#b45cf0']].forEach(([t,c],i)=>{const x=o+(i%2)*(s+gp),y=o+Math.floor(i/2)*(s+gp);rr(g,x,y,s,s,s*.18);g.fillStyle=c;g.fill();
@@ -2414,14 +2435,14 @@ const Home=(()=>{
     $('#sub-blk').textContent='Record '+store.get('bb.blkBest',0)+' · aventure niv. '+an;
     $('#sub-cdy').textContent=Candies.sub();
     const d=store.get('bb.solDraw',1),sb=store.get('bb.solBest'+d,0);$('#sub-sol').textContent='Pioche '+d+(sb?' · record '+t(sb):'');
-    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
+    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
   return{draw,refresh:()=>{draw();subs();$('#who-name').textContent=Duel.me()||'?'}}
 })();
 
 /* ================= TEMPS DE JEU ================= */
 const PlayTime=(()=>{
   const el=$('#ptime');
-  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',tar:'Tarot',bat:'Batailles',trc:'Trace'};
+  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',qua:'Aligne 4',tar:'Tarot',bat:'Batailles',trc:'Trace'};
   const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today=()=>dkey(new Date());
   const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2518,6 +2539,7 @@ const PlayTime=(()=>{
 <script src="pave.js"></script>
 <script src="points.js"></script>
 <script src="fusion.js"></script>
+<script src="quatre.js"></script>
 <script src="jetons-lv.js"></script>
 <script src="jetons.js"></script>
 <script src="tarot.js"></script>
@@ -2525,11 +2547,11 @@ const PlayTime=(()=>{
 <script src="trace.js"></script>
 <script>
 /* ================= Navigation ================= */
-const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,tar:Tarot,bat:Battle,trc:Trace};
+const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,tar:Tarot,bat:Battle,trc:Trace};
 let active='home';
 function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
   for(const x in GAMES)$('#g-'+x).hidden=t!==x;
-  if(t==='home'){Home.refresh();Duel.sync();$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris, Blanca et Manou'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
+  if(t==='home'){Home.refresh();Duel.sync().then(()=>{$('#sub-qua').textContent=Four.sub()});$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris, Blanca et Manou'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
 $$('.tile').forEach(b=>b.onclick=()=>show(b.dataset.g));
 $$('.homeb').forEach(b=>b.onclick=()=>show('home'));
 // Version « Pavé seul » : lien index.html?seul=pave (mémorisé sur le téléphone) ; index.html?seul=non pour tout réafficher
