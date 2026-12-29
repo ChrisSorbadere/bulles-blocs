@@ -3,6 +3,7 @@ const Four=(()=>{
   const cv=$('#qua-cv'),ctx=cv.getContext('2d'),stage=$('#qua-stage'),ov=$('#qua-ov'),msgEl=$('#qua-msg');
   const NC=7,NR=6,COL=['#ec4141','#f8c823'],DOT=['🔴','🟡'],LV=['Facile','Moyen','Difficile'],UNDO=3;
   const me=()=>Duel.me()||'Moi';
+  const rivals=()=>Duel.others().filter(p=>p!=='Manou'); // Manou n'a que le Pavé
 
   /* ---------- règles : une partie = la suite des colonnes jouées ("3342…") ; case = ligne*7+colonne, ligne 0 en bas ---------- */
   const LINES=[],BY=[...Array(NC*NR)].map(()=>[]);
@@ -77,7 +78,7 @@ const Four=(()=>{
   function keep(q){put(games().filter(x=>x.id!==q.id).concat(q))}
   const okGame=x=>x&&typeof x.id==='number'&&/^[0-6]{0,42}$/.test(x.m)&&Duel.PLAYERS.includes(x.by)&&Duel.PLAYERS.includes(x.to)&&x.by!==x.to&&(x.f===x.by||x.f===x.to)&&replay(x.m);
   function ingest(){const r=store.get('bb.duelCache',{})||{},L=games();let ch=false;
-    for(const p of Duel.others()){const d=r[p]&&r[p].d&&r[p].d.qua;if(!d||!Array.isArray(d.g))continue;
+    for(const p of rivals()){const d=r[p]&&r[p].d&&r[p].d.qua;if(!d||!Array.isArray(d.g))continue;
       for(const x of d.g){if(!okGame(x)||!(x.by===p&&x.to===me()||x.by===me()&&x.to===p))continue;const q=L.find(y=>y.id===x.id),gone=x.r===p?p:null;
         if(!q){const n={id:x.id,by:x.by,to:x.to,f:x.f,m:x.m,r:gone,t:Date.now()};if(!closed(n)){L.push(n);ch=true}continue}
         if(x.m.length>q.m.length&&x.m.startsWith(q.m)&&!q.r){q.m=x.m;q.t=Date.now();ch=true}
@@ -100,7 +101,7 @@ const Four=(()=>{
   window._qua={export:()=>({on:store.get('bb.only',null)!=='pav',g:games().map(({id,by,to,f,m,r})=>({id,by,to,f,m,r}))})};
 
   /* ---------- menu ---------- */
-  function menu(){const W=wins(),lv=store.get('bb.quaL',0),L=games(),A=L.filter(g=>!closed(g)).sort((a,b)=>(turnOf(b)===me())-(turnOf(a)===me())),D=L.filter(closed).sort((a,b)=>b.t-a.t).slice(0,4),ps=Duel.others().filter(reach);
+  function menu(){const W=wins(),lv=store.get('bb.quaL',0),L=games(),A=L.filter(g=>!closed(g)).sort((a,b)=>(turnOf(b)===me())-(turnOf(a)===me())),D=L.filter(closed).sort((a,b)=>b.t-a.t).slice(0,4),ps=rivals().filter(reach);
     ov.innerHTML=`<div class="card bsum jmenu"><h2>Aligne 4</h2><p>Aligne 4 jetons de ta couleur : en ligne, en colonne ou en diagonale.</p>
       ${A.length?`<p class="tdet">Parties en cours</p><div class="qcol">${A.map(g=>`<button class="btn${turnOf(g)===me()?'':' alt'}" data-g="${g.id}"><span>${foe(g)}</span> · <span>${turnOf(g)===me()?'à toi de jouer':'en attente'}</span></button>`).join('')}</div>`:''}
       <p class="tdet">Contre l’ordi</p><div class="jtabs">${LV.map((n,i)=>`<button class="btn${i===lv?'':' alt'}" data-l="${i}"><span>${n}</span><small>${W[i]} 👑</small></button>`).join('')}</div>
