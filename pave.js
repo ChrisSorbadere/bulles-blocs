@@ -206,7 +206,7 @@ const Pave=(()=>{
     const x=pending(r).filter(c=>c._p===p&&c.by===p).pop();if(!x){launchCh(p);return}
     card(`<h2>${p} a déjà lancé un défi</h2><p>${chTxt(x)}</p><div class="brow"><button class="btn" id="pav-ry">Jouer ce défi</button><button class="btn alt" id="pav-rn">Lancer le mien</button></div>`);
     $('#pav-ry').onclick=()=>playCh(x);$('#pav-rn').onclick=()=>launchCh(p)}
-  async function launchCh(p){OP=p;const c={id:Date.now(),by:me(),to:p};await start('ch',{ch:c});if(!G||G.ch!==c)return;G.t1=Date.now();pollT=2.5;
+  async function launchCh(p){OP=p;const c={id:Duel.newId(),by:me(),to:p};await start('ch',{ch:c});if(!G||G.ch!==c)return;G.t1=Date.now();pollT=2.5;
     store.set('bb.pavReq',reqs().concat(Object.assign({lang:G.lang,size:G.size,dur:G.dur,r:G.rule,seed:G.seed},c)).slice(-4));pushNow()}
   const playCh=c=>{OP=c._p;return start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by,to:c.by===me()?c._p:me()}})};
   // les deux ont lancé un défi en même temps : dans les 25 premières secondes, on passe sur le plus ancien
@@ -215,7 +215,7 @@ const Pave=(()=>{
     dropReq(G.ch.id);pushNow();G=null;sel=[];drag=false;ui();card(`<h2>${x._p} a lancé un défi en même temps</h2><p>${chTxt(x)}</p><p><small>Vous jouez la même grille.</small></p><div class="brow"><button class="btn" id="pav-rs">Commencer</button></div>`);
     $('#pav-rs').onclick=()=>playCh(x);return true}
   async function liveHost(){const I=invFor(store.get('bb.duelCache',{}));if(I&&I._p===other()){acceptLive(I);return}
-    L={id:Date.now(),by:me(),to:other(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
+    L={id:Duel.newId(),by:me(),to:other(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
     await start('live',{lang,size,dur,rule,seed:L.seed,phase:'count'});if(!G)return;
     card(`<h2>⚡ Défi en direct</h2><p>${liveTxt(L)}</p><p class="tdet">En attente de ${other()}…</p><p><small>${other()} doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes.</small></p>${Duel.whoHtml([other()])}<div class="brow"><button class="btn alt" id="pav-lx">Annuler</button></div>`);
     $('#pav-lx').onclick=()=>{liveStop();G=null;ui();menu()};pollT=0;poll()}

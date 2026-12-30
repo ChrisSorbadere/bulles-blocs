@@ -104,7 +104,7 @@ const Four=(()=>{
   async function challenge(p){ov.innerHTML='<div class="card bsum" id="qua-prep"><h2>Aligne 4</h2><p>Préparation de la partie…</p></div>';ov.hidden=false;
     try{await Promise.race([Duel.fetchAll(),new Promise(f=>setTimeout(f,7000))])}catch(e){}
     if(ov.hidden||!$('#qua-prep'))return;ingest();const L=games(),cur=L.find(g=>!closed(g)&&foe(g)===p);if(cur){openNet(cur);return}
-    const last=L.filter(g=>foe(g)===p).pop(),g={id:Date.now(),by:me(),to:p,f:last?(last.f===me()?p:me()):Math.random()<.5?me():p,m:'',r:null,t:Date.now()};keep(g);Duel.push().catch(()=>{});openNet(g);pollT=4}
+    const last=L.filter(g=>foe(g)===p).pop(),g={id:Duel.newId(),by:me(),to:p,f:last?(last.f===me()?p:me()):Math.random()<.5?me():p,m:'',r:null,t:Date.now()};keep(g);Duel.push().catch(()=>{});openNet(g);pollT=4}
   function giveUp(){const q=games().find(x=>x.id===G.id);if(q&&!closed(q)){q.r=me();q.t=Date.now();keep(q);count();Duel.push().catch(()=>{})}G=null;S=null;anim=null;wait=0;aim=-1;down=false;ui();menu()}
   async function poll(){if(busy)return;busy=true;try{await Duel.fetchAll();ingest();if(!ov.hidden&&$('#qua-list'))menu();else if(G&&G.mode==='net'&&!anim)ui()}catch(e){}finally{busy=false}}
   window._qua={export:()=>({on:store.get('bb.only',null)!=='pav',g:games().map(({id,by,to,f,m,r})=>({id,by,to,f,m,r}))})};

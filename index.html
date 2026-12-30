@@ -2342,7 +2342,7 @@ const Mines=(()=>{
   return{frame,resize,save,load,pause,resume,sub:()=>{const b=store.get('bb.mnsBest'+lvl,0);return(['Facile','Moyen','Difficile'][lvl])+(b?' · record '+fmt(b):'')}}
 })();
 
-const VERSION=98; // même numéro que le cache de sw.js : tools/version.sh
+const VERSION=99; // même numéro que le cache de sw.js : tools/version.sh
 /* ================= DUEL ================= */
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
@@ -2373,6 +2373,8 @@ const Duel=(()=>{
   function summary(){const V=S.v,cv=Object.values(S.cdy);
     return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
       cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavReq:window._pave?window._pave.req():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
+  // numéro d'un défi : l'heure, avec une place réservée à chaque joueur, pour que deux téléphones ne créent jamais le même
+  let lastId=0;const newId=()=>{const n=PLAYERS.length,b=Math.max(Date.now(),lastId+n);return lastId=b-b%n+Math.max(0,PLAYERS.indexOf(me()))};
   const LV4=['Facile','Moyen','Difficile','Expert'];
   const ROWS=[
     ['Bulles',LV4.map((n,i)=>['Record '+n.toLowerCase(),d=>d.bub&&d.bub[i],'hi'])],
@@ -2449,7 +2451,7 @@ const Duel=(()=>{
     box.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{store.set('bb.me',b.dataset.p);box.hidden=true;Home.refresh();await push();const l=b.dataset.p==='Blanca'?'en':'fr';if(l!==I18N.lang)I18N.set(l)})}
   $('#duel-new').onclick=newRound;$('#duel-wipe').onclick=wipeAll;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-  return{open,push,sync,askWho,me,others,PLAYERS,netTxt,whoHtml,whoUp,fetchAll:async()=>{await sync();whoUp();return remote}}
+  return{open,push,sync,askWho,me,others,PLAYERS,newId,netTxt,whoHtml,whoUp,fetchAll:async()=>{await sync();whoUp();return remote}}
 })();
 
 /* ================= ACCUEIL ================= */

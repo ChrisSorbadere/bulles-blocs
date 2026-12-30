@@ -56,7 +56,7 @@ const Bac=(()=>{
     return Object.assign({},x,{_p:p,_fresh:!!o.t&&sNow()-Date.parse(o.t)<60000})}
   const invFor=r=>rivals().map(p=>theirV(r,p)).find(O=>O&&O.st==='inv'&&O.by===O._p&&O._fresh&&!declined.has(O.id));
   function liveHost(p){const I=invFor(store.get('bb.duelCache',{}));if(I&&I._p===p){accept(I);return}
-    V={id:Date.now(),by:me(),to:p,L:draw(),st:'inv',start:0};view='live';
+    V={id:Duel.newId(),by:me(),to:p,L:draw(),st:'inv',start:0};view='live';
     show(`<h2 class="bh">⚡ Défi en direct</h2><p class="tdet">En attente de ${p}…</p><p class="tdet"><small>${p} doit ouvrir Petit bac sur son téléphone, avec l’appli à jour : l’invitation y apparaît en quelques secondes.</small></p>${Duel.whoHtml([p])}<div class="jtabs"><button class="btn alt" id="bac-lx">Annuler</button></div>`);
     $('#bac-lx').onclick=liveStop;pollT=1.5;poll()}
   function liveStop(){if(pending()){V.st='off';push()}menu()}
@@ -128,7 +128,7 @@ const Bac=(()=>{
     try{await Promise.race([Duel.fetchAll(),new Promise(f=>setTimeout(f,7000))])}catch(e){}
     if(view!=='prep')return;ingest();const I=invFor(store.get('bb.duelCache',{}));if(I&&I._p===p){accept(I);return}
     const x=games().find(g=>foe(g)===p&&!g.a);if(x){startRound(x.L,x);return}
-    const L=draw(),g={id:Date.now(),by:me(),to:p,L,l:lang,a:null,v:null,o:null,t:Date.now()};keep(g);startRound(L,g);pollT=2.5;push()}
+    const L=draw(),g={id:Duel.newId(),by:me(),to:p,L,l:lang,a:null,v:null,o:null,t:Date.now()};keep(g);startRound(L,g);pollT=2.5;push()}
   function menu(){view='menu';R=null;cur=null;invShown=null;if(V&&!pending()&&V.st!=='no'&&V.st!=='off')V=null;msgEl.textContent='';ingest();const G=games(),r=store.get('bb.duelCache',{})||{},B=store.get('bb.bacBest',{}),ps=rivals().filter(p=>r[p]&&r[p].d);
     const todo=G.filter(g=>!g.a),val=G.filter(g=>g.a&&g.o&&g.o.a&&!g.v),wait=G.filter(g=>g.a&&!closed(g)&&!val.includes(g)),done=G.filter(closed).sort((a,b)=>b.id-a.id).slice(0,5);
     show(`<h2 class="bh">Petit bac</h2><p class="tdet">Une lettre, 5 catégories, 2 minutes. Chacun joue dans sa langue et valide les réponses de l’autre.</p>
