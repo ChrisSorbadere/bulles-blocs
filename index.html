@@ -90,6 +90,8 @@
 #qua-undo{margin-left:auto}#qua-undo[hidden]+.ico{margin-left:auto}#qua-undo[hidden]{display:none}#qua-undo:disabled{opacity:.4}
 .qpl{display:flex;gap:6px;min-width:0;flex:1}.qpl>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:.9rem;padding:7px 4px;border-radius:10px;border:1px solid transparent;opacity:.6}.qpl>span.on{opacity:1;background:var(--tab);border-color:var(--gold)}
 .qcol{display:flex;flex-direction:column;gap:6px;width:100%}.qcol .btn{width:100%;margin:0!important}.qcol p{text-align:center}#qua-ov .jtabs .btn small{display:block;font-size:.72rem;opacity:.8}#qua-ov .jtabs .btn{padding:9px 4px}
+.majbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1f5a3a;border-radius:12px;padding:6px 8px 6px 14px;font-weight:600;font-size:.92rem;position:relative;z-index:40}.majbar[hidden]{display:none}.majbar .btn{margin:0;padding:7px 14px;font-size:.92rem}
+.majb{display:block;margin:14px auto 4px;background:none;border:0;color:var(--muted);font:500 .82rem var(--display);text-decoration:underline;cursor:pointer;padding:8px}
 .bname{font-size:1.1rem}.bmain{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 2px 14px;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}.bmain>*{flex:none}
 .bmain p{margin:0}.bmain .tdet{text-align:center;color:var(--muted)}.bh{margin:4px 0 0;text-align:center;font-size:1.4rem}.bmain .btn{margin:0;padding:11px 10px;font-size:1rem;background:var(--gold);color:#1a1300;border:0}.bmain .btn.alt{background:var(--tab);color:var(--ink);border:1px solid var(--line)}
 .bletter{font:700 3rem/1 var(--display);color:#1a1300;background:var(--gold);border-radius:16px;width:64px;height:64px;display:grid;place-items:center}.bletter.spin{font-size:7rem;width:180px;height:180px;margin:12vh auto 12px;border-radius:32px}
@@ -332,6 +334,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 
 
 <div class="app">
+  <div id="maj-bar" class="majbar" hidden><span>Nouvelle version prête</span><button class="btn" id="maj-go">Redémarrer</button></div>
   <div id="ptime" class="ptime" hidden></div>
   <section id="home" class="home">
     <div class="hhead"><h1 class="htitle">Mes jeux</h1><button class="who-chip" id="lang-chip" aria-label="Langue / Language">FR</button><button class="who-chip" id="who-chip">👤 <b id="who-name">?</b></button></div>
@@ -360,6 +363,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
       <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></button>
       <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></button>
     </div>
+    <button class="majb" id="maj-btn"></button>
   </section>
 
   <section id="g-bub" class="game" hidden>
@@ -720,6 +724,7 @@ const I18N=(()=>{
   const LV={'facile':'easy','moyen':'medium','difficile':'hard','expert':'expert'};
   const D={
     'Aligne 4':'Line up 4','Victoires à distance':'Remote wins','Ordi, à deux ou à distance':'Computer, two players or remote','Aligne 4 jetons de ta couleur : en ligne, en colonne ou en diagonale.':'Line up 4 tokens of your colour: in a row, a column or a diagonal.','Parties en cours':'Games in progress','à toi de jouer':'your turn','en attente':'waiting','Sur ce téléphone':'On this phone','👥 À deux':'👥 Two players','À distance avec':'Remote with','Chacun joue quand il veut : la partie attend.':'Play whenever you like: the game waits.','Aucun joueur joignable pour l’instant.':'No player reachable yet.','Dernières parties':'Recent games','gagné 👑':'won 👑','perdu':'lost','égalité':'draw','La grille est pleine.':'The board is full.','L’ordi gagne':'The computer wins','Gagné !':'You win!','Partie terminée · ☰ pour rejouer':'Game over · ☰ to play again','L’ordi réfléchit…':'The computer is thinking…','Quitter la partie ?':'Leave the game?','Rouge':'Red','Jaune':'Yellow','Ordi':'Computer','Touche une colonne, ou glisse pour viser puis relâche':'Tap a column, or slide to aim and release',
+    'Nouvelle version prête':'New version ready','Redémarrer':'Restart','⚠️ Pas de réponse du serveur : rien n’est envoyé pour l’instant.':'⚠️ No answer from the server: nothing is being sent right now.','⚠️ Le serveur du Duel n’enregistre pas tes envois.':'⚠️ The Duel server is not saving your data.','⚠️ Ton appli n’est pas à jour : ferme-la et rouvre-la.':'⚠️ Your app is out of date: close it and open it again.',
     'Confirmer':'Confirm','📩 Défi en différé':'📩 Delayed challenge','Préparation du défi…':'Setting up the challenge…','La même lettre démarre en même temps sur les deux téléphones.':'The same letter starts at the same time on both phones.','Petit bac':'Categories','Meilleur score seul':'Best solo score','👤 Prénom':'👤 First name','🐾 Animal':'🐾 Animal','🌍 Pays ou ville':'🌍 Country or city','🧰 Métier':'🧰 Job','🍎 Aliment':'🍎 Food','La lettre est…':'The letter is…','Lettre':'Letter','📗 connu':'📗 known','À toi de juger : touche ✓ pour refuser une réponse.':'You decide: tap ✓ to reject an answer.','Touche ✓ pour refuser une réponse.':'Tap ✓ to reject an answer.','C’est noté !':'Got it!','15 si l’autre n’a rien, 10 sinon, 5 si c’est le même mot.':'15 if the other has nothing, 10 otherwise, 5 for the same word.','Une lettre, 5 catégories, 2 minutes. Chacun joue dans sa langue et valide les réponses de l’autre.':'One letter, 5 categories, 2 minutes. Each plays in their own language and checks the other’s answers.','Abandonner la manche ?':'Give up this round?','Tes réponses actuelles seront envoyées.':'Your current answers will be sent.','Elle ne sera pas comptée.':'It won’t count.',
     'Nonogramme':'Nonogram','Grilles terminées':'Grids completed','Grilles du jour terminées':'Daily grids completed','■ Remplir':'■ Fill','✕ Croix':'✕ Cross','💡 Aide':'💡 Hint','Chaque chiffre donne une série de cases pleines, dans l’ordre. Un dessin apparaît.':'Each number is a run of filled cells, in order. A picture appears.','📅 Grille du jour':'📅 Daily grid','🎲 Au hasard':'🎲 Random','Grille suivante':'Next grid','Revoir le dessin':'See the picture',
     'Oui':'Yes','Tuyaux':'Pipes','Touche une pièce pour la tourner. L’eau doit arriver partout. Appui long : verrouiller.':'Tap a piece to turn it. Water must reach everywhere. Long press: lock.','Une aide ?':'A hint?','Une pièce est bien placée et verrouillée, pour 3 rotations de plus.':'One piece is placed correctly and locked, for 3 extra turns.','💧 Tout est relié !':'💧 All connected!',
@@ -863,6 +868,8 @@ const I18N=(()=>{
   const pl=(n,w)=>n+' '+w+(+n>1?'s':'');
   const F=[
     [/^Contre l’ordi (facile|moyen|difficile) : (\d+) victoires?$/g,(m,a,b)=>'Against the computer ('+LV[a]+'): '+b+(+b>1?' wins':' win')],[/^(Rouge|Jaune) gagne !$/g,(m,a)=>D[a]+' wins!'],[/^(\d+) jetons joués$/g,'$1 tokens played'],[/^(\S+) a abandonné\.$/g,'$1 gave up.'],[/^En attente du coup de (\S+)…$/g,'Waiting for $1’s move…'],[/^⚔️ À toi contre (\S+)$/g,'⚔️ Your turn vs $1'],[/^Elle reste en attente dans le menu\. Abandonner donne la victoire à (\S+)\.$/g,'It stays in the menu. Giving up lets $1 win.'],
+    [/^Version (\d+) · (.+)$/g,(m,a,b)=>'Version '+a+' · '+({'rechercher une mise à jour':'check for updates','recherche…':'checking…','à jour ✓':'up to date ✓','téléchargement…':'downloading…','redémarrer pour mettre à jour':'restart to update','pas de connexion':'no connection','réessaie dans une minute':'try again in a minute','échec, réessaie avec un meilleur réseau':'failed, try again on a better network'}[b]||b)],
+    [/^🟢 (\S+) : en ligne/g,'🟢 $1: online'],[/^⚪ (\S+) : dernière synchro il y a (\d+) min/g,'⚪ $1: last seen $2 min ago'],[/^⚪ (\S+) : dernière synchro il y a (\d+) h/g,'⚪ $1: last seen $2 h ago'],[/^⚪ (\S+) : dernière synchro il y a (\d+) j/g,'⚪ $1: last seen $2 d ago'],[/^⚪ (\S+) : pas encore synchronisé$/g,'⚪ $1: not synced yet'],[/ · ⚠️ appli pas à jour$/g,' · ⚠️ app out of date'],
     [/^⚡ En direct avec (\S+)$/g,'⚡ Live with $1'],[/^📩 En différé avec (\S+)$/g,'📩 Delayed with $1'],[/^▶️ Défi contre (\S+) à terminer$/g,'▶️ Finish your challenge vs $1'],[/^(\S+) doit ouvrir Petit bac sur son téléphone, avec l’appli à jour : l’invitation y apparaît en quelques secondes\.$/g,'$1 must open Categories on their phone, with the app up to date: the invitation appears there within seconds.'],[/^Réponses envoyées\. En attente des réponses de (\S+)…$/g,'Answers sent. Waiting for $1’s answers…'],[/^Départ dans (\d+) s$/g,'Starting in $1 s'],[/^(\S+) a lancé un défi en même temps : même lettre pour vous deux\.$/g,'$1 started a challenge at the same time: same letter for both of you.'],
     [/^Réponses de (\S+)$/g,'$1’s answers'],[/^✅ Réponses de (\S+) à valider$/g,'✅ Check $1’s answers'],[/^🏁 Résultat contre (\S+)$/g,'🏁 Result vs $1'],[/^⚔️ Défier (\S+)$/g,'⚔️ Challenge $1'],[/^Réponses envoyées\. (\S+) doit jouer la même lettre\.$/g,'Answers sent. $1 has to play the same letter.'],[/^Le résultat arrivera quand (\S+) aura validé tes réponses\.$/g,'The result comes once $1 has checked your answers.'],[/^(\S+) doit valider tes réponses$/g,'$1 has to check your answers'],[/^(\S+) doit jouer$/g,'$1 has to play'],[/^record (\d+) points$/g,'best $1 points'],[/^(\S+) record (\d+) points$/g,'$1 best $2 points'],[/ 5 catégories, 2 min$/g,' 5 categories, 2 min'],[/ · bonus temps \+/g,' · time bonus +'],[/^Record (\S+) : (\d+) points$/g,'Best $1: $2 points'],
     [/^Grille (\d+)$/g,'Grid $1'],[/^📅 Grille du jour · /g,'📅 Daily grid · '],[/^En ([\d:]+) · (\d+) aides?/g,(m,a,b)=>'In '+a+' · '+b+(+b>1?' hints':' hint')],[/^En ([\d:]+)(?= · nouveau record$| · record [\d:]+$|$)/g,'In $1'],[/ · nouveau record$/g,' · new best'],
@@ -2333,6 +2340,7 @@ const Mines=(()=>{
   return{frame,resize,save,load,pause,resume,sub:()=>{const b=store.get('bb.mnsBest'+lvl,0);return(['Facile','Moyen','Difficile'][lvl])+(b?' · record '+fmt(b):'')}}
 })();
 
+const VERSION=97; // même numéro que le cache de sw.js : tools/version.sh
 /* ================= DUEL ================= */
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
@@ -2387,10 +2395,12 @@ const Duel=(()=>{
     ['Batailles',[['Niveaux réussis',d=>d.batL,'hi'],['Étoiles',d=>d.batS,'hi'],['Défis du jour gagnés',d=>d.batD,'hi']]],
     ['Trace',[['Niveaux réussis',d=>d.trcL,'hi'],['Étoiles',d=>d.trcS,'hi'],['Défis du jour gagnés',d=>d.trcD,'hi']]]];
   let remote=store.get('bb.duelCache',{}),status='';
-  async function push(){if(!SYNC_URL||!me())return;try{
-      await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:SECRET,p:me(),d:summary()})})}catch(e){}}
+  // un échange bloqué est abandonné au bout de 20 s
+  const net20=(u,o)=>{const a=window.AbortController?new AbortController():null,t=setTimeout(()=>a&&a.abort(),20000);return fetch(u,Object.assign(a?{signal:a.signal}:{},o)).then(r=>r.text()).finally(()=>clearTimeout(t))};
+  async function push(){if(!SYNC_URL||!me())return 0;const n=Date.now();try{
+      await net20(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:SECRET,p:me(),d:Object.assign({ver:VERSION,n},summary())})})}catch(e){}return n}
   async function pull(){if(!SYNC_URL){status='Synchronisation pas encore configurée.';return false}
-    try{const r=await fetch(SYNC_URL+'?k='+encodeURIComponent(SECRET)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
+    try{const j=JSON.parse(await net20(SYNC_URL+'?k='+encodeURIComponent(SECRET)+'&t='+Date.now(),{cache:'no-store'}));
       remote=j||{};store.set('bb.duelCache',remote);status=''}catch(e){status='Hors ligne : derniers résultats connus.';return false}
     const os=others().map(p=>remote[p]).filter(o=>o&&o.d);if(!os.length)return false;
     const wid=Math.max(...os.map(o=>o.d.wid||0)),sid=Math.max(...os.map(o=>o.d.sid||0));
@@ -2410,9 +2420,14 @@ const Duel=(()=>{
     $('#duel-cols').innerHTML=`<span></span>`+P.map(p=>`<span>${p}</span>`).join('');
     $('#duel-list').innerHTML=html;
     const st=others().map(p=>{const t=remote[p]&&remote[p].t?new Date(remote[p].t):null;return t?p+' : '+t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):p+' : pas encore synchronisé'});
-    $('#duel-status').textContent=status||'Mises à jour · '+st.join(' · ')}
-  async function open(){render();await push();if(await pull())return;render()}
-  async function sync(){await push();await pull()}
+    $('#duel-status').textContent=status||netTxt()||'Mises à jour · '+st.join(' · ')}
+  // état de la synchro : '' (bon), 'off' (pas de réponse du serveur), 'ko' (mes données n'arrivent pas : relues trop anciennes deux fois de suite)
+  let net='',miss=0;
+  async function sync(){const n=await push(),w=await pull(),m=remote[me()];if(!n)return w;
+    if(status)net='off';else if(m&&m.d&&m.d.n>=n-120000){net='';miss=0}else if(++miss>1)net='ko';else net='';
+    if(others().some(p=>remote[p]&&remote[p].d&&remote[p].d.ver>VERSION))window._maj&&window._maj.newer();return w}
+  const netTxt=()=>net==='off'?'⚠️ Pas de réponse du serveur : rien n’est envoyé pour l’instant.':net==='ko'?'⚠️ Le serveur du Duel n’enregistre pas tes envois.':'';
+  async function open(){render();if(await sync())return;render()}
   function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
       S=empty(Date.now());save();render();await push()},null)}
   const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tuy|non|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
@@ -2424,7 +2439,7 @@ const Duel=(()=>{
     box.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{store.set('bb.me',b.dataset.p);box.hidden=true;Home.refresh();await push();const l=b.dataset.p==='Blanca'?'en':'fr';if(l!==I18N.lang)I18N.set(l)})}
   $('#duel-new').onclick=newRound;$('#duel-wipe').onclick=wipeAll;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-  return{open,push,sync,askWho,me,others,PLAYERS,fetchAll:async()=>{await push();await pull();return remote}}
+  return{open,push,sync,askWho,me,others,PLAYERS,netTxt,fetchAll:async()=>{await sync();return remote}}
 })();
 
 /* ================= ACCUEIL ================= */
@@ -2638,7 +2653,33 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(GAMES[active]&&!Celebrate.active())GAMES[active].frame(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+/* ================= Mise à jour ================= */
+// Recherche au démarrage et à chaque retour (1 fois par heure au plus) ; appliquée aussitôt si rien n'a été touché, sinon bandeau « Redémarrer ».
+const Maj=(()=>{
+  const SW=navigator.serviceWorker,btn=$('#maj-btn'),bar=$('#maj-bar');let touched=false,force=false,had=!!(SW&&SW.controller),lastN=0,busy=false,newV=0;
+  const say=t=>{btn.textContent='Version '+VERSION+' · '+t};say('rechercher une mise à jour');
+  ['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{touched=true},true));
+  const free=()=>active==='bac'?Bac.free():active==='pav'?(l=>!l||['end','off','no'].includes(l.st))(window._pave.live()):true; // jamais pendant un défi en direct
+  function restart(){if(GAMES[active])Saver.one(active);try{sessionStorage.setItem('bb.majTry',String(newV))}catch(e){}location.reload()}
+  // la nouvelle version est installée
+  async function ready(){let v=0;try{for(const k of await caches.keys()){const m=/^bulles-blocs-v(\d+)$/.exec(k);if(m)v=Math.max(v,+m[1])}}catch(e){}
+    if(v<=VERSION)return false;newV=v;let tried=false;try{tried=sessionStorage.getItem('bb.majTry')===String(v)}catch(e){}
+    if(force&&active==='home'||!touched&&free()&&!tried)restart();else{bar.hidden=false;say('redémarrer pour mettre à jour')}return true}
+  if(SW)SW.addEventListener('controllerchange',()=>{if(had)ready();had=true});
+  async function check(manual){if(busy||!SW)return;if(!manual&&Date.now()-store.get('bb.majT',0)<36e5)return;busy=true;if(manual)say('recherche…');
+    try{const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'}),m=/bulles-blocs-v(\d+)/.exec(await r.text());if(!r.ok||!m)throw 0;store.set('bb.majT',Date.now());
+      if(+m[1]<=VERSION){say('à jour ✓');return}
+      say('téléchargement…');const g=await SW.getRegistration();if(!g){location.reload();return}
+      await g.update();const w=g.installing||g.waiting;if(!w){if(!await ready())say('réessaie dans une minute');return}
+      w.addEventListener('statechange',()=>{if(w.state==='redundant')say('échec, réessaie avec un meilleur réseau');else if(w.state==='activated')ready()})}
+    catch(e){say(manual?'pas de connexion':'rechercher une mise à jour')}finally{busy=false}}
+  btn.onclick=()=>{if(newV){restart();return}force=true;check(true);setTimeout(()=>{force=false},60000)};$('#maj-go').onclick=restart;
+  // un autre joueur a une version plus récente : on cherche tout de suite (toutes les 2 minutes au plus)
+  window._maj={newer(){if(newV||Date.now()-lastN<120000)return;lastN=Date.now();check(true)}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){touched=false;check(false)}});
+  return{check}
+})();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>{store.set('bb.majT',0);Maj.check(false)}).catch(()=>{}));
 </script>
 
 </body>

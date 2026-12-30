@@ -39,7 +39,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Manou n'a accès QU'AU Pavé (décision de Chris, 29/12/2026) : ne jamais la proposer comme adversaire dans les autres jeux.
 - Joueurs : `Duel.PLAYERS`, `Duel.others()` ; Duel et Temps de jeu en 3 colonnes ; Pavé : adversaire choisi
   (`OP`), défis avec destinataire `to` (anciens défis sans `to` = entre Chris et Blanca).
-- `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`.
+- `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`. Depuis la v97 : cache d'abord (tous les fichiers de la même
+  version) ; les mises à jour passent par `Maj` (index.html) : recherche au démarrage et au retour (1 fois/h), bouton sur l'accueil,
+  bandeau « Redémarrer » si l'appli a été touchée ; si un autre joueur publie un `ver` plus récent, recherche immédiate.
+- Résumé du Duel : `ver` (version) et `n` (heure d'envoi) ; `Duel.netTxt()` = alerte réseau ou serveur (Duel, Petit bac).
 
 ## Ajouter ou modifier un jeu — checklist
 1. Markup dans `#g-<clé>` + CSS dans index.html ; `<script src>` ; entrée dans `GAMES` et dans l'accueil.
@@ -48,8 +51,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
    dans le résumé (`xxx:V.xxx||0`) et **chaque nouvelle clé `bb.*` dans la regex `GAME_KEYS`**.
 4. Traductions EN : dictionnaire exact `D` + regex `F` dans index.html (texte FR = source).
 5. Fins de partie : `Celebrate.run(kind,title,cb)` / `Celebrate.ask(titre,sous-titre,oui,non,onOui,onNon)`.
-6. Ajouter les nouveaux fichiers à `FILES` dans `sw.js` et **incrémenter le cache à chaque commit** :
-   `v=$(grep -o "bulles-blocs-v[0-9]*" sw.js | grep -o "[0-9]*$") && sed -i "s/bulles-blocs-v$v/bulles-blocs-v$((v+1))/" sw.js`
+6. Ajouter les nouveaux fichiers à `FILES` dans `sw.js` et **incrémenter la version à chaque commit** : `sh tools/version.sh`
+   (cache de `sw.js` + `VERSION` d'index.html, qui doivent rester égaux).
 7. Vérifier à 360 px de large (téléphone).
 
 ## Tests
