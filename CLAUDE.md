@@ -90,7 +90,9 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - Aligne 4 (type Puissance 4) : ordi (3 niveaux, alpha-bêta 450 ms), à deux sur un téléphone, à distance au tour par tour ;
   partie = chaîne des colonnes jouées ; à distance : champ `qua` {on, g:[…]} du résumé, chacun publie sa copie, la plus longue
   l'emporte ; `on:false` = version « Pavé seul » (joueur non proposé) ; `bb.quaG`, `bb.quaW`, `bb.quaL`, `bb.quaF`.
-- Petit bac : seul (auto-validation, bonus temps) ou défi Chris ↔ Blanca en différé (même lettre, chacun sa langue FR/ES/EN,
+- Petit bac : seul (auto-validation, bonus temps) ou défi Chris ↔ Blanca, en direct (champ `live` de `bac` : inv › ready › go, départ
+  synchronisé, invitations croisées = la plus ancienne compte) ou en différé (publié dès le lancement ; lancé en même temps des deux
+  côtés : le plus ancien l'emporte, l'autre téléphone change de lettre dans les 25 premières secondes) (même lettre, chacun sa langue FR/ES/EN,
   chacun valide les réponses de l'autre) ; 15 / 10 / 5 points ; champ `bac` {g:[{id,by,to,L,l,a,v}]} du résumé ; `bb.bacG`, `bb.bacCur`
   (manche en cours, heure de fin fixe), `bb.bacBest`, `bb.bacLang`, `bb.bacLast`. Mots connus et idées : `bac-data.json`
   (généré par `tools/bac/build.mjs`). Texte saisi : toujours échappé et placé dans `data-raw` (jamais traduit).
