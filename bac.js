@@ -55,15 +55,9 @@ const Bac=(()=>{
   function theirV(r,p){const o=r&&r[p],x=o&&o.d&&o.d.bac&&o.d.bac.live;if(!x||typeof x.id!=='number'||typeof x.L!=='string'||x.L.length!==1||!LET.includes(x.L)||x.to!==me()&&x.by!==me())return null;
     return Object.assign({},x,{_p:p,_fresh:!!o.t&&sNow()-Date.parse(o.t)<60000})}
   const invFor=r=>rivals().map(p=>theirV(r,p)).find(O=>O&&O.st==='inv'&&O.by===O._p&&O._fresh&&!declined.has(O.id));
-  // état de l'autre joueur : en ligne, dernière synchro, version de l'appli
-  function who(){const n=Duel.netTxt();if(n)return[n];const r=store.get('bb.duelCache',{})||{};if(rivals().some(p=>r[p]&&r[p].d&&r[p].d.ver>VERSION))return['⚠️ Ton appli n’est pas à jour : ferme-la et rouvre-la.'];
-    return rivals().map(p=>{const o=r[p];if(!o||!o.d||!o.t)return'⚪ '+p+' : pas encore synchronisé';const m=Math.max(0,(sNow()-Date.parse(o.t))/60000);
-      return(m<1.25?'🟢 '+p+' : en ligne':'⚪ '+p+' : dernière synchro il y a '+(m<60?Math.max(2,Math.round(m))+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'))+(!(o.d.ver>=VERSION)?' · ⚠️ appli pas à jour':'')})}
-  const whoHtml=()=>`<p class="tdet" id="bac-who">${who().map(t=>`<small>${t}</small>`).join('<br>')}</p>`;
-  const whoUp=()=>{const e=$('#bac-who'),h=who().map(t=>`<small>${t}</small>`).join('<br>');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
   function liveHost(p){const I=invFor(store.get('bb.duelCache',{}));if(I&&I._p===p){accept(I);return}
     V={id:Date.now(),by:me(),to:p,L:draw(),st:'inv',start:0};view='live';
-    show(`<h2 class="bh">⚡ Défi en direct</h2><p class="tdet">En attente de ${p}…</p><p class="tdet"><small>${p} doit ouvrir Petit bac sur son téléphone, avec l’appli à jour : l’invitation y apparaît en quelques secondes.</small></p>${whoHtml()}<div class="jtabs"><button class="btn alt" id="bac-lx">Annuler</button></div>`);
+    show(`<h2 class="bh">⚡ Défi en direct</h2><p class="tdet">En attente de ${p}…</p><p class="tdet"><small>${p} doit ouvrir Petit bac sur son téléphone, avec l’appli à jour : l’invitation y apparaît en quelques secondes.</small></p>${Duel.whoHtml([p])}<div class="jtabs"><button class="btn alt" id="bac-lx">Annuler</button></div>`);
     $('#bac-lx').onclick=liveStop;pollT=1.5;poll()}
   function liveStop(){if(pending()){V.st='off';push()}menu()}
   function invite(I){view='invite';invShown=I.id;show(`<h2 class="bh">⚡ ${I._p} t’invite</h2><p class="tdet">La même lettre démarre en même temps sur les deux téléphones.</p><div class="jtabs"><button class="btn" id="bac-ly">Je suis prêt·e</button><button class="btn alt" id="bac-ln">Pas maintenant</button></div>`);
@@ -72,7 +66,7 @@ const Bac=(()=>{
     show(`<h2 class="bh">⚡ Prêt·e !</h2><p class="tdet">Départ dans quelques secondes…</p><div class="jtabs"><button class="btn alt" id="bac-lx">Annuler</button></div>`);$('#bac-lx').onclick=liveStop;pollT=1.5;push().then(poll)}
   function go(start){V.st='go';V.start=start;const g=game(V.id)||{id:V.id,by:V.by,to:V.to,L:V.L,l:lang,a:null,v:null,o:null};g.live=1;keep(g);startRound(V.L,g,start-off)}
   const gone=t=>{V=null;push();view='done';show(`<h2 class="bh">${t}</h2><div class="jtabs"><button class="btn" id="bac-m">Menu</button></div>`);$('#bac-m').onclick=menu};
-  function onRemote(r,ch){whoUp();
+  function onRemote(r,ch){
     if(view==='live'&&pending()){const p=V.by===me()?V.to:V.by,O=theirV(r,p);if(!O)return;
       if(V.st==='inv'){if(O.id===V.id&&O.st==='ready'){go(sNow()+8000);push()}else if(O.id===V.id&&O.st==='no')gone(p+' ne peut pas jouer maintenant');
         else if(O.st==='inv'&&O.by===p&&O._fresh&&!declined.has(O.id)&&O.id<V.id)accept(O)} // invitations croisées : la plus ancienne compte
@@ -142,7 +136,7 @@ const Bac=(()=>{
       <div class="qcol">${todo.map(g=>`<button class="btn" data-play="${g.id}">${g.by===me()?`▶️ Défi contre ${foe(g)} à terminer`:`⚔️ Défi de ${foe(g)} à relever`}</button>`).join('')}${val.map(g=>`<button class="btn" data-val="${g.id}"><span>✅ Réponses de ${foe(g)} à valider</span> · <span data-raw>${g.L}</span></button>`).join('')}
       ${done.filter(g=>!g.seen).map(g=>`<button class="btn" data-res="${g.id}"><span>🏁 Résultat contre ${foe(g)}</span> · <span data-raw>${g.L}</span></button>`).join('')}</div>
       <div class="qcol">${ps.map(p=>`<button class="btn${todo.length||val.length?' alt':''}" data-live="${p}">⚡ En direct avec ${p}</button>${todo.some(g=>foe(g)===p)?'':`<button class="btn alt" data-ch="${p}">📩 En différé avec ${p}</button>`}`).join('')}<button class="btn alt" id="bac-solo"><span>🙂 Seul</span>${B[lang]?` · <span>record ${B[lang]} points</span>`:''}</button></div>
-      ${ps.length?whoHtml():'<p class="tdet"><small>Aucun joueur joignable pour l’instant.</small></p>'}
+      ${ps.length?Duel.whoHtml(ps):'<p class="tdet"><small>Aucun joueur joignable pour l’instant.</small></p>'}
       ${wait.length?`<p class="tdet">En attente</p>${wait.map(g=>`<p class="tdet"><small><span data-raw>${g.L}</span> · <span>${g.o&&g.o.a?foe(g)+' doit valider tes réponses':foe(g)+' doit jouer'}</span></small></p>`).join('')}`:''}
       ${done.length?`<p class="tdet">Derniers défis</p><div class="qcol">${done.map(g=>{const s=score(g);return`<button class="btn alt" data-res="${g.id}"><span data-raw>${g.L}</span> · <span>${me()} ${s.me}${s.me>s.o?' 👑':''} – ${s.o}${s.o>s.me?' 👑':''} ${foe(g)}</span></button>`}).join('')}</div>`:''}
       <div class="qcol"><button class="btn alt" id="bac-sync">🔄 Actualiser</button></div>`);

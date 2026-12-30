@@ -42,7 +42,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 - `sw.js` : service worker, liste `FILES` + `CACHE='bulles-blocs-vN'`. Depuis la v97 : cache d'abord (tous les fichiers de la même
   version) ; les mises à jour passent par `Maj` (index.html) : recherche au démarrage et au retour (1 fois/h), bouton sur l'accueil,
   bandeau « Redémarrer » si l'appli a été touchée ; si un autre joueur publie un `ver` plus récent, recherche immédiate.
-- Résumé du Duel : `ver` (version) et `n` (heure d'envoi) ; `Duel.netTxt()` = alerte réseau ou serveur (Duel, Petit bac).
+- Résumé du Duel : `ver` (version) et `n` (heure d'envoi) ; `Duel.netTxt()` = alerte réseau ou serveur ;
+  `Duel.whoHtml(joueurs)` / `whoUp()` = état des autres (en ligne, dernière synchro, appli pas à jour) dans les menus Pavé, Petit bac, Aligne 4.
+- Lancements simultanés (Pavé, Petit bac, Aligne 4) : le défi est publié dès le départ et le plus ancien (`id` le plus petit) l'emporte
+  (Pavé : champ `pavReq` / `bb.pavReq`, bascule dans les 25 premières secondes ; Aligne 4 : parties écartées dans `bb.quaX`).
 
 ## Ajouter ou modifier un jeu — checklist
 1. Markup dans `#g-<clé>` + CSS dans index.html ; `<script src>` ; entrée dans `GAMES` et dans l'accueil.

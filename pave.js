@@ -90,7 +90,7 @@ const Pave=(()=>{
       for(const j of NB[i])if(!used[j]&&dfs(j,k+t.length))return true;used[i]=0;path.pop();return false}
     for(let i=0;i<n*n;i++)if(dfs(i,0))return path.slice();return null}
   const LNF={fr:'français',es:'espagnol',en:'anglais'};
-  window._pave={export:()=>exportCh().slice(-6),live:()=>L,plus:()=>myPlus(),best:()=>myBest(),tot:()=>myTot()};
+  window._pave={export:()=>exportCh().slice(-6),req:()=>reqs(),live:()=>L,plus:()=>myPlus(),best:()=>myBest(),tot:()=>myTot()};
 
   function msg(t){msgEl.textContent=t}
   function status(){if(!G){msg('');return}
@@ -156,7 +156,7 @@ const Pave=(()=>{
       ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+sc(a.score,G.rule)+' · '+b.p+' : '+sc(b.score,G.rule),'Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur,rule:G.rule}),null));return}
     if(G.mode==='ch'){const c=G.ch,list=exportCh().filter(x=>x.id!==c.id);
       list.push({id:c.id,by:c.by,to:c.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
-      store.set('bb.pavCh',list.slice(-8));ui();
+      store.set('bb.pavCh',list.slice(-8));dropReq(c.id);ui();
       Celebrate.run('confetti','Temps écoulé !',async()=>{msg('Envoi du résultat…');try{await Duel.sync()}catch(e){}
         const r=store.get('bb.duelCache',{}),o=resOf(r,{id:c.id,by:c.by,to:c.to});
         if(o){G.cmp=o.w?o.w.split(' '):[];settle(r);ui();const t=res.score===o.s?'Égalité !':res.score>o.s?'Tu gagnes le défi !':other()+' gagne le défi';
@@ -170,7 +170,14 @@ const Pave=(()=>{
   const theirs=r=>others().flatMap(p=>{const o=r&&r[p]&&r[p].d;return o&&Array.isArray(o.pavC)?o.pavC.map(x=>Object.assign({},x,{_p:p})):[]});
   const mine=()=>exportCh();
   const forMe=x=>x.to?x.to===me():me()!=='Manou'; // anciens défis sans destinataire : entre Chris et Blanca
-  const pending=r=>theirs(r).filter(x=>x.by===x._p&&forMe(x)&&!mine().some(m=>m.id===x.id));
+  // bb.pavReq = mes défis en différé lancés mais pas terminés {id, by, to, lang, size, dur, r, seed}, publiés dès le départ (champ `pavReq`)
+  const reqs=()=>{const a=store.get('bb.pavReq',null);return Array.isArray(a)?a.filter(x=>x.by===me()&&Date.now()-x.id<7*864e5):[]};
+  const dropReq=id=>store.set('bb.pavReq',reqs().filter(x=>x.id!==id));
+  const okReq=x=>x&&typeof x.id==='number'&&LN[x.lang]&&(x.size===5||x.size===6)&&x.dur>0&&x.dur<=600&&x.seed>0;
+  const theirReqs=r=>others().flatMap(p=>{const o=r&&r[p]&&r[p].d;return o&&Array.isArray(o.pavReq)?o.pavReq.filter(x=>okReq(x)&&x.by===p&&x.to===me()).map(x=>({id:x.id,by:p,to:me(),lang:x.lang,size:x.size,dur:+x.dur,r:x.r,seed:+x.seed,s:null,_p:p})):[]});
+  // défis à jouer : terminés par l'autre, encore en cours chez lui, ou lancés par moi et jamais terminés
+  function pending(r){const T=theirs(r).filter(x=>x.by===x._p&&forMe(x)),todo=x=>!mine().some(m=>m.id===x.id);
+    return T.concat(theirReqs(r).filter(x=>!T.some(t=>t.id===x.id)),reqs().filter(x=>!(G&&G.phase==='play'&&G.ch&&G.ch.id===x.id)).map(x=>Object.assign({},x,{s:null,_p:x.to}))).filter(todo)}
   const oppOf=m=>m.by===me()?m.to:m.by; // adversaire d'un de mes défis
   const resOf=(r,m)=>theirs(r).find(x=>x.id===m.id&&(!oppOf(m)||x._p===oppOf(m)));
   function settle(r){const won=store.get('bb.pavWon',[]);let ch=false;
@@ -192,31 +199,51 @@ const Pave=(()=>{
   const pushNow=()=>Duel.push().catch(()=>{});
   const liveTxt=x=>FLAG[x.lang]+' '+x.size+'×'+x.size+' · '+fmtD(x.dur)+' · '+RN[x.rule];
   function card(h){ov.innerHTML='<div class="card">'+h+'</div>';ov.hidden=false}
-  async function liveHost(){L={id:Date.now(),by:me(),to:other(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
+  // défi en différé : on regarde d'abord si l'autre n'en a pas déjà lancé un
+  async function challenge(p){OP=p;card('<h2>📩 Défi en différé</h2><p class="tdet" id="pav-prep">Préparation du défi…</p>');
+    try{await Promise.race([Duel.fetchAll(),new Promise(f=>setTimeout(f,7000))])}catch(e){}
+    if(ov.hidden||!$('#pav-prep'))return;const r=store.get('bb.duelCache',{}),I=invFor(r);if(I&&I._p===p){invite(I);return}
+    const x=pending(r).filter(c=>c._p===p&&c.by===p).pop();if(!x){launchCh(p);return}
+    card(`<h2>${p} a déjà lancé un défi</h2><p>${chTxt(x)}</p><div class="brow"><button class="btn" id="pav-ry">Jouer ce défi</button><button class="btn alt" id="pav-rn">Lancer le mien</button></div>`);
+    $('#pav-ry').onclick=()=>playCh(x);$('#pav-rn').onclick=()=>launchCh(p)}
+  async function launchCh(p){OP=p;const c={id:Date.now(),by:me(),to:p};await start('ch',{ch:c});if(!G||G.ch!==c)return;G.t1=Date.now();pollT=2.5;
+    store.set('bb.pavReq',reqs().concat(Object.assign({lang:G.lang,size:G.size,dur:G.dur,r:G.rule,seed:G.seed},c)).slice(-4));pushNow()}
+  const playCh=c=>{OP=c._p;return start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by,to:c.by===me()?c._p:me()}})};
+  // les deux ont lancé un défi en même temps : dans les 25 premières secondes, on passe sur le plus ancien
+  const early=()=>!!G&&G.mode==='ch'&&G.phase==='play'&&!!G.t1&&Date.now()-G.t1<25000;
+  function clash(r){if(!early())return false;const x=theirReqs(r).find(x=>x._p===G.ch.to&&x.id<G.ch.id&&G.ch.id-x.id<120000);if(!x)return false;
+    dropReq(G.ch.id);pushNow();G=null;sel=[];drag=false;ui();card(`<h2>${x._p} a lancé un défi en même temps</h2><p>${chTxt(x)}</p><p><small>Vous jouez la même grille.</small></p><div class="brow"><button class="btn" id="pav-rs">Commencer</button></div>`);
+    $('#pav-rs').onclick=()=>playCh(x);return true}
+  async function liveHost(){const I=invFor(store.get('bb.duelCache',{}));if(I&&I._p===other()){acceptLive(I);return}
+    L={id:Date.now(),by:me(),to:other(),lang,size,dur,rule,seed:1+Math.floor(Math.random()*2e9),st:'inv'};LP='host';
     await start('live',{lang,size,dur,rule,seed:L.seed,phase:'count'});if(!G)return;
-    card(`<h2>⚡ Défi en direct</h2><p>${liveTxt(L)}</p><p class="tdet">En attente de ${other()}…</p><p><small>${other()} doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes.</small></p><div class="brow"><button class="btn alt" id="pav-lx">Annuler</button></div>`);
+    card(`<h2>⚡ Défi en direct</h2><p>${liveTxt(L)}</p><p class="tdet">En attente de ${other()}…</p><p><small>${other()} doit ouvrir Pavé sur son téléphone : l’invitation y apparaît en quelques secondes.</small></p>${Duel.whoHtml([other()])}<div class="brow"><button class="btn alt" id="pav-lx">Annuler</button></div>`);
     $('#pav-lx').onclick=()=>{liveStop();G=null;ui();menu()};pollT=0;poll()}
   function liveStop(){if(L&&L.st!=='end'){L.st='off';pushNow()}LP=null}
   function invite(x){invShown=x.id;OP=x._p;card(`<h2>⚡ ${other()} t’invite</h2><p>${liveTxt(x)}</p><p><small>La partie démarre en même temps sur les deux téléphones.</small></p><div class="brow"><button class="btn" id="pav-ly">Je suis prêt·e</button><button class="btn alt" id="pav-ln">Pas maintenant</button></div>`);
-    $('#pav-ly').onclick=async()=>{L={id:x.id,by:x.by,to:me(),lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,st:'ready'};LP='guest';
-      await start('live',{lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,phase:'count'});if(!G)return;
-      card(`<h2>⚡ Prêt·e !</h2><p>${liveTxt(x)}</p><p class="tdet">Départ dans quelques secondes…</p>`);pushNow().then(poll)};
+    $('#pav-ly').onclick=()=>acceptLive(x);
     $('#pav-ln').onclick=()=>{declined.add(x.id);L={id:x.id,by:x.by,to:me(),st:'no'};LP=null;pushNow();invShown=null;menu()}}
+  async function acceptLive(x){invShown=x.id;OP=x._p;G=null;L={id:x.id,by:x.by,to:me(),lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,st:'ready'};LP='guest';
+      await start('live',{lang:x.lang,size:x.size,dur:x.dur,rule:x.rule,seed:x.seed,phase:'count'});if(!G)return;
+      card(`<h2>⚡ Prêt·e !</h2><p>${liveTxt(x)}</p><p class="tdet">Départ dans quelques secondes…</p>`);pushNow().then(poll)}
   function go(startS){L.start=startS;L.st='go';G.t0=startS-off;cdLast=-1;card('<h2>⚡ Départ dans</h2><p class="pcd" id="pav-cd"></p>')}
   function onRemote(r){
+    if(clash(r))return;
     if(!LP){ // à l'écoute d'une invitation
       const I=invFor(r);
       if(I&&invShown!==I.id){if(!G||G.phase!=='play')invite(I);else{note='⚡ '+I._p+' t’invite (menu ☰)';noteT=6;status()}}
       if(invShown&&(!I||I.id!==invShown)){invShown=null;if(!ov.hidden&&$('#pav-ly'))menu()}
       return}
     const O=theirL(r);
+    if(LP==='host'&&L&&L.st==='inv'&&O&&O.st==='inv'&&O.by===O._p&&O.to===me()&&O._fresh&&!declined.has(O.id)&&O.id<L.id){acceptLive(O);return} // invitations croisées : la plus ancienne compte
     if(!G||!L)return;const same=O&&O.id===L.id;
     if(LP==='host'&&L.st==='inv'&&same){if(O.st==='ready'){go(sNow()+6000);pushNow()}
       else if(O.st==='no'){LP=null;L.st='off';G=null;ui();card(`<h2>${other()} ne peut pas jouer maintenant</h2><div class="brow"><button class="btn" id="pav-lm">Menu</button></div>`);$('#pav-lm').onclick=menu}}
     else if(LP==='guest'&&L.st==='ready'&&same){if(O.st==='go'&&O.start)go(O.start);else if(O.st==='off'){LP=null;G=null;ui();card(`<h2>Défi annulé par ${other()}</h2><div class="brow"><button class="btn" id="pav-lm">Menu</button></div>`);$('#pav-lm').onclick=menu}}
     if(same&&G&&G.mode==='live'){opp={sc:O.st==='end'?O.fin:O.sc,off:O.st==='off'};if(G.phase==='play')status()}
     if(same&&L.st==='end'&&LP==='end'&&(O.st==='end'||O.st==='off'))liveResult(O)}
-  function liveFrame(dt){if(!G||G.mode!=='live'||!LP){if(!LP&&!(G&&G.phase==='play')&&watching){pollT-=dt;if(pollT<=0){pollT=5;poll()}}return}
+  function liveFrame(dt){if(early()&&(pollT-=dt)<=0){pollT=4;poll()}
+    if(!G||G.mode!=='live'||!LP){if(!LP&&!(G&&G.phase==='play')&&watching){pollT-=dt;if(pollT<=0){pollT=5;poll()}}return}
     if(G.phase==='count'&&L.st==='go'){const r=(G.t0-Date.now())/1000;const c=Math.ceil(r);if(c!==cdLast){cdLast=c;const e=$('#pav-cd');if(e)e.textContent=c>0?c:'';if(c>0)snd(5)}
       if(r<=0){G.phase='play';ov.hidden=true;snd(3);ui()}}
     pollT-=dt;if(pollT<=0){pollT=G.phase==='play'?8:2.5;if(L.st!=='go'||G.phase==='play')poll()}
@@ -243,7 +270,8 @@ const Pave=(()=>{
       <p class="tdet">👥 À deux sur ce téléphone avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="duo:${p}">${p}</button>`).join('')}</div>
       ${dur?`<p class="tdet">⚡ Défi en direct avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="live:${p}">${p}</button>`).join('')}</div>
       <p class="tdet">📩 Défi en différé avec :</p><div class="brow prule">${others().map(p=>`<button class="btn" data-m="ch:${p}">${p}</button>`).join('')}</div>`:'<p class="tdet"><small>Les défis à distance demandent une durée limitée.</small></p>'}`;
-    if(P.length)h+=`<p class="tdet">Défis à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">⚔️ ${chTxt(c)} · ${c._p} : ${sc(c.s,cr(c))}</button>`).join('')+'</div>';
+    h+=Duel.whoHtml(others());
+    if(P.length)h+=`<p class="tdet">Défis à relever</p><div class="brow col">`+P.map(c=>`<button class="btn" data-p="${c.id}">${c.by===me()?`▶️ ${chTxt(c)} · à terminer contre ${c._p}`:`⚔️ ${chTxt(c)} · ${c._p} : ${c.s==null?'en cours':sc(c.s,cr(c))}`}</button>`).join('')+'</div>';
     if(wait.length)h+=`<p class="tdet">En attente</p>`+wait.map(m=>`<p>${chTxt(m)} · ${m.to||others()[0]} · toi : ${sc(m.s,cr(m))}</p>`).join('');
     if(done.length)h+=`<p class="tdet">Derniers défis</p>`+done.map(({m,o})=>`<p>${chTxt(m)} · ${me()} ${m.s}${m.s>o.s?' 👑':''} – ${o.s}${o.s>m.s?' 👑':''} ${o._p}</p>`).join('');
     const PS=[...plusSet(lang)].sort();h+=`<p class="tdet"><button class="btn alt" id="pav-pl">➕ Mots ajoutés ${FLAG[lang]} : ${PS.length}</button></p>`;
@@ -252,8 +280,8 @@ const Pave=(()=>{
     ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.o.split(':');
       if(k==='lang'){lang=v;store.set('bb.pavLang',lang);dict(lang).catch(()=>{})}else if(k==='size'){size=+v;store.set('bb.pavSize',size)}else{dur=+v;store.set('bb.pavDur',dur)}menu()});
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rule=b.dataset.r;store.set('bb.pavRule',rule);menu()});
-    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[m,p]=b.dataset.m.split(':');if(p)OP=p;if(m==='live')liveHost();else if(m==='ch')start('ch',{ch:{id:Date.now(),by:me(),to:p}});else start(m)});
-    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c){OP=c._p;start('ch',{lang:c.lang,size:c.size,dur:c.dur,rule:cr(c),seed:c.seed,ch:{id:c.id,by:c.by,to:me()}})}});
+    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[m,p]=b.dataset.m.split(':');if(p)OP=p;if(m==='live')liveHost();else if(m==='ch')challenge(p);else start(m)});
+    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=P.find(x=>String(x.id)===b.dataset.p);if(c)playCh(c)});
     $('#pav-pl').onclick=plusMenu;$('#pav-hall').onclick=()=>hall('rank');
     $('#pav-sync').onclick=async()=>{$('#pav-sync').textContent='…';try{await Duel.sync()}catch(e){}menu()};
     const cl=$('#pav-close');if(cl)cl.onclick=()=>{ov.hidden=true}}
@@ -389,5 +417,5 @@ const Pave=(()=>{
     Duel.sync().then(()=>{if(!ov.hidden&&$('#pav-sync')&&(!G||G.phase!=='play'))menu()}).catch(()=>{})}
   ui();
   return{frame,resize,save,load,enter,pause(){watching=false},resume(){watching=true},
-    sub:()=>{const rc=store.get('bb.duelCache',{}),I=invFor(rc);if(I)return'⚡ '+I._p+' t’invite !';const P=pending(rc);if(P.length)return'⚔️ Défi de '+P[0]._p+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
+    sub:()=>{const rc=store.get('bb.duelCache',{}),I=invFor(rc);if(I)return'⚡ '+I._p+' t’invite !';const P=pending(rc);if(P.length&&P[0].by!==me())return'⚔️ Défi de '+P[0]._p+' à relever';const b=store.get('bb.pavBest',{}),m=Math.max(0,...Object.keys(b).filter(k=>k.endsWith('-'+rule)).map(k=>b[k]));return FLAG[lang]+' '+size+'×'+size+(m?' · record '+sc(m,rule):'')}}
 })();
