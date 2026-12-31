@@ -125,6 +125,7 @@ def test_petit_ecran():
     for lang in ('fr', 'en'):
         for z in (1, 1.3):
             p = B.tel(donnees={'bb.lang': lang}, taille=(360, 640), zoom=z)
+            p.add_style_tag(content=':root{--display:"DejaVu Sans",Verdana,sans-serif}')  # police de secours la plus large
             for g in ['home', 'duel', 'times'] + JEUX:
                 p.evaluate("g=>show(g)", g); p.wait_for_timeout(250); o = p.evaluate(dehors)
                 if o or p.evaluate("document.scrollingElement.scrollWidth>innerWidth+1"): pb.append((lang, z, g, o))

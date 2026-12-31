@@ -363,9 +363,10 @@ body.lib{background:#f3efe6;color-scheme:light}
 .hud .val{font-size:min(1.3rem,6vw)}.hud .best .val{font-size:min(1.05rem,4.9vw)}.hud .stat .lbl{font-size:min(.6rem,2.9vw)}
 .hud .ico{font-size:min(1.15rem,5.3vw)}.hud .sel,.hud .btn.sel{font-size:min(.82rem,3.8vw)}
 #g-trc .hud{gap:min(7px,1.4vw)}#g-trc .hud .ico{padding-inline:6px;min-width:34px}#g-trc #trc-lvl{padding-inline:7px}
+.hud{gap:min(7px,1.7vw)}.hud .btn.ico{padding-inline:min(8px,1.9vw);min-width:34px}.hud .sel{flex-shrink:1}
 .jbar{flex-wrap:wrap}.jbar .btn{font-size:min(.88rem,4.6vw);padding-inline:6px}
 .nextbox .lbl{font-size:min(.68rem,2.9vw);letter-spacing:.02em}
-#bat-tools .brow{flex-wrap:wrap}#bat-tools .bfight{flex:1 0 100%;padding:8px}#bat-tools .bt small{font-size:min(.62rem,2.75vw);letter-spacing:-.01em}
+#bat-tools .brow{flex-wrap:wrap}#bat-tools .bfight{flex:1 0 100%;padding:8px}#bat-tools .bt small{font-size:min(.62rem,2.5vw);letter-spacing:-.02em;text-overflow:clip}#bat-tools .bt{padding-inline:0}
 </style>
 </head>
 <body>
@@ -2429,7 +2430,7 @@ const Mines=(()=>{
   return{frame,resize,save,load,pause,resume,sub:()=>{const b=store.get('bb.mnsBest'+lvl,0);return(['Facile','Moyen','Difficile'][lvl])+(b?' · record '+fmt(b):'')}}
 })();
 
-const VERSION=101; // même numéro que le cache de sw.js : tools/version.sh
+const VERSION=102; // même numéro que le cache de sw.js : tools/version.sh
 /* ================= DUEL ================= */
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
