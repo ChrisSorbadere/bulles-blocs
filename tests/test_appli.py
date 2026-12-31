@@ -118,6 +118,28 @@ def test_confirmation_avant_nouvelle_partie():
         a.wait_for_timeout(300 if g != 'bub' else 900); av = a.evaluate("g=>JSON.stringify(GAMES[g].save())", g); a.click(f'#{g}-new')
         assert demande(a), g; a.click('#ask-no'); ap = a.evaluate("g=>JSON.stringify(GAMES[g].save())", g); assert av[:60] == ap[:60], g
 
+def test_engrenages_leviers_vitesses_cliquets():
+    a = B.tel(donnees={'bb.engStars': [3] * 5, 'bb.lang': 'fr'}); a.evaluate("show('eng')"); a.wait_for_timeout(300)
+    assert a.evaluate("ENGLV.w.flat().concat(ENGLV.day,ENGLV.day2).every(g=>Gears._solve(g,g[7]))")
+    a.click('#eng-menu'); ouverts = a.evaluate("[...document.querySelectorAll('#eng-ov [data-n]:not([disabled])')].map(b=>+b.dataset.n)")
+    assert ouverts == [1, 2, 3, 4, 5, 6, 7, 8, 111, 112, 113, 125, 126, 127, 139, 140, 141, 153, 154, 155], ouverts
+    a.click('#eng-new'); a.click('#eng-ov [data-n="111"]'); assert 'leviers' in a.inner_text('#eng-ov').lower(); a.click('#eng-go')
+    # bascule le levier au doigt, pose la solution, ferme, rouvre, termine
+    g = a.evaluate("ENGLV.w[8][0]"); q = a.locator('#eng-cv').bounding_box(); W, H = g[0], g[1]
+    c = min((q['width'] - 10) / W, (q['height'] - max(66, min(76, q['height'] * .16)) - 16) / H, 74); ty = q['height'] - max(66, min(76, q['height'] * .16))
+    XY = lambda x, y: (q['x'] + (q['width'] - W * c) / 2 + (x + .5) * c, q['y'] + (ty - H * c) / 2 + (y + .5) * c)
+    f = g[2][g[8][0][0]]; a.mouse.click(*XY(f[1], f[2])); a.wait_for_timeout(200)
+    s = a.evaluate("Gears.save()"); assert s['v'] == [1 - g[8][0][1]] and not a.evaluate("document.querySelector('#eng-undo').disabled"), s
+    a.click('#eng-undo'); assert a.evaluate("Gears.save()") is None; a.mouse.click(*XY(f[1], f[2]))
+    n = len(g[5]); gap = min(112, (q['width'] - 8) / n)
+    def pose(p):
+        a.mouse.click(q['x'] + q['width'] / 2 + (p[1] - (n - 1) / 2) * gap - 10, q['y'] + ty + 30); a.mouse.click(*XY(p[0] % W, p[0] // W)); a.wait_for_timeout(150)
+    for p in g[7][:-1]: pose(p)
+    a.evaluate("Saver.one('eng')"); a.reload(); a.wait_for_timeout(500); assert a.evaluate("Gears.save()")['v'] == [1 - g[8][0][1]]
+    if len(a.evaluate("Gears.save()")['p']) == len(g[7]) - 1:
+        a.evaluate("p=>0", 0); pose(g[7][-1])
+    a.wait_for_timeout(500); e = lis(a, 'bb.engStars'); assert len(e) == 111 and e[110] == 3 and e[:5] == [3] * 5 and not a.erreurs, (e[-1:], a.erreurs)
+
 def test_petit_ecran():
     dehors = """()=>[...document.querySelectorAll('button,select,h1,h2,.lbl,.val,.tname,.tsub,#home small,.bt small')].filter(e=>{if(!e.offsetParent)return false;const r=e.getBoundingClientRect();
       return r.width&&(r.right>innerWidth+1.5||r.left<-1.5||e.matches('.bt small')&&e.scrollWidth>e.clientWidth+1)}).map(e=>(e.id||e.className)+' '+e.textContent.slice(0,20))"""

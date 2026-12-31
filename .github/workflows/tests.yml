@@ -12,4 +12,5 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: node tests/test-duel-gs.js
+      - run: node tests/test-engrenages.js
       - run: python3 tests/test_appli.py

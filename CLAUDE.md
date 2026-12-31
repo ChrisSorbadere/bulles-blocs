@@ -66,7 +66,7 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 
 ## Tests
 - `python3 tests/test_appli.py [nom]` (Playwright, 3 téléphones simulés, faux serveur du Duel ; rien ne sort de la machine) et
-  `node tests/test-duel-gs.js`. À lancer avant chaque publication ; GitHub les relance à chaque push (`.github/workflows/tests.yml`).
+  `node tests/test-duel-gs.js` et `node tests/test-engrenages.js` (`tout` = minimum revérifié pour toutes). À lancer avant chaque publication ; GitHub les relance à chaque push (`.github/workflows/tests.yml`).
 - Pas de `wait_for_function` : la politique de sécurité (CSP) interdit eval ; utiliser `attends()`.
 - Serveur : `python3 -m http.server 8765` dans le dépôt (en tâche de fond).
 - Playwright (Chromium préinstallé), viewport 360×760. Cacher `#ask` (dialogue PlayTime) avant de cliquer ;
@@ -120,6 +120,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   chats 😺 ; 3 tailles (petite–petite côte à côte, petite–moyenne en diagonale, moyenne–moyenne et petite–grande à 2 cases,
   grande–grande à 3), courroies (même sens), moteurs opposés, blocage si contradiction ; 8 mondes, 110 machines + machine du jour (60 en
   boucle) ; étoiles = nombre de roues, minimum prouvé par `tools/engrenages-gen.c` (`sh tools/engrenages.sh`) ; `bb.engStars`, `bb.engLv`, `bb.engDay`.
+  Mondes 9 à 12 (56 machines, `engrenages-lv2.js`, ouverts dès le début) : leviers (inversent un moteur, engagent ou retirent une roue bleue), roue double
+  (taille 3 = petite + moyenne sur le même axe) et vitesses (🐢 ≤ ×½, 🐇 ≥ ×2, vitesse des dents), cliquets (un seul sens, sinon blocage). Générateur :
+  `sh tools/engrenages2.sh` (≈ 6 min) ; règles identiques dans `engrenages.js`, `tools/engrenages2-gen.c` et `tests/test-engrenages.js` (à changer ensemble).
+  Machine du jour : depuis le 01/01/2027, un jour sur deux tirée de `ENGLV.day2` (40).
 - Jetons : jetons de couleur à trier un par un sur des supports en bois ; 2 règles de 60 niveaux (`lib` = pose libre,
   `cla` = même couleur ou support vide) ; étoiles selon le nombre de coups (3 si ≤ 115 % du solveur, 2 si ≤ 150 %) ;
   annulation illimitée, « ➕ Support » (1 étoile max) ; toucher ou glisser ; `bb.jetStars`, `bb.jetBest`, `bb.jetSel`, `bb.jetSeen`.
