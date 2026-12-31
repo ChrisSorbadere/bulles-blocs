@@ -18,8 +18,8 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   `mots.js` (Words : Mot du jour + modes Soupe et Mots croisés), `sopa.js` (Soupe de lettres),
   `pave.js` (Pavé : mots à relier dans une grille 5×5 / 6×6),
   `croises.js` (Mots croisés), `points.js` (Dots), `trace.js` (Planck, `planck.min.js`),
-  `batailles.js`, `fusion.js` (2048), `jetons.js` (Tokens : jetons à trier, niveaux dans `jetons-lv.js`), `quatre.js` (Four : Aligne 4), `bac.js` (Bac : Petit bac), `nono.js` (Nono + NonoLogic : Nonogramme, images dans `nono-lv.js`), `tuyaux.js` (Pipes), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
-- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,jet,qua,bac,non,tuy,tar,bat,trc}` dans index.html.
+  `batailles.js`, `fusion.js` (2048), `jetons.js` (Tokens : jetons à trier, niveaux dans `jetons-lv.js`), `quatre.js` (Four : Aligne 4), `bac.js` (Bac : Petit bac), `nono.js` (Nono + NonoLogic : Nonogramme, images dans `nono-lv.js`), `tuyaux.js` (Pipes), `engrenages.js` (Gears, machines dans `engrenages-lv.js`), `dames.js`, `billard.js`, `yams.js`, `tarot.js`.
+- `GAMES={bub,blk,cdy,sol,sdk,mns,dam,bil,yam,mot,pav,dot,fus,jet,qua,bac,non,tuy,eng,tar,bat,trc}` dans index.html.
 - Données : `mots-xx.json` (Wordle), `cw-xx.json` (mots croisés : `[mot, déf simple, déf dico,
   déf jeu de mots, emoji, rare]`), `gems/` (sprites).
 - `pave-xx.txt` : dictionnaires du Pavé (FR 416 k, ES 736 k, EN 274 k formes fléchies, majuscules sans accents,
@@ -107,6 +107,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   {clé: temps}, `bb.nonTab`, `bb.nonLast`. Régénérer : `tools/nono/emojis.py` puis `build.js brut.json "noms exclus en 10×10"`.
 - Tuyaux : niveaux illimités tirés du numéro (arbre couvrant, 4×3 à 11×8) ; étoiles selon les rotations ; appui long = verrou ;
   aide = pièce placée (+3 rotations) ; `bb.tuyStars`, `bb.tuyLv`.
+- Engrenages (« l'atelier des automates ») : relier le moteur ⚡ aux automates dans le sens de leur flèche sans faire tourner la roue des
+  chats 😺 ; 3 tailles (petite–petite côte à côte, petite–moyenne en diagonale, moyenne–moyenne et petite–grande à 2 cases,
+  grande–grande à 3), courroies (même sens), moteurs opposés, blocage si contradiction ; 8 mondes, 110 machines + machine du jour (60 en
+  boucle) ; étoiles = nombre de roues, minimum prouvé par `tools/engrenages-gen.c` (`sh tools/engrenages.sh`) ; `bb.engStars`, `bb.engLv`, `bb.engDay`.
 - Jetons : jetons de couleur à trier un par un sur des supports en bois ; 2 règles de 60 niveaux (`lib` = pose libre,
   `cla` = même couleur ou support vide) ; étoiles selon le nombre de coups (3 si ≤ 115 % du solveur, 2 si ≤ 150 %) ;
   annulation illimitée, « ➕ Support » (1 étoile max) ; toucher ou glisser ; `bb.jetStars`, `bb.jetBest`, `bb.jetSel`, `bb.jetSeen`.

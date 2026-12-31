@@ -103,6 +103,7 @@
 .bres{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:5px;text-align:center;align-items:stretch}.bres>span{align-self:center}.bres div{background:var(--panel);border-radius:10px;padding:7px 6px;overflow-wrap:anywhere;font-weight:600;font-size:.95rem}.bres div.ko{opacity:.5}.bres small{display:block;color:var(--gold);font-size:.75rem}.bres .bt{font-size:1.8rem;color:var(--gold)}
 .jbar .btn.sel1{background:var(--gold);color:#1a1300;border-color:var(--gold)}#non-ov .jl{min-height:54px;justify-content:center}#non-ov .jl canvas{width:30px;height:30px;image-rendering:pixelated}#non-ov .jl.ok{background:#f4efe2}#non-ov .jl.ok i{color:#6a5a2a}#non-ov .jtabs,#tuy-ov .jtabs{margin:2px 0}
 
+.ewn{margin:10px 0 2px!important;font-weight:700}
 #qua-ov .jmenu,#jet-ov .jmenu{width:94%;max-width:460px;box-sizing:border-box}.jtabs{display:flex;gap:8px;width:100%}.jtabs .btn{flex:1;margin:0}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.jl{font:700 1rem var(--display);color:var(--ink);background:var(--tab);border:1px solid var(--line);border-radius:10px;padding:6px 0 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .jl i{font-style:normal;font-size:.62rem;color:var(--gold);min-height:1em}.jl.ok{background:#1f5a3a}.jl.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.jl:disabled{opacity:.4;cursor:default}
@@ -359,6 +360,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
       <button class="tile" data-g="bac"><canvas class="ticon" data-i="bac"></canvas><span class="tname">Petit bac</span><span class="tsub" id="sub-bac"></span></button>
       <button class="tile" data-g="non"><canvas class="ticon" data-i="non"></canvas><span class="tname">Nonogramme</span><span class="tsub" id="sub-non"></span></button>
       <button class="tile" data-g="tuy"><canvas class="ticon" data-i="tuy"></canvas><span class="tname">Tuyaux</span><span class="tsub" id="sub-tuy"></span></button>
+      <button class="tile" data-g="eng"><canvas class="ticon" data-i="eng"></canvas><span class="tname">Engrenages</span><span class="tsub" id="sub-eng"></span></button>
       <button class="tile" data-g="tar"><canvas class="ticon" data-i="tar"></canvas><span class="tname">Tarot</span><span class="tsub" id="sub-tar"></span></button>
       <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></button>
       <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></button>
@@ -616,6 +618,20 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
     <div class="over" id="tuy-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
   </section>
 
+  <section id="g-eng" class="game" hidden>
+    <div class="hud">
+      <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
+      <div class="stat"><span class="lbl">Machine</span><span id="eng-lv" class="val">1</span></div>
+      <div class="stat"><span class="lbl">Roues</span><span id="eng-n" class="val">0</span></div>
+      <div class="stat best"><span class="lbl">Objectif</span><span id="eng-goal" class="val" style="white-space:nowrap"></span></div>
+      <button id="eng-menu" class="btn ico" aria-label="Menu du jeu" title="Menu">☰</button>
+    </div>
+    <p class="gstatus" id="eng-msg"></p>
+    <div class="stage" id="eng-stage"><canvas id="eng-cv" style="touch-action:none"></canvas></div>
+    <div class="jbar"><button id="eng-undo" class="btn">↶ Annuler</button><button id="eng-help" class="btn">💡 Aide</button><button id="eng-re" class="btn">↻ Recommencer</button></div>
+    <div class="over" id="eng-ov" hidden style="position:fixed;z-index:30;border-radius:0"></div>
+  </section>
+
   <section id="g-jet" class="game" hidden>
     <div class="hud">
       <button class="btn ico homeb" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
@@ -729,6 +745,7 @@ const I18N=(()=>{
     'Confirmer':'Confirm','📩 Défi en différé':'📩 Delayed challenge','Préparation du défi…':'Setting up the challenge…','La même lettre démarre en même temps sur les deux téléphones.':'The same letter starts at the same time on both phones.','Petit bac':'Categories','Meilleur score seul':'Best solo score','👤 Prénom':'👤 First name','🐾 Animal':'🐾 Animal','🌍 Pays ou ville':'🌍 Country or city','🧰 Métier':'🧰 Job','🍎 Aliment':'🍎 Food','La lettre est…':'The letter is…','Lettre':'Letter','📗 connu':'📗 known','À toi de juger : touche ✓ pour refuser une réponse.':'You decide: tap ✓ to reject an answer.','Touche ✓ pour refuser une réponse.':'Tap ✓ to reject an answer.','C’est noté !':'Got it!','15 si l’autre n’a rien, 10 sinon, 5 si c’est le même mot.':'15 if the other has nothing, 10 otherwise, 5 for the same word.','Une lettre, 5 catégories, 2 minutes. Chacun joue dans sa langue et valide les réponses de l’autre.':'One letter, 5 categories, 2 minutes. Each plays in their own language and checks the other’s answers.','Abandonner la manche ?':'Give up this round?','Tes réponses actuelles seront envoyées.':'Your current answers will be sent.','Elle ne sera pas comptée.':'It won’t count.',
     'Nonogramme':'Nonogram','Grilles terminées':'Grids completed','Grilles du jour terminées':'Daily grids completed','■ Remplir':'■ Fill','✕ Croix':'✕ Cross','💡 Aide':'💡 Hint','Chaque chiffre donne une série de cases pleines, dans l’ordre. Un dessin apparaît.':'Each number is a run of filled cells, in order. A picture appears.','📅 Grille du jour':'📅 Daily grid','🎲 Au hasard':'🎲 Random','Grille suivante':'Next grid','Revoir le dessin':'See the picture',
     'Oui':'Yes','Tuyaux':'Pipes','Touche une pièce pour la tourner. L’eau doit arriver partout. Appui long : verrouiller.':'Tap a piece to turn it. Water must reach everywhere. Long press: lock.','Une aide ?':'A hint?','Une pièce est bien placée et verrouillée, pour 3 rotations de plus.':'One piece is placed correctly and locked, for 3 extra turns.','💧 Tout est relié !':'💧 All connected!',
+    'Engrenages':'Gears','Machine':'Machine','Roues':'Wheels','Machines réparées':'Machines repaired','Machines du jour réparées':'Daily machines repaired','L’atelier des automates':'The automaton workshop','Mets les automates en marche sans réveiller les chats.':'Get the automatons moving without waking the cats.','📅 Machine du jour':'📅 Daily machine','🎵 La machine tourne !':'🎵 The machine is running!','⚠️ Ça coince : des roues se contredisent':'⚠️ Jammed: some wheels contradict each other','🙀 Un chat est réveillé !':'🙀 A cat is awake!','🔄 Un automate tourne à l’envers':'🔄 An automaton is turning the wrong way','Machine du jour réparée !':'Daily machine repaired!','Machine suivante':'Next machine','Les roues mal placées sont retirées et une bonne est posée. Cela coûte une étoile.':'Misplaced wheels are removed and a correct one is placed. It costs one star.','Premiers tours':'First turns','Le bon sens':'The right way round','Le chat dort':'The cat is asleep','Deux chats':'Two cats','Les courroies':'Belts','Deux moteurs':'Two motors','La grande horloge':'The great clock','L’usine':'The factory','Pose des roues sur les axes pour relier le moteur ⚡ à l’automate. Les roues qui se touchent s’entraînent.':'Put wheels on the axles to link the motor ⚡ to the automaton. Wheels that touch drive each other.','Deux roues qui se touchent tournent en sens contraire. Chaque automate a une flèche : il doit tourner dans ce sens. Les roues moyennes se touchent en diagonale : pratique pour inverser le sens.':'Two touching wheels turn in opposite directions. Each automaton has an arrow: it must turn that way. Medium wheels touch diagonally: handy to reverse direction.','😴 Un chat dort sur sa roue. Elle ne doit pas tourner, sinon il se réveille !':'😴 A cat sleeps on its wheel. It must not turn, or the cat wakes up!','Deux chats, et moins d’axes libres. Contourne-les.':'Two cats and fewer free axles. Go around them.','La courroie relie deux axes à distance : les deux roues posées dessus tournent dans le même sens.':'A belt links two distant axles: the two wheels placed on them turn the same way.','Deux moteurs qui tournent en sens contraire. S’ils se contredisent, la machine se bloque.':'Two motors turning in opposite directions. If they contradict each other, the machine jams.','Tout ensemble : sens, chats et courroies.':'All together: directions, cats and belts.','Deux moteurs, trois chats, une courroie. Bon courage !':'Two motors, three cats, one belt. Good luck!',
     'Jetons':'Tokens','Couleurs':'Colours','Libre':'Free','Ce support est plein':'This peg is full','Il faut la même couleur ou un support vide':'Same colour or an empty peg only','Plus de coup possible : ↶ ou ➕':'No move left: ↶ or ➕',
     'Ajouter un support ?':'Add a peg?','Un support vide en plus pour ce niveau, mais une seule étoile au maximum.':'One extra empty peg for this level, but one star at most.','Ajouter':'Add','Niveaux':'Levels','↶ Annuler':'↶ Undo','➕ Support':'➕ Peg','↻ Recommencer':'↻ Restart',
     'Range les jetons : une seule couleur par support, un jeton à la fois.':'Sort the tokens: one colour per peg, one token at a time.','Pose un jeton sur n’importe quel support qui a de la place.':'Put a token on any peg that has room.','Un jeton se pose seulement sur la même couleur ou sur un support vide.':'A token only goes on the same colour or on an empty peg.',
@@ -876,6 +893,7 @@ const I18N=(()=>{
     [/^Réponses de (\S+)$/g,'$1’s answers'],[/^✅ Réponses de (\S+) à valider$/g,'✅ Check $1’s answers'],[/^🏁 Résultat contre (\S+)$/g,'🏁 Result vs $1'],[/^⚔️ Défier (\S+)$/g,'⚔️ Challenge $1'],[/^Réponses envoyées\. (\S+) doit jouer la même lettre\.$/g,'Answers sent. $1 has to play the same letter.'],[/^Le résultat arrivera quand (\S+) aura validé tes réponses\.$/g,'The result comes once $1 has checked your answers.'],[/^(\S+) doit valider tes réponses$/g,'$1 has to check your answers'],[/^(\S+) doit jouer$/g,'$1 has to play'],[/^record (\d+) points$/g,'best $1 points'],[/^(\S+) record (\d+) points$/g,'$1 best $2 points'],[/ 5 catégories, 2 min$/g,' 5 categories, 2 min'],[/ · bonus temps \+/g,' · time bonus +'],[/^Record (\S+) : (\d+) points$/g,'Best $1: $2 points'],
     [/^Grille (\d+)$/g,'Grid $1'],[/^📅 Grille du jour · /g,'📅 Daily grid · '],[/^En ([\d:]+) · (\d+) aides?/g,(m,a,b)=>'In '+a+' · '+b+(+b>1?' hints':' hint')],[/^En ([\d:]+)(?= · nouveau record$| · record [\d:]+$|$)/g,'In $1'],[/ · nouveau record$/g,' · new best'],
     [/^(\d+) rotations( · 3 étoiles en (\d+))?$/g,(m,a,b,c)=>a+' turns'+(b?' · 3 stars in '+c:'')],
+    [/^(\d+) \/ (\d+) en marche$/g,'$1 / $2 running'],[/^Machine (\d+) réparée !$/g,'Machine $1 repaired!'],[/^(\d+) roues( · possible avec (\d+))?( · (\d+) aides?)?$/g,(m,a,b,c,d,e)=>a+' wheels'+(b?' · possible with '+c:'')+(d?' · '+e+(+e>1?' hints':' hint'):'')],
     [/^(Libre|Couleurs) · record (\d+) coups$/g,(m,a,b)=>D[a]+' · best '+b+' moves'],[/^(\d+) coups · record (\d+)( · 3 étoiles en (\d+) coups)?$/g,(m,a,b,c,d)=>a+' moves · best '+b+(c?' · 3 stars in '+d+' moves':'')],
     [/^Défi · ⏱ /g,'Challenge · ⏱ '],[/^(\d+) \/ (\d+) mots trouvés/g,'$1 / $2 words found'],[/^📖 (\S+) · définition$/g,'📖 $1 · definition'],
     [/\. Passe le téléphone à (\S+)\.$/g,'. Pass the phone to $1.'],[/^(Chris|Blanca|Manou) gagne !$/g,'$1 wins!'],[/^(Chris|Blanca|Manou) gagne le défi$/g,'$1 wins the challenge'],
@@ -2342,7 +2360,7 @@ const Mines=(()=>{
   return{frame,resize,save,load,pause,resume,sub:()=>{const b=store.get('bb.mnsBest'+lvl,0);return(['Facile','Moyen','Difficile'][lvl])+(b?' · record '+fmt(b):'')}}
 })();
 
-const VERSION=99; // même numéro que le cache de sw.js : tools/version.sh
+const VERSION=100; // même numéro que le cache de sw.js : tools/version.sh
 /* ================= DUEL ================= */
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
@@ -2372,7 +2390,7 @@ const Duel=(()=>{
   window._duel={report};
   function summary(){const V=S.v,cv=Object.values(S.cdy);
     return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
-      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavReq:window._pave?window._pave.req():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
+      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,engL:V.engL||0,engS:V.engS||0,engD:V.engD||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavReq:window._pave?window._pave.req():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
   // numéro d'un défi : l'heure, avec une place réservée à chaque joueur, pour que deux téléphones ne créent jamais le même
   let lastId=0;const newId=()=>{const n=PLAYERS.length,b=Math.max(Date.now(),lastId+n);return lastId=b-b%n+Math.max(0,PLAYERS.indexOf(me()))};
   const LV4=['Facile','Moyen','Difficile','Expert'];
@@ -2395,6 +2413,7 @@ const Duel=(()=>{
     ['Petit bac',[['Défis gagnés',d=>d.bacR,'hi'],['Meilleur score seul',d=>d.bacS,'hi']]],
     ['Nonogramme',[['Grilles terminées',d=>d.nonL,'hi'],['Grilles du jour terminées',d=>d.nonD,'hi']]],
     ['Tuyaux',[['Niveaux réussis',d=>d.tuyL,'hi'],['Étoiles',d=>d.tuyS,'hi']]],
+    ['Engrenages',[['Machines réparées',d=>d.engL,'hi'],['Étoiles',d=>d.engS,'hi'],['Machines du jour réparées',d=>d.engD,'hi']]],
     ['Tarot',[['Donnes gagnées comme preneur',d=>d.tarT,'hi'],['Parties gagnées',d=>d.tarP,'hi'],['Meilleur score de partie',d=>d.tarB,'hi']]],
     ['Batailles',[['Niveaux réussis',d=>d.batL,'hi'],['Étoiles',d=>d.batS,'hi'],['Défis du jour gagnés',d=>d.batD,'hi']]],
     ['Trace',[['Niveaux réussis',d=>d.trcL,'hi'],['Étoiles',d=>d.trcS,'hi'],['Défis du jour gagnés',d=>d.trcD,'hi']]]];
@@ -2442,7 +2461,7 @@ const Duel=(()=>{
   async function open(){render();if(await sync())return;render()}
   function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
       S=empty(Date.now());save();render();await push()},null)}
-  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tuy|non|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
+  const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tuy|eng|non|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
   async function wipe(wid,mine){
     Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
     store.set('bb.wipe',wid);S=empty(wid);save();if(mine)await push();location.reload()}
@@ -2515,6 +2534,8 @@ const Home=(()=>{
     non(g,S){const o=S*.16,c=S*.68/5;['01010','11111','11111','01110','00100'].forEach((l,r)=>[...l].forEach((v,q)=>{g.fillStyle=v==='1'?'#e5383b':'#f4efe2';g.fillRect(o+q*c+.7,o+r*c+.7,c-1.4,c-1.4)}))},
     tuy(g,S){const P=()=>{g.beginPath();g.moveTo(S*.1,S*.3);g.lineTo(S*.38,S*.3);g.quadraticCurveTo(S*.5,S*.3,S*.5,S*.42);g.lineTo(S*.5,S*.58);g.quadraticCurveTo(S*.5,S*.72,S*.64,S*.72);g.lineTo(S*.9,S*.72)};g.lineCap='butt';P();g.strokeStyle='#8d9bc9';g.lineWidth=S*.24;g.stroke();P();g.strokeStyle='#2aa9ff';g.lineWidth=S*.15;g.stroke();
       g.fillStyle='#c3cdf0';[[.08,.17,.07,.26],[.85,.59,.07,.26]].forEach(([x,y,w,h])=>{rr(g,S*x,S*y,S*w,S*h,S*.02);g.fill()})},
+    eng(g,S){const G=(x,y,r,n,c,a)=>{g.beginPath();for(let i=0;i<n;i++){const t=a+i*2*Math.PI/n,h=Math.PI/n;for(const[f,q]of[[-.6,r*.86],[-.34,r*1.08],[.34,r*1.08],[.6,r*.86]])g.lineTo(x+Math.cos(t+f*h)*q,y+Math.sin(t+f*h)*q)}g.closePath();g.fillStyle=c;g.fill();g.beginPath();g.arc(x,y,r*.34,0,7);g.fillStyle='#1b2349';g.fill()};
+      G(S*.36,S*.4,S*.25,12,'#e8b83a',0);G(S*.7,S*.7,S*.18,8,'#e5484d',.32);G(S*.79,S*.27,S*.13,7,'#7fa3c7',.2)},
     qua(g,S){rr(g,S*.1,S*.14,S*.8,S*.72,S*.09);g.fillStyle='#2c63d8';g.fill();['...y','.yr.','yrry'].forEach((l,r)=>[...l].forEach((v,c)=>{g.fillStyle=v==='r'?'#ec4141':v==='y'?'#f8c823':'#0f1838';g.beginPath();g.arc(S*(.215+c*.19),S*(.28+r*.22),S*.08,0,7);g.fill()}))},
     jet(g,S){g.fillStyle='#c99a66';rr(g,S*.08,S*.76,S*.84,S*.13,S*.03);g.fill();[['#f4c91c','#e5383b','#f4c91c'],['#2fa84a','#2fa84a'],['#2f7fe0','#f4c91c','#2f7fe0','#e5383b']].forEach((P,i)=>{const x=S*(.23+i*.27);g.fillStyle='#f0d6ae';g.fillRect(x-S*.025,S*.12,S*.05,S*.64);
         P.forEach((c,k)=>{rr(g,x-S*.115,S*(.65-k*.125),S*.23,S*.115,S*.04);g.fillStyle=c;g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-S*.08,S*(.665-k*.125),S*.16,S*.025)})})},
@@ -2527,14 +2548,14 @@ const Home=(()=>{
     $('#sub-blk').textContent='Record '+store.get('bb.blkBest',0)+' · aventure niv. '+an;
     $('#sub-cdy').textContent=Candies.sub();
     const d=store.get('bb.solDraw',1),sb=store.get('bb.solBest'+d,0);$('#sub-sol').textContent='Pioche '+d+(sb?' · record '+t(sb):'');
-    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-non').textContent=Nono.sub();$('#sub-tuy').textContent=Pipes.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
+    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-non').textContent=Nono.sub();$('#sub-tuy').textContent=Pipes.sub();$('#sub-eng').textContent=Gears.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
   return{draw,refresh:()=>{draw();subs();$('#who-name').textContent=Duel.me()||'?'}}
 })();
 
 /* ================= TEMPS DE JEU ================= */
 const PlayTime=(()=>{
   const el=$('#ptime');
-  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',qua:'Aligne 4',bac:'Petit bac',non:'Nonogramme',tuy:'Tuyaux',tar:'Tarot',bat:'Batailles',trc:'Trace'};
+  const GN={bub:'Bulles',blk:'Blocs',cdy:'Gemmes',sol:'Solitaire',sdk:'Sudoku',mns:'Démineur',dam:'Dames',bil:'Billard',yam:'Yams',mot:'Mots',pav:'Pavé',dot:'Points',fus:'2048',jet:'Jetons',qua:'Aligne 4',bac:'Petit bac',non:'Nonogramme',tuy:'Tuyaux',eng:'Engrenages',tar:'Tarot',bat:'Batailles',trc:'Trace'};
   const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today=()=>dkey(new Date());
   const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2636,6 +2657,8 @@ const PlayTime=(()=>{
 <script src="nono-lv.js"></script>
 <script src="nono.js"></script>
 <script src="tuyaux.js"></script>
+<script src="engrenages-lv.js"></script>
+<script src="engrenages.js"></script>
 <script src="jetons-lv.js"></script>
 <script src="jetons.js"></script>
 <script src="tarot.js"></script>
@@ -2643,7 +2666,7 @@ const PlayTime=(()=>{
 <script src="trace.js"></script>
 <script>
 /* ================= Navigation ================= */
-const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,bac:Bac,non:Nono,tuy:Pipes,tar:Tarot,bat:Battle,trc:Trace};
+const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,bac:Bac,non:Nono,tuy:Pipes,eng:Gears,tar:Tarot,bat:Battle,trc:Trace};
 let active='home';
 function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
   for(const x in GAMES)$('#g-'+x).hidden=t!==x;
