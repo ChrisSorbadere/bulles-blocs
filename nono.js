@@ -105,7 +105,7 @@ if(typeof module!=='undefined')module.exports=NonoLogic;else window.Nono=(()=>{
   let AC=null;
   function snd(k){if(store.get('bb.mute',false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),v=AC.createGain();o.type=k===3?'square':'triangle';o.frequency.value=[430,620,780,160][k];
     v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(k===0?.03:.06,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+(k===0?.05:.16));o.connect(v).connect(AC.destination);o.start(t);o.stop(t+.2)}catch(e){}}
-  return{frame,resize,save(){park();return P&&!over&&P.m.some(x=>x)?{k:P.k}:null},load(o){if(o&&typeof o.k==='string'&&!(o.k[0]==='d'&&o.k!=='d-'+dayKey()))openK(o.k)},pause(){up()},resume(){},_random:random,
+  return{frame,resize,save(){park();return P&&!over&&P.m.some(x=>x)?{k:P.k}:null},load(o){if(o&&typeof o.k==='string'&&!(o.k[0]==='d'&&o.k!=='d-'+dayKey()))openK(o.k)},pause(){up()},resume(){},_random:random,dayDone:()=>!!done()['d-'+dayKey()],goDay(){if(!P||over||P.k!=='d-'+dayKey())openK('d-'+dayKey())},
     enter(){if(!P||over||P.k[0]==='d'&&P.k!=='d-'+dayKey()){P=null;menu()}},
     sub:()=>{const D=done(),n=Object.keys(D).filter(k=>/^\d/.test(k)).length;return(D['d-'+dayKey()]?'📅 ✓':'📅 Grille du jour')+(n?' · '+n+' 🖼':'')}}
 })();

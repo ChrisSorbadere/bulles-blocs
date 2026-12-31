@@ -31,9 +31,14 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   Morphalou (ortolang.fr) inaccessible depuis le bac à sable. Régénérer : `tools/pave-dico/` (`npm i` des paquets,
   `node expand.js node_modules/dictionary-fr > hs-fr.txt` (idem es), `node extra.js <sources clonées>`, `node build.js`).
   Contrôle : les 20 000 mots les plus fréquents (hermitdave/FrequencyWords) manquants = noms propres et anglicismes.
-- `apps-script/duel.gs` : back-end Google Apps Script du Duel (joueurs autorisés : Chris, Blanca, Manou —
-  Manou ajoutée le 25/12/2026 : le script doit être **redéployé par Chris** (Gérer les déploiements › Nouvelle version)
-  pour que ses données se synchronisent ; Claude n'a pas accès au script).
+- `apps-script/duel.gs` : back-end Google Apps Script du Duel (joueurs : Chris, Blanca, Manou). Code secret créé par `installer()`, gardé dans
+  les propriétés du script, **jamais dans le dépôt** ; sur chaque téléphone dans `bb.code` (lien `index.html#code=…` ou page Duel › 🔑 Code).
+  `OLD_CODE` (public) ne sert qu'aux téléphones sans code tant que Chris n'a pas redéployé le script ; à retirer ensuite. Claude n'a pas accès au script.
+- Données reçues (Duel, fichier importé) : toujours par `cleanIn()` puis contrôle de forme (`okCh`, `okG`, `okP` dans pave.js, `safe()` du temps de jeu).
+  Aucun effacement commandé à distance : « Tout effacer » ne vide que ce téléphone (caché pour Manou). `bb.wipe` / `wid` : gardés pour les vieilles versions, ne plus les augmenter.
+- Nouveau téléphone : `bb.join=1` bloque tout envoi jusqu'à la première lecture de la feuille ; `Duel.restore()` reprend manche, records et temps de jeu.
+- `Backup` (index.html) : sauvegarde et restauration de toutes les clés `bb.*` sauf code, cache du Duel, `majT`, `join` ; `store.lock` bloque les écritures avant rechargement.
+- Manche du Duel : jeux à niveaux rapportés avec `'tot'` (total moins `S.b`, le total au début de la manche) ; ajouter leur clé dans `lifetime()`.
 - Version « Pavé seul » (pour Manou) : lien `index.html?seul=pave` → `bb.only='pav'` mémorisé (accueil réduit au Pavé,
   Duel limité aux lignes Pavé, ouverture directe du Pavé) ; `?seul=non` pour tout réafficher.
 - Manou n'a accès QU'AU Pavé (décision de Chris, 29/12/2026) : ne jamais la proposer comme adversaire dans les autres jeux.
@@ -48,9 +53,10 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   (`id` toujours créé par `Duel.newId()`, unique par joueur ; Pavé : champ `pavReq` / `bb.pavReq`, bascule dans les 25 premières secondes ; Aligne 4 : parties écartées dans `bb.quaX`).
 
 ## Ajouter ou modifier un jeu — checklist
-1. Markup dans `#g-<clé>` + CSS dans index.html ; `<script src>` ; entrée dans `GAMES` et dans l'accueil.
+1. Markup dans `#g-<clé>` + CSS dans index.html ; `<script src>` ; entrée dans `GAMES` et dans une catégorie de l'accueil (style : DESIGN.md) ;
+   jeu du jour : `dayDone()` / `goDay()` + ligne dans `DAYS` (Home).
 2. Stockage : `store.get/set('bb.xxx')` ; sauvegarde de partie via `save()/load()` (clé `bb.save.<clé>`).
-3. Duel : `window._duel.report(clé, val, 'hi'|'inc')` ; ajouter la ligne dans `ROWS`, le champ
+3. Duel : `window._duel.report(clé, val, 'hi'|'inc'|'tot')` ; ajouter la ligne dans `ROWS`, le champ
    dans le résumé (`xxx:V.xxx||0`) et **chaque nouvelle clé `bb.*` dans la regex `GAME_KEYS`**.
 4. Traductions EN : dictionnaire exact `D` + regex `F` dans index.html (texte FR = source).
 5. Fins de partie : `Celebrate.run(kind,title,cb)` / `Celebrate.ask(titre,sous-titre,oui,non,onOui,onNon)`.
@@ -59,6 +65,9 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
 7. Vérifier à 360 px de large (téléphone).
 
 ## Tests
+- `python3 tests/test_appli.py [nom]` (Playwright, 3 téléphones simulés, faux serveur du Duel ; rien ne sort de la machine) et
+  `node tests/test-duel-gs.js`. À lancer avant chaque publication ; GitHub les relance à chaque push (`.github/workflows/tests.yml`).
+- Pas de `wait_for_function` : la politique de sécurité (CSP) interdit eval ; utiliser `attends()`.
 - Serveur : `python3 -m http.server 8765` dans le dépôt (en tâche de fond).
 - Playwright (Chromium préinstallé), viewport 360×760. Cacher `#ask` (dialogue PlayTime) avant de cliquer ;
   attention aux overlays Celebrate qui interceptent les clics.

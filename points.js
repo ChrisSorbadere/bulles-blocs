@@ -140,7 +140,7 @@ const Dots=(()=>{
     if(lv.stN&&prog.stones<lv.stN)return false;if(lv.bubN&&prog.bub<lv.bubN)return false;if(lv.fire.length&&fireLeft()>0)return false;return true}
   function win(){over=true;if(SIM)return;erasing=false;const st=moves>=lv.moves*.3?3:moves>=lv.moves*.15?2:1;const old=stars[cur-1]||0;if(st>old){stars[cur-1]=st;store.set('bb.dotStars',stars)}
     const got=earn(Math.max(0,st-old)),gtxt=got.length?' Bonus gagné : '+got.map(k=>BI[k]+' '+BN[k]).join(', ')+' !':'';boostUI();
-    window._duel&&window._duel.report('dot',stars.filter(Boolean).length,'hi');window._duel&&window._duel.report('dotS',stars.reduce((a,b)=>a+(b||0),0),'hi');
+    window._duel&&window._duel.report('dot',stars.filter(Boolean).length,'tot');window._duel&&window._duel.report('dotS',stars.reduce((a,b)=>a+(b||0),0),'tot');
     store.set('bb.save.dot',null);
     if(daily){const ds=dayS(),first=ds.won!==dkey();if(first){ds.n++;ds.last=dkey();ds.won=dkey();store.set('bb.dotDay',ds);window._duel&&window._duel.report('dotD',1,'inc')}
       Celebrate.run('fireworks','Défi du jour réussi !',()=>Celebrate.ask('📅 Défi du jour réussi !','🔥 '+ds.n+' jour'+(ds.n>1?'s':'')+' de suite · '+'★'.repeat(st)+' au niveau '+cur+'. Reviens demain pour un nouveau défi.','Carte','Rejouer',()=>mapView(wOf(unlocked())),()=>start(cur,daily)));return}
@@ -236,6 +236,6 @@ const Dots=(()=>{
   function load(o){if(o.v!==2||!(o.n>=1&&o.n<=unlocked())||!Array.isArray(o.g))return;const L0=genLevel(o.n);if(o.g.length!==C*Rw){genLevel(cur);return}cur=o.n;lv=L0;walls=new Set(lv.walls);resize();hole=new Array(C*Rw).fill(false);lv.holes.forEach(i=>hole[i]=true);
     g=o.g.map((k,i)=>k?{...k,y:i/C|0}:null);ice=o.ice;fire=o.fire||new Array(C*Rw).fill(0);moves=o.moves;prog=o.prog;anchorsOut=o.anchorsOut||0;lv.bubN=o.bubN||0;lv.stN=o.stN||0;over=false;path=[];loop=false;fx=[];state='idle';hud();fillSel()}
   start(cur);
-  return{frame,resize,save,load,pause(){},resume(){},sub:()=>WORLDS[wOf(unlocked())].e+' Niveau '+unlocked()+' · ★ '+stars.reduce((a,b)=>a+(b||0),0)+(dayS().won===dkey()?' · 📅 ✓':''),
+  return{frame,resize,save,load,pause(){},resume(){},dayDone:()=>dayS().won===dkey(),goDay(){if(daily&&!over)return;const d=dailyPick();start(d.n,d.c)},sub:()=>WORLDS[wOf(unlocked())].e+' Niveau '+unlocked()+' · ★ '+stars.reduce((a,b)=>a+(b||0),0)+(dayS().won===dkey()?' · 📅 ✓':''),
     _sim:{genLevel,start:n=>start(n),setMoves:m=>{moves=m},tick:()=>{let t=0;while(state==='fall'&&t++<400)frame(.05)},get:()=>({g,lv,prog,ice,fire,over,moves,C,R:Rw,walls}),commitPath:(p,l)=>{path=p;loop=l;commit()},set SIM(v){SIM=v},get SIM(){return SIM}}}
 })();

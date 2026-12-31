@@ -19,8 +19,8 @@ const Fusion=(()=>{
         else{const[r,c]=L[pos];if(t.r!==r||t.c!==c)moved=true;t.r=r;t.c=c;lastT=t;pos++}}}
     if(!moved){tiles.forEach(t=>{t.dead=0});return}
     hist.push(before);if(hist.length>UNDO)hist.shift();score+=gain;anim=.12;snd(gain?1:0,gain);
-    setTimeout(()=>{spawn();if(score>best){best=score;store.set('bb.fusBest',best);window._duel&&window._duel.report('fusS',best,'hi')}
-      const mx=Math.max(...tiles.filter(t=>!t.dead).map(t=>t.v));if(mx>store.get('bb.fusTop',0)){store.set('bb.fusTop',mx);window._duel&&window._duel.report('fusT',mx,'hi')}
+    setTimeout(()=>{spawn();if(score>best){best=score;store.set('bb.fusBest',best)}window._duel&&window._duel.report('fusS',score,'hi');
+      const mx=Math.max(...tiles.filter(t=>!t.dead).map(t=>t.v));if(mx>store.get('bb.fusTop',0))store.set('bb.fusTop',mx);window._duel&&window._duel.report('fusT',mx,'hi');
       if(mx>=2048&&!won){won=true;Celebrate.run('fireworks','2048 !!',()=>Celebrate.ask('2048 atteint !','Bravo ! Tu peux continuer pour faire encore mieux.','Continuer','Nouvelle partie',null,newGame))}
       if(!canMove()){over=true;setTimeout(()=>Celebrate.ask(score>=best&&score>0?'Nouveau record !':'Plus de coups',score+' points · record '+best+'. Une nouvelle partie ?','Nouvelle partie','Revoir la grille',newGame,null),500)}
       ui()},120)}

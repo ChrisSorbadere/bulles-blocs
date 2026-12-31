@@ -283,7 +283,7 @@ const Trace=(()=>{
       let yTxt='';if(daily){const ok=daily.k!=='fast'||S&&S.t<=daily.v,ds=dayS();if(ok&&ds.won!==dkey()){ds.n++;ds.last=dkey();ds.won=dkey();store.set('bb.trcDay',ds);window._duel&&window._duel.report('trcD',1,'inc')}
         yTxt=`<p class="tdet">📅 Défi du jour ${ok?'réussi ! 🔥 '+dayS().n+' jour'+(dayS().n>1?'s':'')+' de suite':'raté : '+daily.t}</p>`}
       const dTxt=df?`<p class="tdet">🎖 Défi : ${df.t} — ${dOk?(dNew?'réussi !':'réussi'):meds[cur-1]?'déjà obtenu':unlim?'pas en encre illimitée':'raté'}</p>`:'';
-      window._duel&&window._duel.report('trcL',done(),'hi');window._duel&&window._duel.report('trcS',stars.reduce((a,b)=>a+(b||0),0),'hi');
+      window._duel&&window._duel.report('trcL',done(),'tot');window._duel&&window._duel.report('trcS',stars.reduce((a,b)=>a+(b||0),0),'tot');
       store.set('bb.save.trc',null);snd(1);
       Celebrate.run(st===3||dNew?'fireworks':'confetti',dNew?'Défi 🎖 réussi !':'Réussi !',()=>{ov.innerHTML=`<div class="card bsum"><h2>Réussi !</h2><div class="bst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${unlim?'Encre illimitée : 1 étoile au plus. Rejoue en encre limitée 🖋️ pour en gagner 3.':'Encre utilisée : '+Math.round(used/inkMax()*100)+' %'+(st<3?' · moins d’encre pour plus d’étoiles':'')}</p>${yTxt}${dTxt}
         <div class="brow">${nextOf(cur)&&!daily?'<button class="btn" id="trc-next">Niveau suivant</button>':'<button class="btn" id="trc-next">Mondes</button>'}<button class="btn alt" id="trc-again">Rejouer</button></div></div>`;ov.hidden=false;
@@ -414,7 +414,7 @@ const Trace=(()=>{
   function save(){if(phase!=='draw'||!strokes.length)return null;return{n:cur,strokes,pins}}
   function load(o){if(!(o.n>=1&&o.n<=LV.length&&lvOpen(o.n))||!Array.isArray(o.strokes))return;pend=o}
   start(cur);
-  return{frame,resize,save,load,pause(){},resume(){},
+  return{frame,resize,save,load,pause(){},resume(){},dayDone:()=>dayS().won===dkey(),goDay(){loadLib().then(()=>{if(!daily||phase!=='draw')startDaily()}).catch(()=>{})},
     enter(){loadLib().then(()=>{if(pend){start(pend.n,true);strokes=pend.strokes;pins=pend.pins||[];pend=null;ui()}}).catch(()=>say('Moteur physique indisponible hors ligne : ouvre ce jeu une fois avec une connexion.'))},
     sub:()=>done()+' niveaux · ★ '+stars.reduce((a,b)=>a+(b||0),0)+(meds.filter(Boolean).length?' · 🎖 '+meds.filter(Boolean).length:'')+(dayS().won===dkey()?' · 📅 ✓':'')}
 })();

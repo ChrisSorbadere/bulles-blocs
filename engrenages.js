@@ -41,7 +41,7 @@ const Gears=(()=>{
   const st=()=>Math.max(1,(P.length<=L[6]?3:P.length<=L[6]+1?2:1)-hints);
   function win(){over=true;won=0;sel=-1;drag=null;const n=k,s=st(),pn=P.length;ui();mel=[0,2,4,7,4,5,7].map((x,i)=>[i*.19,NOTE[(x+(isDay()?day():n))%8]]);
     let first=false;if(isDay()){const D=store.get('bb.engDay',{});first=!D[day()];D[day()]=Math.max(D[day()]||0,s);const ks=Object.keys(D).sort();while(ks.length>40)delete D[ks.shift()];store.set('bb.engDay',D);if(first&&window._duel)window._duel.report('engD',1,'inc')}
-    else{const S=stars();for(let i=0;i<n;i++)S[i]=S[i]||0;S[n-1]=Math.max(S[n-1],s);store.set('bb.engStars',S);if(window._duel){window._duel.report('engL',S.filter(x=>x).length,'hi');window._duel.report('engS',S.reduce((a,b)=>a+b,0),'hi')}}
+    else{const S=stars();for(let i=0;i<n;i++)S[i]=S[i]||0;S[n-1]=Math.max(S[n-1],s);store.set('bb.engStars',S);if(window._duel){window._duel.report('engL',S.filter(x=>x).length,'tot');window._duel.report('engS',S.reduce((a,b)=>a+b,0),'tot')}}
     setTimeout(()=>{if(active!=='eng'||!over||k!==n)return;const sub=pn+' roues'+(pn>L[6]?' · possible avec '+L[6]:'')+(hints?' · '+hints+(hints>1?' aides':' aide'):''),nx=typeof n==='number'&&n<NL;
       Celebrate.run(s===3?'fireworks':'confetti','⭐'.repeat(s),()=>Celebrate.ask(typeof n==='number'?'Machine '+n+' réparée !':'Machine du jour réparée !',sub,nx?'Machine suivante':'Menu','Recommencer',()=>nx?start(n+1):menu(),()=>start(n)))},2600)}
   function ui(){if(!L)return;$('#eng-lv').textContent=isDay()?'📅':k;$('#eng-n').textContent=P.length;$('#eng-goal').textContent='★★★ ≤ '+L[6];$('#eng-undo').disabled=!hist.length||over;$('#eng-help').disabled=over;$('#eng-re').disabled=!P.length||over;
@@ -126,6 +126,7 @@ const Gears=(()=>{
     save(){return over||!P.length?null:{k,p:P.map(p=>[p.q,p.s]),h:hints}},
     load(o){if(!o||!Array.isArray(o.p)||(typeof o.k==='string'?o.k!==dayK():!(o.k>=1&&o.k<=NL)))return;start(o.k);ov.hidden=true;for(const[q,s]of o.p)if(legal(q,s,null)&&left(s)>0)P.push({q,s});hints=o.h||0;solve();seen=M.filter(g=>g.t===1&&g.ok).length;ui()},
     pause(){if(drag&&drag.on&&drag.from)P=P.concat(drag.from);drag=null},resume(){solve()},
+    dayDone:()=>!!store.get('bb.engDay',{})[day()],goDay(){if(over||k!==dayK())start(dayK())},
     enter(){if(over||isDay()&&k!==dayK())start(cur());else if(k===1&&!P.length&&!stars()[0])tip(0)},
     sub:()=>{const S=stars(),n=S.filter(x=>x).length;return n?n+' / '+NL+' · ⭐ '+S.reduce((a,b)=>a+(b||0),0):'L’atelier des automates'}}
 })();

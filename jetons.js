@@ -34,7 +34,7 @@ const Tokens=(()=>{
   function restart(){if(!moves&&!extra)return;start(mode,lv)}
   function win(){over=true;sel=-1;const st=starsFor(moves),S=stars(),old=S[mode][lv-1]||0;S[mode][lv-1]=Math.max(old,st);for(let i=0;i<NL;i++)S[mode][i]=S[mode][i]||0;store.set('bb.jetStars',S);
     const B=store.get('bb.jetBest',{}),k=mode+lv,rec=!B[k]||moves<B[k];if(rec){B[k]=moves;store.set('bb.jetBest',B)}
-    if(window._duel){const all=S.lib.concat(S.cla);window._duel.report('jetL',all.filter(x=>x).length,'hi');window._duel.report('jetS',all.reduce((a,b)=>a+b,0),'hi')}
+    if(window._duel){const all=S.lib.concat(S.cla);window._duel.report('jetL',all.filter(x=>x).length,'tot');window._duel.report('jetS',all.reduce((a,b)=>a+b,0),'tot')}
     ui();const last=lv>=NL,m=moves,b=B[k];
     Celebrate.run(st===3?'fireworks':'confetti','⭐'.repeat(st),()=>Celebrate.ask('Niveau '+lv+' réussi !',m+' coups · record '+b+(st<3?' · 3 étoiles en '+lim()[0]+' coups':''),last?'Niveaux':'Niveau suivant','Recommencer',()=>last?menu():start(mode,lv+1),()=>start(mode,lv)))}
   function tell(t,s){note=t;noteT=s||2;ui()}

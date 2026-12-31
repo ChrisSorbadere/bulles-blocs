@@ -343,7 +343,7 @@ const Battle=(()=>{
       if(L.daily){gain=prog.daily===dkey()?8:30;if(prog.daily!==dkey()){prog.daily=dkey();window._duel&&window._duel.report('batD',1,'inc')}}
       else{const old=prog.stars[n-1]||0;gain=6+st*4+Math.floor(n/2)+(st>old?(st-old)*3:0);if(st>old)prog.stars[n-1]=st;if(med&&!prog.med[n-1]){prog.med[n-1]=1;gain+=12}}
       prog.coins+=gain;saveProg();
-      window._duel&&window._duel.report('batL',wonN(),'hi');window._duel&&window._duel.report('batS',prog.stars.reduce((a,b)=>a+(b||0),0),'hi');
+      window._duel&&window._duel.report('batL',wonN(),'tot');window._duel&&window._duel.report('batS',prog.stars.reduce((a,b)=>a+(b||0),0),'tot');
       store.set('bb.save.bat',null);Celebrate.run(st===3?'fireworks':'confetti','Victoire !',()=>showEnd(true,st,gain,r,med))}
     else{gain=2+Math.round(r.kills*6);prog.coins+=gain;saveProg();snd(3);setTimeout(()=>showEnd(false,0,gain,r,false),500)}
     tools()}
@@ -548,5 +548,5 @@ const Battle=(()=>{
   function save(){if(phase!=='place'||!mine.length)return null;return{n:cur,units:mine,plans}}
   function load(o){if(!(o.n==='D'||o.n>=1&&isOpen(o.n))||!Array.isArray(o.units))return;startLevel(o.n,true);mine=validArmy(o.units);plans=o.plans||{};tools()}
   startLevel(cur);
-  return{frame,resize,save,load,pause(){},resume(){},sub:()=>RN(region(unlocked()))+' · '+wonN()+' victoires · ★ '+prog.stars.reduce((a,b)=>a+(b||0),0)+(prog.daily===dkey()?' · défi ✓':'')}
+  return{frame,resize,save,load,pause(){},resume(){},dayDone:()=>prog.daily===dkey(),goDay(){if(cur!=='D')startLevel('D')},sub:()=>RN(region(unlocked()))+' · '+wonN()+' victoires · ★ '+prog.stars.reduce((a,b)=>a+(b||0),0)+(prog.daily===dkey()?' · défi ✓':'')}
 })();

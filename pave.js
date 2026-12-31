@@ -80,8 +80,9 @@ const Pave=(()=>{
   // bb.pavPlus = {add:{fr:[],es:[],en:[]}, del:{…}} ; l'ensemble utilisé = (mes ajouts ∪ les siens) − (mes retraits ∪ les siens)
   const PL0=()=>({add:{fr:[],es:[],en:[]},del:{fr:[],es:[],en:[]}});
   const myPlus=()=>{const p=store.get('bb.pavPlus',null);return p&&p.add?p:PL0()};
+  const words=a=>Array.isArray(a)?a.filter(w=>/^[A-ZÑ]{3,36}$/.test(w)):[];
   function plusSet(l){const a=myPlus(),r=store.get('bb.duelCache',{}),os=others().map(p=>r&&r[p]&&r[p].d&&r[p].d.pavPlus).filter(Boolean);
-    const add=new Set([...(a.add[l]||[]),...os.flatMap(o=>o.add&&o.add[l]||[])]),del=new Set([...(a.del[l]||[]),...os.flatMap(o=>o.del&&o.del[l]||[])]);
+    const add=new Set([...(a.add[l]||[]),...os.flatMap(o=>words(o.add&&o.add[l]))]),del=new Set([...(a.del[l]||[]),...os.flatMap(o=>words(o.del&&o.del[l]))]);
     for(const w of del)add.delete(w);return add}
   function plusEdit(l,w,on){const p=myPlus();for(const k of ['add','del'])p[k][l]=(p[k][l]||[]).filter(x=>x!==w);(on?p.add:p.del)[l].push(w);
     p.add[l]=p.add[l].slice(-400);p.del[l]=p.del[l].slice(-400);store.set('bb.pavPlus',p);Duel.push().catch(()=>{})}
@@ -90,7 +91,12 @@ const Pave=(()=>{
       for(const j of NB[i])if(!used[j]&&dfs(j,k+t.length))return true;used[i]=0;path.pop();return false}
     for(let i=0;i<n*n;i++)if(dfs(i,0))return path.slice();return null}
   const LNF={fr:'français',es:'espagnol',en:'anglais'};
-  window._pave={export:()=>exportCh().slice(-6),req:()=>reqs(),live:()=>L,plus:()=>myPlus(),best:()=>myBest(),tot:()=>myTot()};
+  // Mes résultats : gardés par adversaire, 8 derniers, plus ceux qui attendent encore son score (10 au plus, 60 jours)
+  function keepCh(list){const r=store.get('bb.duelCache',{}),by={};for(const x of list)(by[oppOf(x)||'']=by[oppOf(x)||'']||[]).push(x);
+    return Object.values(by).flatMap(L=>{L.sort((a,b)=>a.id-b.id);const last=new Set(L.slice(-8)),wait=new Set(L.filter(x=>!resOf(r,x)&&Date.now()-x.id<60*864e5).slice(-10));return L.filter(x=>last.has(x)||wait.has(x))}).sort((a,b)=>a.id-b.id)}
+  // la liste de mots n'est utile à l'autre que pour un défi qu'il n'a pas fini
+  const pubCh=()=>{const r=store.get('bb.duelCache',{}),L=keepCh(exportCh()),end=new Set(L.slice(-2));return L.map(x=>end.has(x)||!resOf(r,x)?x:Object.assign({},x,{w:''}))};
+  window._pave={export:pubCh,req:()=>reqs(),live:()=>L,plus:()=>myPlus(),best:()=>myBest(),tot:()=>myTot()};
 
   function msg(t){msgEl.textContent=t}
   function status(){if(!G){msg('');return}
@@ -156,7 +162,7 @@ const Pave=(()=>{
       ui();Celebrate.run('fireworks',win,()=>Celebrate.ask(win,a.p+' : '+sc(a.score,G.rule)+' · '+b.p+' : '+sc(b.score,G.rule),'Revanche','Voir les mots',()=>start('duo',{lang:G.lang,size:G.size,dur:G.dur,rule:G.rule}),null));return}
     if(G.mode==='ch'){const c=G.ch,list=exportCh().filter(x=>x.id!==c.id);
       list.push({id:c.id,by:c.by,to:c.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:res.found.join(' ').slice(0,1200)});
-      store.set('bb.pavCh',list.slice(-8));dropReq(c.id);ui();
+      store.set('bb.pavCh',keepCh(list));dropReq(c.id);ui();
       Celebrate.run('confetti','Temps écoulé !',async()=>{msg('Envoi du résultat…');try{await Duel.sync()}catch(e){}
         const r=store.get('bb.duelCache',{}),o=resOf(r,{id:c.id,by:c.by,to:c.to});
         if(o){G.cmp=o.w?o.w.split(' '):[];settle(r);ui();const t=res.score===o.s?'Égalité !':res.score>o.s?'Tu gagnes le défi !':other()+' gagne le défi';
@@ -167,7 +173,10 @@ const Pave=(()=>{
 
   /* ---------- défis à deux téléphones (via la synchro du Duel) ---------- */
   // résultats publiés par les autres joueurs, chacun marqué de son nom (_p)
-  const theirs=r=>others().flatMap(p=>{const o=r&&r[p]&&r[p].d;return o&&Array.isArray(o.pavC)?o.pavC.map(x=>Object.assign({},x,{_p:p})):[]});
+  // tout ce qui vient d'un autre téléphone est vérifié avant usage
+  const okG=x=>!!x&&typeof x.id==='number'&&!!LN[x.lang]&&(x.size===5||x.size===6)&&x.dur>=0&&x.dur<=600&&x.seed>0,okP=p=>p==null||Duel.PLAYERS.includes(p);
+  const okCh=x=>okG(x)&&typeof x.s==='number'&&okP(x.by)&&okP(x.to);
+  const theirs=r=>others().flatMap(p=>{const o=r&&r[p]&&r[p].d;return o&&Array.isArray(o.pavC)?o.pavC.filter(okCh).map(x=>Object.assign({},x,{w:typeof x.w==='string'?x.w:'',_p:p})):[]});
   const mine=()=>exportCh();
   const forMe=x=>x.to?x.to===me():me()!=='Manou'; // anciens défis sans destinataire : entre Chris et Blanca
   // bb.pavReq = mes défis en différé lancés mais pas terminés {id, by, to, lang, size, dur, r, seed}, publiés dès le départ (champ `pavReq`)
@@ -182,16 +191,18 @@ const Pave=(()=>{
   const resOf=(r,m)=>theirs(r).find(x=>x.id===m.id&&(!oppOf(m)||x._p===oppOf(m)));
   function settle(r){const won=store.get('bb.pavWon',[]);let ch=false;
     for(const m of mine()){const o=resOf(r,m);if(o&&m.s>o.s&&!won.includes(m.id)){won.push(m.id);ch=true;addWin()}}
-    const h=myHist();let hc=false;for(const e of h)if(e.id&&e.os==null){const m=mine().find(x=>x.id===e.id),o=m&&resOf(r,m);if(o){e.os=o.s;if(!e.o)e.o=o._p;hc=true}}
+    const h=myHist();let hc=false;for(const e of h)if(e.id&&e.os==null){const m=mine().find(x=>x.id===e.id),o=m&&resOf(r,m);if(o){e.os=o.s;hc=true}}
+    // nom de l'adversaire toujours tiré du défi lui-même
+    for(const e of h){const m=e.id&&mine().find(x=>x.id===e.id),p=m&&oppOf(m);if(p&&e.o!==p){e.o=p;hc=true}}
     if(hc)store.set('bb.pavHist',h);
-    if(ch){store.set('bb.pavWon',won.slice(-40));Duel.push().catch(()=>{})}}
+    if(ch){store.set('bb.pavWon',won.slice(-120));Duel.push().catch(()=>{})}}
   const cr=c=>RN[c.r]?c.r:'bon';
   /* ---------- défi en direct : invitation, départ synchronisé, score de l'autre ---------- */
   // L = mon état publié dans le résumé du Duel (champ pavLive) : {id, by, lang, size, dur, rule, seed, st, start, sc, n, fin, w}
   // st : inv (invitation) · ready (invitée prête) · no (refus) · go (départ fixé) · end (score final) · off (annulé)
   let L=null,LP=null,opp=null,off=0,inflight=false,pollT=0,invShown=null,endT=0,cdLast=-1;const declined=new Set();
   const sNow=()=>Date.now()+off;
-  function theirL(r,p){p=p||other();const o=r&&r[p];if(!o||!o.d||!o.d.pavLive)return null;const x=Object.assign({},o.d.pavLive,{_p:p});x._fresh=o.t&&sNow()-Date.parse(o.t)<60000;return x}
+  function theirL(r,p){p=p||other();const o=r&&r[p];if(!o||!o.d||!o.d.pavLive)return null;{const x=o.d.pavLive;if(typeof x.id!=='number'||!okP(x.by)||!okP(x.to)||x.st==='inv'&&!(okG(x)&&x.dur>0&&RN[x.rule]))return null}const x=Object.assign({},o.d.pavLive,{_p:p});x._fresh=o.t&&sNow()-Date.parse(o.t)<60000;return x}
   // invitation en direct qui m'est adressée, venant de n'importe quel autre joueur
   const invFor=r=>others().map(p=>theirL(r,p)).find(O=>O&&O.st==='inv'&&O.by===O._p&&(O.to?O.to===me():me()!=='Manou')&&O._fresh&&!declined.has(O.id));
   async function poll(){if(inflight)return;inflight=true;try{const t0=Date.now(),r=await Duel.fetchAll(),t1=Date.now();
@@ -250,7 +261,7 @@ const Pave=(()=>{
     if(LP==='end'&&Date.now()-endT>45000){LP=null;liveResult(null)}}
   let watching=false;
   function liveEnd(res){L.st='end';L.fin=res.score;L.n=res.found.length;L.w=res.found.join(' ').slice(0,1200);LP='end';endT=Date.now();pollT=1;
-    const list=exportCh().filter(x=>x.id!==L.id);list.push({id:L.id,by:L.by,to:L.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:L.w});store.set('bb.pavCh',list.slice(-8));
+    const list=exportCh().filter(x=>x.id!==L.id);list.push({id:L.id,by:L.by,to:L.to,lang:G.lang,size:G.size,dur:G.dur,seed:G.seed,r:G.rule,p:me(),s:res.score,n:res.found.length,w:L.w});store.set('bb.pavCh',keepCh(list));
     ui();card(`<h2>Temps écoulé !</h2><p>${me()} : ${sc(res.score,G.rule)}</p><p class="tdet">En attente du score de ${other()}…</p>`);pushNow()}
   function liveResult(O){LP=null;ov.hidden=true;const mine=G.res[0];
     if(!O||O.st==='off'){Celebrate.ask('Temps écoulé !',me()+' : '+sc(mine.score,G.rule)+'. '+other()+' n’a pas envoyé son score.','Voir les mots','Menu',null,menu);return}
@@ -260,7 +271,7 @@ const Pave=(()=>{
   const chTxt=c=>FLAG[c.lang]+' '+c.size+'×'+c.size+' · '+fmtD(c.dur)+' · '+RN[cr(c)];
   function menu(){const r=store.get('bb.duelCache',{}),P=pending(r);settle(r);langSel.value=lang;sizeSel.value=String(size);durSel.value=String(dur);
     const done=mine().map(m=>({m,o:resOf(r,m)})).filter(x=>x.o).slice(-4).reverse();
-    const wait=mine().filter(m=>m.by===me()&&!resOf(r,m)).slice(-3).reverse();
+    const wait=mine().filter(m=>m.by===me()&&!resOf(r,m)).slice(-20).reverse();
     let h=`<div class="card bsum"><h2>Pavé</h2><p>Relie des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus. Chaque case ne sert qu’une fois par mot.</p>
       <p class="tdet">Langue :</p><div class="brow prule">${Object.keys(LN).map(k=>`<button class="btn${k===lang?'':' alt'}" data-o="lang:${k}">${FLAG[k]} ${k.toUpperCase()}</button>`).join('')}</div>
       <p class="tdet">Grille :</p><div class="brow prule">${[5,6].map(k=>`<button class="btn${k===size?'':' alt'}" data-o="size:${k}">${k}×${k}</button>`).join('')}</div>
@@ -409,8 +420,8 @@ const Pave=(()=>{
     v.gain.setValueAtTime(.0001,t0);v.gain.exponentialRampToValueAtTime(k===0?.03:k===4?.025:.07,t0+.01);v.gain.exponentialRampToValueAtTime(.0001,t0+(k===1?.22:.12));o.connect(v).connect(AC.destination);o.start(t0);o.stop(t0+.25)}catch(e){}}
 
   /* ---------- sauvegarde ---------- */
-  function save(){if(!G||G.phase==='end'||G.mode==='live')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,rule:G.rule,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch}}
-  async function load(o){if(!o||!LN[o.lang]||!(o.size===5||o.size===6)||!o.seed)return;try{await start(o.mode,{lang:o.lang,size:o.size,dur:o.dur,rule:o.rule||'bon',seed:o.seed,ch:o.ch})}catch(e){return}
+  function save(){if(!G||G.phase==='end'||G.mode==='live')return null;return{mode:G.mode,seed:G.seed,lang:G.lang,size:G.size,dur:G.dur,rule:G.rule,found:G.found,score:G.score,left:G.left,phase:G.phase,res:G.res,ch:G.ch,op:other()}}
+  async function load(o){if(!o||!LN[o.lang]||!(o.size===5||o.size===6)||!o.seed)return;{const p=o.ch?oppOf(o.ch):o.op;if(p&&others().includes(p))OP=p}try{await start(o.mode,{lang:o.lang,size:o.size,dur:o.dur,rule:o.rule||'bon',seed:o.seed,ch:o.ch})}catch(e){return}
     Object.assign(G,{found:o.found||[],score:o.score||0,left:o.left>0?o.left:G.dur,res:o.res||[],phase:o.phase==='wait'?'wait':'play'});
     if(G.phase==='wait')waitCard();ui()}
   function enter(){watching=true;pollT=0;resize();dict(lang).catch(()=>{});if(!G)menu();

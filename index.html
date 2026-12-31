@@ -10,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-maskable-192.png">
 <title>Mes jeux</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -329,6 +330,42 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 #pav-ov .phall .ph2{grid-template-columns:minmax(0,1fr) auto}.ph2 small{grid-column:1/-1;text-align:right;color:var(--muted)}
 #pav-ov .brow.col .btn{width:100%}#pav-ov .prule{flex-wrap:nowrap}#pav-ov .bsum .brow:not(:last-child){position:static;box-shadow:none;padding:0 0 4px}#pav-ov .pcd{font:700 4rem var(--display);color:var(--gold);margin:.2em 0;min-height:1.2em}#pav-ov .prule .btn{flex:1;padding-left:6px;padding-right:6px}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
+/* ---------- Accueil « Ludothèque » (voir DESIGN.md) ---------- */
+@font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+body.lib{background:#f3efe6;color-scheme:light}
+#home{--fond:#f3efe6;--encre:#23281f;--encre2:#5c6154;--vert:#2d5a45;--filet:#d6d0c0;--ocre:#e9b44c;--nuit:#23305a;font-family:Bricolage,system-ui,sans-serif;color:var(--encre);gap:0;padding:6px 4px 16px;scrollbar-width:none}
+#home button{font-family:inherit;color:inherit;cursor:pointer}
+#home button:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+#home small{font-size:.875rem}
+.hhead{gap:8px}.htitle{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#home .who-chip{background:none;border:1.5px solid var(--encre);border-radius:8px;min-height:44px;min-width:44px;font-size:.95rem;font-weight:600}#home .who-chip b{color:var(--vert)}
+.tx{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.2}
+#home .ticon{width:46px;height:46px;flex:none;background:var(--nuit);border-radius:10px;padding:3px}
+.resume{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px;border:0;border-radius:6px 22px 22px 6px;background:var(--vert)}
+#home .resume{color:#fff}.resume:active,.htwo button:active,#home .tile:active{transform:none;opacity:.75}
+#home .resume .ticon{background:none;width:52px;height:52px;padding:0}.resume b{font-size:1.3rem;font-weight:700}.resume i{margin-left:auto;flex:none;font-style:normal;font-weight:700;background:var(--fond);color:var(--vert);padding:10px 14px;border-radius:14px}
+.htwo{display:grid;grid-template-columns:1fr 1fr;border-block:1.5px solid var(--encre);margin-top:16px}
+.htwo button{background:none;border:0;padding:10px 8px 10px 0;text-align:left;min-height:56px;display:flex;flex-direction:column;justify-content:center;min-width:0}.htwo button+button{border-left:1.5px solid var(--encre);padding-left:14px}
+.htwo b{font-size:1.06rem}.htwo small{color:var(--encre2);line-height:1.25}
+.cat{margin-top:20px}.cat h2{font-size:1.12rem;font-weight:700;margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline}.cat h2 span{font-weight:500;font-size:.875rem;color:var(--encre2)}
+.tiles{display:block}
+#home .tile{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:61px;padding:7px 0;border:0;border-bottom:1px solid var(--filet);border-radius:0;background:none}
+#home .tname{font-size:1.12rem;font-weight:650}#home .tsub{font-size:.875rem;color:var(--encre2);text-align:left;min-height:0}
+.tbdg{margin-left:auto;flex:none;font-style:normal;font-size:.82rem;font-weight:700;background:var(--ocre);color:var(--encre);padding:4px 9px;border-radius:8px}
+#home .hmore{background:none;border:0;padding:10px 0;min-height:44px;font-weight:600;font-size:.95rem;color:var(--vert);text-decoration:underline;text-underline-offset:3px}
+.hsave p{margin:0;font-size:.9rem;color:var(--encre2)}.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#home .hbtns button{min-height:46px;background:none;border:1.5px solid var(--vert);color:var(--vert);border-radius:10px;font-size:1rem;font-weight:700}
+#home .majb{font-family:inherit;color:var(--encre2);font-size:.9rem;margin-top:16px;min-height:44px}
+.only-pav #home :is(#resume,#days,.tiles:not(.has-pav),.tile:not([data-g=pav])){display:none}.only-pav .has-pav h2 span{display:none}
+.membar{background:#8a2f2f;color:#fff}
+#code{z-index:41}#code .card{width:min(92%,380px)}#code input{width:100%;font:600 1rem var(--display);color:var(--ink);background:var(--tab);border:2px solid var(--line);border-radius:10px;padding:11px;user-select:text;-webkit-user-select:text}#code-msg{min-height:1.3em}#code .btn{width:100%}
+#duel-code{grid-column:1/-1}
+/* ---------- Petit écran et texte agrandi ---------- */
+.hud .val{font-size:min(1.3rem,6vw)}.hud .best .val{font-size:min(1.05rem,4.9vw)}.hud .stat .lbl{font-size:min(.6rem,2.9vw)}
+.hud .ico{font-size:min(1.15rem,5.3vw)}.hud .sel,.hud .btn.sel{font-size:min(.82rem,3.8vw)}
+#g-trc .hud{gap:min(7px,1.4vw)}#g-trc .hud .ico{padding-inline:6px;min-width:34px}#g-trc #trc-lvl{padding-inline:7px}
+.jbar{flex-wrap:wrap}.jbar .btn{font-size:min(.88rem,4.6vw);padding-inline:6px}
+.nextbox .lbl{font-size:min(.68rem,2.9vw);letter-spacing:.02em}
+#bat-tools .brow{flex-wrap:wrap}#bat-tools .bfight{flex:1 0 100%;padding:8px}#bat-tools .bt small{font-size:min(.62rem,2.75vw);letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -336,35 +373,45 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 
 <div class="app">
   <div id="maj-bar" class="majbar" hidden><span>Nouvelle version prête</span><button class="btn" id="maj-go">Redémarrer</button></div>
+  <div id="mem-bar" class="majbar membar" hidden><span>Mémoire pleine : tes parties ne sont plus enregistrées. Fais une sauvegarde, puis libère de la place dans Chrome.</span><button class="btn" id="mem-go">Sauvegarder</button></div>
   <div id="ptime" class="ptime" hidden></div>
   <section id="home" class="home">
-    <div class="hhead"><h1 class="htitle">Mes jeux</h1><button class="who-chip" id="lang-chip" aria-label="Langue / Language">FR</button><button class="who-chip" id="who-chip">👤 <b id="who-name">?</b></button></div>
-    <button class="dtile" id="duel-tile"><span class="dsw">⚔️</span><span><b>Duel</b><small>Chris, Blanca et Manou, jeu par jeu</small></span></button>
-    <button class="dtile ttile" id="time-tile"><span class="dsw">⏱</span><span><b>Temps de jeu</b><small id="time-sub">Chris, Blanca, Manou : aujourd’hui, moyenne, total</small></span></button>
-    <div class="tiles">
-      <button class="tile" data-g="bub"><canvas class="ticon" data-i="bub"></canvas><span class="tname">Bulles</span><span class="tsub" id="sub-bub"></span></button>
-      <button class="tile" data-g="blk"><canvas class="ticon" data-i="blk"></canvas><span class="tname">Blocs</span><span class="tsub" id="sub-blk"></span></button>
-      <button class="tile" data-g="cdy"><canvas class="ticon" data-i="cdy"></canvas><span class="tname">Gemmes</span><span class="tsub" id="sub-cdy"></span></button>
-      <button class="tile" data-g="sol"><canvas class="ticon" data-i="sol"></canvas><span class="tname">Solitaire</span><span class="tsub" id="sub-sol"></span></button>
-      <button class="tile" data-g="sdk"><canvas class="ticon" data-i="sdk"></canvas><span class="tname">Sudoku</span><span class="tsub" id="sub-sdk"></span></button>
-      <button class="tile" data-g="mns"><canvas class="ticon" data-i="mns"></canvas><span class="tname">Démineur</span><span class="tsub" id="sub-mns"></span></button>
-      <button class="tile" data-g="dam"><canvas class="ticon" data-i="dam"></canvas><span class="tname">Dames</span><span class="tsub" id="sub-dam"></span></button>
-      <button class="tile" data-g="bil"><canvas class="ticon" data-i="bil"></canvas><span class="tname">Billard</span><span class="tsub" id="sub-bil"></span></button>
-      <button class="tile" data-g="yam"><canvas class="ticon" data-i="yam"></canvas><span class="tname">Yams</span><span class="tsub" id="sub-yam"></span></button>
-      <button class="tile" data-g="mot"><canvas class="ticon" data-i="mot"></canvas><span class="tname">Mots</span><span class="tsub" id="sub-mot"></span></button>
-      <button class="tile" data-g="pav"><canvas class="ticon" data-i="pav"></canvas><span class="tname">Pavé</span><span class="tsub" id="sub-pav"></span></button>
-      <button class="tile" data-g="dot"><canvas class="ticon" data-i="dot"></canvas><span class="tname">Points</span><span class="tsub" id="sub-dot"></span></button>
-      <button class="tile" data-g="fus"><canvas class="ticon" data-i="fus"></canvas><span class="tname">2048</span><span class="tsub" id="sub-fus"></span></button>
-      <button class="tile" data-g="jet"><canvas class="ticon" data-i="jet"></canvas><span class="tname">Jetons</span><span class="tsub" id="sub-jet"></span></button>
-      <button class="tile" data-g="qua"><canvas class="ticon" data-i="qua"></canvas><span class="tname">Aligne 4</span><span class="tsub" id="sub-qua"></span></button>
-      <button class="tile" data-g="bac"><canvas class="ticon" data-i="bac"></canvas><span class="tname">Petit bac</span><span class="tsub" id="sub-bac"></span></button>
-      <button class="tile" data-g="non"><canvas class="ticon" data-i="non"></canvas><span class="tname">Nonogramme</span><span class="tsub" id="sub-non"></span></button>
-      <button class="tile" data-g="tuy"><canvas class="ticon" data-i="tuy"></canvas><span class="tname">Tuyaux</span><span class="tsub" id="sub-tuy"></span></button>
-      <button class="tile" data-g="eng"><canvas class="ticon" data-i="eng"></canvas><span class="tname">Engrenages</span><span class="tsub" id="sub-eng"></span></button>
-      <button class="tile" data-g="tar"><canvas class="ticon" data-i="tar"></canvas><span class="tname">Tarot</span><span class="tsub" id="sub-tar"></span></button>
-      <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></button>
-      <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></button>
+    <div class="hhead"><h1 class="htitle">Mes jeux</h1><button class="who-chip" id="who-chip" aria-label="Changer de joueur"><b id="who-name">?</b></button><button class="who-chip" id="lang-chip" aria-label="Langue / Language">FR</button></div>
+    <button class="resume" id="resume" hidden><canvas class="ticon" id="res-ic"></canvas><span class="tx"><small id="res-k">Reprendre</small><b id="res-n"></b><small id="res-s"></small></span><i>Jouer</i></button>
+    <div class="htwo"><button id="duel-tile"><b>Duel</b><small id="duel-sub"></small></button><button id="time-tile"><b id="time-b"></b><small id="time-sub"></small></button></div>
+    <div class="cat" id="days"><h2>Du jour <span id="day-n"></span></h2><div id="day-list"></div><button class="hmore" id="day-more"></button></div>
+    <div class="cat tiles has-pav"><h2>Mots <span>3 jeux</span></h2>
+      <button class="tile" data-g="mot"><canvas class="ticon" data-i="mot"></canvas><span class="tx"><span class="tname">Mots</span><span class="tsub" id="sub-mot"></span></span><em class="tbdg" id="bdg-mot" hidden></em></button>
+      <button class="tile" data-g="pav"><canvas class="ticon" data-i="pav"></canvas><span class="tx"><span class="tname">Pavé</span><span class="tsub" id="sub-pav"></span></span><em class="tbdg" id="bdg-pav" hidden></em></button>
+      <button class="tile" data-g="bac"><canvas class="ticon" data-i="bac"></canvas><span class="tx"><span class="tname">Petit bac</span><span class="tsub" id="sub-bac"></span></span><em class="tbdg" id="bdg-bac" hidden></em></button>
     </div>
+    <div class="cat tiles"><h2>Réflexion <span>6 jeux</span></h2>
+      <button class="tile" data-g="sdk"><canvas class="ticon" data-i="sdk"></canvas><span class="tx"><span class="tname">Sudoku</span><span class="tsub" id="sub-sdk"></span></span><em class="tbdg" id="bdg-sdk" hidden></em></button>
+      <button class="tile" data-g="mns"><canvas class="ticon" data-i="mns"></canvas><span class="tx"><span class="tname">Démineur</span><span class="tsub" id="sub-mns"></span></span><em class="tbdg" id="bdg-mns" hidden></em></button>
+      <button class="tile" data-g="non"><canvas class="ticon" data-i="non"></canvas><span class="tx"><span class="tname">Nonogramme</span><span class="tsub" id="sub-non"></span></span><em class="tbdg" id="bdg-non" hidden></em></button>
+      <button class="tile" data-g="tuy"><canvas class="ticon" data-i="tuy"></canvas><span class="tx"><span class="tname">Tuyaux</span><span class="tsub" id="sub-tuy"></span></span><em class="tbdg" id="bdg-tuy" hidden></em></button>
+      <button class="tile" data-g="eng"><canvas class="ticon" data-i="eng"></canvas><span class="tx"><span class="tname">Engrenages</span><span class="tsub" id="sub-eng"></span></span><em class="tbdg" id="bdg-eng" hidden></em></button>
+      <button class="tile" data-g="jet"><canvas class="ticon" data-i="jet"></canvas><span class="tx"><span class="tname">Jetons</span><span class="tsub" id="sub-jet"></span></span><em class="tbdg" id="bdg-jet" hidden></em></button>
+    </div>
+    <div class="cat tiles"><h2>Cartes et plateau <span>6 jeux</span></h2>
+      <button class="tile" data-g="sol"><canvas class="ticon" data-i="sol"></canvas><span class="tx"><span class="tname">Solitaire</span><span class="tsub" id="sub-sol"></span></span><em class="tbdg" id="bdg-sol" hidden></em></button>
+      <button class="tile" data-g="tar"><canvas class="ticon" data-i="tar"></canvas><span class="tx"><span class="tname">Tarot</span><span class="tsub" id="sub-tar"></span></span><em class="tbdg" id="bdg-tar" hidden></em></button>
+      <button class="tile" data-g="dam"><canvas class="ticon" data-i="dam"></canvas><span class="tx"><span class="tname">Dames</span><span class="tsub" id="sub-dam"></span></span><em class="tbdg" id="bdg-dam" hidden></em></button>
+      <button class="tile" data-g="qua"><canvas class="ticon" data-i="qua"></canvas><span class="tx"><span class="tname">Aligne 4</span><span class="tsub" id="sub-qua"></span></span><em class="tbdg" id="bdg-qua" hidden></em></button>
+      <button class="tile" data-g="yam"><canvas class="ticon" data-i="yam"></canvas><span class="tx"><span class="tname">Yams</span><span class="tsub" id="sub-yam"></span></span><em class="tbdg" id="bdg-yam" hidden></em></button>
+      <button class="tile" data-g="bil"><canvas class="ticon" data-i="bil"></canvas><span class="tx"><span class="tname">Billard</span><span class="tsub" id="sub-bil"></span></span><em class="tbdg" id="bdg-bil" hidden></em></button>
+    </div>
+    <div class="cat tiles"><h2>Adresse et action <span>7 jeux</span></h2>
+      <button class="tile" data-g="bub"><canvas class="ticon" data-i="bub"></canvas><span class="tx"><span class="tname">Bulles</span><span class="tsub" id="sub-bub"></span></span><em class="tbdg" id="bdg-bub" hidden></em></button>
+      <button class="tile" data-g="blk"><canvas class="ticon" data-i="blk"></canvas><span class="tx"><span class="tname">Blocs</span><span class="tsub" id="sub-blk"></span></span><em class="tbdg" id="bdg-blk" hidden></em></button>
+      <button class="tile" data-g="cdy"><canvas class="ticon" data-i="cdy"></canvas><span class="tx"><span class="tname">Gemmes</span><span class="tsub" id="sub-cdy"></span></span><em class="tbdg" id="bdg-cdy" hidden></em></button>
+      <button class="tile" data-g="dot"><canvas class="ticon" data-i="dot"></canvas><span class="tx"><span class="tname">Points</span><span class="tsub" id="sub-dot"></span></span><em class="tbdg" id="bdg-dot" hidden></em></button>
+      <button class="tile" data-g="fus"><canvas class="ticon" data-i="fus"></canvas><span class="tx"><span class="tname">2048</span><span class="tsub" id="sub-fus"></span></span><em class="tbdg" id="bdg-fus" hidden></em></button>
+      <button class="tile" data-g="bat"><canvas class="ticon" data-i="bat"></canvas><span class="tx"><span class="tname">Batailles</span><span class="tsub" id="sub-bat"></span></span><em class="tbdg" id="bdg-bat" hidden></em></button>
+      <button class="tile" data-g="trc"><canvas class="ticon" data-i="trc"></canvas><span class="tx"><span class="tname">Trace</span><span class="tsub" id="sub-trc"></span></span><em class="tbdg" id="bdg-trc" hidden></em></button>
+    </div>
+    <div class="cat hsave"><h2>Sauvegarde</h2><p id="save-t">Un fichier avec tes niveaux, tes records et ta partie en cours.</p>
+      <div class="hbtns"><button id="save-go">Enregistrer</button><button id="save-in">Restaurer</button></div><input type="file" id="save-f" accept=".json,application/json" hidden></div>
     <button class="majb" id="maj-btn"></button>
   </section>
 
@@ -713,7 +760,7 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
     <div class="dcols" id="duel-cols"></div>
     <div class="dlist" id="duel-list"></div>
     <p class="hint" id="duel-status"></p>
-    <div class="dbtns"><button class="btn" id="duel-new">🔄 Nouvelle manche</button><button class="btn alt" id="duel-wipe">🗑 Tout effacer</button></div>
+    <div class="dbtns"><button class="btn" id="duel-new">🔄 Nouvelle manche</button><button class="btn alt" id="duel-wipe">🗑 Tout effacer</button><button class="btn" id="duel-code">🔑 Code</button></div>
   </section>
 </div>
 <div class="over ask" id="who" hidden><div class="card">
@@ -721,6 +768,10 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
   <button class="btn" data-p="Chris">Chris</button>
   <button class="btn" data-p="Blanca">Blanca</button>
   <button class="btn" data-p="Manou">Manou</button></div></div>
+<div class="over ask" id="code" hidden><div class="card">
+  <h2>Code du Duel</h2><p>Colle ici le code ou le lien reçu. Une seule fois par téléphone.</p>
+  <input id="code-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Code du Duel"><p id="code-msg"></p>
+  <button class="btn" id="code-ok">Valider</button><button class="btn alt" id="code-no">Annuler</button></div></div>
 <canvas id="drag" class="drag" hidden></canvas>
 <div class="over ask" id="ask" hidden><div class="card">
   <h2 id="ask-t"></h2><p id="ask-s"></p>
@@ -730,7 +781,15 @@ body.cele .stage canvas,body.cele .tray,body.cele .over{opacity:0;visibility:hid
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// lock : plus aucune écriture (juste avant un rechargement après import, reprise ou effacement) ; full : la dernière écriture a échoué (bandeau #mem-bar)
+const store={lock:false,full:false,get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){if(store.lock)return false;const s=JSON.stringify(v),put=()=>localStorage.setItem(k,s);let ok=true;
+    try{put()}catch(e){try{if(k!=='bb.duelCache')localStorage.removeItem('bb.duelCache');put()}catch(_){ok=false}}
+    if(ok===store.full&&k!=='bb.duelCache'){store.full=!ok;const b=document.getElementById('mem-bar');if(b)b.hidden=ok}return ok}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// données venues d'ailleurs (Duel, fichier importé) : ni balise ni guillemet, donc rien d'exécutable une fois affiché
+const cleanIn=(x,d=0)=>{if(typeof x==='string')return x.replace(/[<>"`]/g,'');if(typeof x==='number')return isFinite(x)?x:0;if(typeof x==='boolean')return x;if(!x||typeof x!=='object'||d>14)return null;
+  if(Array.isArray(x))return x.map(v=>cleanIn(v,d+1));const o={};for(const k of Object.keys(x))if(k!=='__proto__')o[k.replace(/[<>"`]/g,'')]=cleanIn(x[k],d+1);return o};
 const rnd=n=>Math.floor(Math.random()*n);
 const DPR=()=>Math.min(window.devicePixelRatio||1,3);
 /* ================= LANGUE (FR / EN) ================= */
@@ -741,6 +800,13 @@ const I18N=(()=>{
   const D={
     'Aligne 4':'Line up 4','Victoires à distance':'Remote wins','Ordi, à deux ou à distance':'Computer, two players or remote','Aligne 4 jetons de ta couleur : en ligne, en colonne ou en diagonale.':'Line up 4 tokens of your colour: in a row, a column or a diagonal.','Parties en cours':'Games in progress','à toi de jouer':'your turn','en attente':'waiting','Sur ce téléphone':'On this phone','👥 À deux':'👥 Two players','À distance avec':'Remote with','Chacun joue quand il veut : la partie attend.':'Play whenever you like: the game waits.','Aucun joueur joignable pour l’instant.':'No player reachable yet.','Dernières parties':'Recent games','gagné 👑':'won 👑','perdu':'lost','égalité':'draw','La grille est pleine.':'The board is full.','L’ordi gagne':'The computer wins','Gagné !':'You win!','Partie terminée · ☰ pour rejouer':'Game over · ☰ to play again','L’ordi réfléchit…':'The computer is thinking…','Quitter la partie ?':'Leave the game?','Rouge':'Red','Jaune':'Yellow','Ordi':'Computer','Touche une colonne, ou glisse pour viser puis relâche':'Tap a column, or slide to aim and release',
     'Préparation de la partie…':'Setting up the game…','Jouer ce défi':'Play this one','Lancer le mien':'Start mine','Vous jouez la même grille.':'You both play the same grid.',
+    'Reprendre':'Resume','Rejouer':'Play again','Jouer':'Play','Du jour':'Today','Cartes et plateau':'Cards and board','Adresse et action':'Skill and action','Réflexion':'Puzzles','Sauvegarde':'Backup','Enregistrer':'Save','Restaurer':'Restore',
+    'Un fichier avec tes niveaux, tes records et ta partie en cours.':'A file with your levels, records and current game.','Fichier enregistré dans les téléchargements. Garde-le ailleurs que sur ce téléphone.':'File saved in your downloads. Keep a copy somewhere other than this phone.','À toi':'Your turn','Fait':'Done','à faire':'to do','réussi ou terminé':'done or finished','Voir moins':'Show less',
+    'Mot du jour':'Daily word','Grille du jour':'Daily grid','Mots croisés du jour':'Daily crossword','Machine du jour':'Daily machine','Soupe du jour':'Daily word search','Points du jour':'Daily Dots','Trace du jour':'Daily Trace','Bataille du jour':'Daily battle','Chris, Blanca et Manou':'Chris, Blanca and Manou','Code à saisir':'Code needed',
+    'Mémoire pleine : tes parties ne sont plus enregistrées. Fais une sauvegarde, puis libère de la place dans Chrome.':'Storage full: your games are no longer saved. Make a backup, then free some space in Chrome.','Sauvegarder':'Back up','🔑 Code':'🔑 Code','Code du Duel':'Duel code','Colle ici le code ou le lien reçu. Une seule fois par téléphone.':'Paste the code or link you received. Only once per phone.','Valider':'Confirm','Ce code n’est pas complet.':'This code is incomplete.','Vérification…':'Checking…','Code refusé.':'Code refused.','Pas de réponse du serveur, réessaie.':'No answer from the server, try again.',
+    '🔑 Code du Duel à saisir : page Duel, bouton « Code ».':'🔑 Duel code needed: Duel page, “Code” button.','Nouveau code du Duel ?':'New Duel code?','Ce lien contient un autre code. L’utiliser sur ce téléphone ?':'This link contains a different code. Use it on this phone?','Utiliser':'Use','Scores retrouvés':'Scores found','Repartir de zéro':'Start from zero','Changer de joueur ?':'Change player?','Changer':'Change','Changer de joueur':'Change player',
+    'Effacer ce téléphone ?':'Erase this phone?','Les records et la progression de tous les jeux seront remis à zéro sur ce téléphone seulement. C’est définitif : fais d’abord une sauvegarde depuis l’accueil.':'Records and progress in every game will be reset on this phone only. This is permanent: make a backup from the home page first.',
+    'D’accord':'OK','Fichier refusé':'File refused','Ce n’est pas une sauvegarde de Mes jeux, ou elle est abîmée. Rien n’a changé.':'This is not a backup of this app, or it is damaged. Nothing has changed.','Restaurer cette sauvegarde ?':'Restore this backup?','Restauration impossible':'Restore failed','Il manque de la place. Rien n’a changé.':'Not enough space. Nothing has changed.',
     'Nouvelle version prête':'New version ready','Redémarrer':'Restart','⚠️ Pas de réponse du serveur : rien n’est envoyé pour l’instant.':'⚠️ No answer from the server: nothing is being sent right now.','⚠️ Le serveur du Duel n’enregistre pas tes envois.':'⚠️ The Duel server is not saving your data.','⚠️ Ton appli n’est pas à jour : ferme-la et rouvre-la.':'⚠️ Your app is out of date: close it and open it again.',
     'Confirmer':'Confirm','📩 Défi en différé':'📩 Delayed challenge','Préparation du défi…':'Setting up the challenge…','La même lettre démarre en même temps sur les deux téléphones.':'The same letter starts at the same time on both phones.','Petit bac':'Categories','Meilleur score seul':'Best solo score','👤 Prénom':'👤 First name','🐾 Animal':'🐾 Animal','🌍 Pays ou ville':'🌍 Country or city','🧰 Métier':'🧰 Job','🍎 Aliment':'🍎 Food','La lettre est…':'The letter is…','Lettre':'Letter','📗 connu':'📗 known','À toi de juger : touche ✓ pour refuser une réponse.':'You decide: tap ✓ to reject an answer.','Touche ✓ pour refuser une réponse.':'Tap ✓ to reject an answer.','C’est noté !':'Got it!','15 si l’autre n’a rien, 10 sinon, 5 si c’est le même mot.':'15 if the other has nothing, 10 otherwise, 5 for the same word.','Une lettre, 5 catégories, 2 minutes. Chacun joue dans sa langue et valide les réponses de l’autre.':'One letter, 5 categories, 2 minutes. Each plays in their own language and checks the other’s answers.','Abandonner la manche ?':'Give up this round?','Tes réponses actuelles seront envoyées.':'Your current answers will be sent.','Elle ne sera pas comptée.':'It won’t count.',
     'Nonogramme':'Nonogram','Grilles terminées':'Grids completed','Grilles du jour terminées':'Daily grids completed','■ Remplir':'■ Fill','✕ Croix':'✕ Cross','💡 Aide':'💡 Hint','Chaque chiffre donne une série de cases pleines, dans l’ordre. Un dessin apparaît.':'Each number is a run of filled cells, in order. A picture appears.','📅 Grille du jour':'📅 Daily grid','🎲 Au hasard':'🎲 Random','Grille suivante':'Next grid','Revoir le dessin':'See the picture',
@@ -886,6 +952,9 @@ const I18N=(()=>{
   const pl=(n,w)=>n+' '+w+(+n>1?'s':'');
   const F=[
     [/^Contre l’ordi (facile|moyen|difficile) : (\d+) victoires?$/g,(m,a,b)=>'Against the computer ('+LV[a]+'): '+b+(+b>1?' wins':' win')],[/^(Rouge|Jaune) gagne !$/g,(m,a)=>D[a]+' wins!'],[/^(\d+) jetons joués$/g,'$1 tokens played'],[/^(\S+) a abandonné\.$/g,'$1 gave up.'],[/^En attente du coup de (\S+)…$/g,'Waiting for $1’s move…'],[/^⚔️ À toi contre (\S+)$/g,'⚔️ Your turn vs $1'],[/^Elle reste en attente dans le menu\. Abandonner donne la victoire à (\S+)\.$/g,'It stays in the menu. Giving up lets $1 win.'],
+    [/^Défi de (\S+) à relever$/g,'$1 challenged you'],[/^(\S+) t’invite ?!?$/g,'$1 invites you'],[/^Réponses de (\S+) à valider$/g,'Check $1’s answers'],[/^Résultat contre (\S+)$/g,'Result vs $1'],[/^À toi contre (\S+)$/g,'Your turn vs $1'],
+    [/^(\d+) sur (\d+) faits?$/g,'$1 of $2 done'],[/^(\d+) jeux$/g,'$1 games'],[/^Voir les (\d+) jeux du jour$/g,'Show all $1 daily games'],[/^aujourd’hui sur (.+)$/g,'today, limit $1'],[/^Le Duel contient déjà des scores pour (\S+)\. .+$/g,'The Duel already has scores for $1. Bring them back to this phone? “Start from zero” will replace them.'],
+    [/^Les scores de ce téléphone remplaceront ceux de (\S+) dans le Duel\.$/g,'This phone’s scores will replace $1’s in the Duel.'],[/^Joueur : (\S+) · (.*)\. Elle remplace toute la progression de ce téléphone\.$/g,'Player: $1 · $2. It replaces all the progress on this phone.'],
     [/^Version (\d+) · (.+)$/g,(m,a,b)=>'Version '+a+' · '+({'rechercher une mise à jour':'check for updates','recherche…':'checking…','à jour ✓':'up to date ✓','téléchargement…':'downloading…','redémarrer pour mettre à jour':'restart to update','pas de connexion':'no connection','réessaie dans une minute':'try again in a minute','échec, réessaie avec un meilleur réseau':'failed, try again on a better network'}[b]||b)],
     [/^(\S+) a déjà lancé un défi$/g,'$1 has already started a challenge'],[/^(\S+) a lancé un défi en même temps$/g,'$1 started a challenge at the same time'],[/^(\S+) a lancé une partie en même temps : vous jouez la même\.$/g,'$1 started a game at the same time: you are playing the same one.'],[/^(⚔️ .+) · (\S+) : en cours$/g,'$1 · $2: playing'],[/^▶️ (.+) · à terminer contre (\S+)$/g,'▶️ $1 · finish vs $2'],
     [/^🟢 (\S+) : en ligne/g,'🟢 $1: online'],[/^⚪ (\S+) : dernière synchro il y a (\d+) min/g,'⚪ $1: last seen $2 min ago'],[/^⚪ (\S+) : dernière synchro il y a (\d+) h/g,'⚪ $1: last seen $2 h ago'],[/^⚪ (\S+) : dernière synchro il y a (\d+) j/g,'⚪ $1: last seen $2 d ago'],[/^⚪ (\S+) : pas encore synchronisé$/g,'⚪ $1: not synced yet'],[/ · ⚠️ appli pas à jour$/g,' · ⚠️ app out of date'],
@@ -1256,7 +1325,7 @@ const Bubbles=(()=>{
     const s=Math.min(w/W,h/H);const cw=Math.floor(W*s),ch=Math.floor(H*s);
     cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*DPR());cv.height=Math.round(ch*DPR());k=cv.width/W}
   new ResizeObserver(resize).observe(stage);
-  $('#bub-new').onclick=reset;$('#bub-again').onclick=reset;
+  $('#bub-new').onclick=()=>{if(over||!shots){reset();return}Celebrate.ask('Nouvelle partie ?','La partie en cours sera abandonnée.','Nouvelle partie','Continuer',reset,null)};$('#bub-again').onclick=reset;
   const lvlSel=$('#bub-lvl');
   function lvlUI(){lvlSel.value=String(lvl)}
   lvlSel.onchange=()=>{lvl=+lvlSel.value;store.set('bb.bubLvl',lvl);
@@ -1453,7 +1522,7 @@ const Blocks=(()=>{
   new ResizeObserver(resize).observe(stage);
   function choose(v){sel=v==='c'?'c':+v;store.set('bb.blkSel',sel);reset()}
   selEl.onchange=()=>{choose(selEl.value);selEl.blur()};
-  $('#blk-new').onclick=reset;$('#blk-again').onclick=reset;
+  $('#blk-new').onclick=()=>{if(over||!score&&!(isAdv()&&moves<lv.moves)){reset();return}Celebrate.ask('Nouvelle partie ?','La partie en cours sera abandonnée.','Nouvelle partie','Continuer',reset,null)};$('#blk-again').onclick=reset;
   $('#blk-nextlvl').onclick=()=>choose(String(lv.n+1));
   function save(){if(over)return null;if(drag)return undefined;return{sel,col,gem,ice,tray,next,score,combo,since,moves,got}}
   function load(o){if(!Array.isArray(o.col)||o.col.length!==N*N)return;if(o.sel!=='c'&&!(o.sel>=1&&o.sel<=unlocked()))return;
@@ -1949,7 +2018,7 @@ const Candies=(()=>{
   new ResizeObserver(resize).observe(stage);
   $('#cdy-boost').innerHTML=Object.keys(BOOST).map(k=>`<button class="bst" data-k="${k}" title="${BOOST[k][1]}"><span>${BOOST[k][0]}</span><small>${BOOST[k][1]}</small><i>0</i></button>`).join('');
   $$('#cdy-boost .bst').forEach(b=>b.onclick=()=>boostClick(b.dataset.k));
-  $('#cdy-new').onclick=()=>startLevel(cur);$('#cdy-again').onclick=()=>startLevel(cur);
+  $('#cdy-new').onclick=()=>{if(over||!lv||moves===lv.moves){startLevel(cur);return}Celebrate.ask('Recommencer le niveau ?','Le niveau repart de zéro.','Recommencer','Continuer',()=>startLevel(cur),null)};$('#cdy-again').onclick=()=>startLevel(cur);
   $('#cdy-mapb').onclick=openMap;$('#cdy-tomap').onclick=openMap;
   $('#cdy-nextlvl').onclick=()=>{if($('#cdy-nextlvl').dataset.go==='next')startLevel(lv.n+1);else openMap()};
   cur=Math.min(Math.max(1,store.get('bb.cdySel',1)),unlockedMax());
@@ -2160,7 +2229,7 @@ const Solitaire=(()=>{
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;W=w;H=h;
     cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR());cv.height=Math.round(H*DPR());geom();cache={}}
   new ResizeObserver(resize).observe(stage);
-  undoBtn.onclick=undo;$('#sol-new').onclick=newGame;
+  undoBtn.onclick=undo;$('#sol-new').onclick=()=>{if(over||!moves){newGame();return}Celebrate.ask('Nouvelle partie ?','La partie en cours sera abandonnée.','Nouvelle partie','Continuer',newGame,null)};
   finBtn.onclick=()=>{auto=true;autoT=0;finBtn.hidden=true};
   drawSel.value=draw3?'3':'1';
   drawSel.onchange=()=>{draw3=drawSel.value==='3';store.set('bb.solDraw',draw3?3:1);drawSel.blur();newGame()};
@@ -2262,7 +2331,7 @@ const Sudoku=(()=>{
     size=Math.floor(Math.min(w,h)/9)*9;cell=size/9;cv.style.width=size+'px';cv.style.height=size+'px';cv.width=Math.round(size*DPR());cv.height=Math.round(size*DPR())}
   new ResizeObserver(resize).observe(stage);
   lvlSel.value=String(lvl);lvlSel.onchange=()=>{lvl=+lvlSel.value;store.set('bb.sdkLvl',lvl);lvlSel.blur();newGame()};
-  $('#sdk-new').onclick=newGame;
+  $('#sdk-new').onclick=()=>{if(over||val.every((v,i)=>v===puz[i])&&!notes.some(Boolean)){newGame();return}Celebrate.ask('Nouvelle partie ?','La partie en cours sera abandonnée.','Nouvelle partie','Continuer',newGame,null)};
   function save(){if(over)return null;return{lvl,sol,puz,val,notes,errors,hints,el:elNow()}}
   function load(o){if(!(o.lvl>=0&&o.lvl<4)||!Array.isArray(o.val)||o.val.length!==81)return;lvl=o.lvl;lvlSel.value=String(lvl);store.set('bb.sdkLvl',lvl);
     sol=o.sol;puz=o.puz;val=o.val;notes=o.notes;errors=o.errors;hints=o.hints;sel=-1;over=false;glow=[];setEl(o.el);ui()}
@@ -2352,7 +2421,7 @@ const Mines=(()=>{
     cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR());cv.height=Math.round(H*DPR())}
   new ResizeObserver(resize).observe(stage);
   lvlSel.value=String(lvl);lvlSel.onchange=()=>{lvl=+lvlSel.value;store.set('bb.mnsLvl',lvl);lvlSel.blur();newGame()};
-  modeBtn.onclick=()=>{flagMode=!flagMode;ui()};$('#mns-new').onclick=newGame;
+  modeBtn.onclick=()=>{flagMode=!flagMode;ui()};$('#mns-new').onclick=()=>{if(over||first){newGame();return}Celebrate.ask('Nouvelle partie ?','La partie en cours sera abandonnée.','Nouvelle partie','Continuer',newGame,null)};
   function save(){if(over||first)return null;return{lvl,mine,rev,flag,adj,el:elNow()}}
   function load(o){if(!(o.lvl>=0&&o.lvl<3)||!Array.isArray(o.mine))return;lvl=o.lvl;lvlSel.value=String(lvl);store.set('bb.mnsLvl',lvl);({c:C,r:R,m:M}=LV[lvl]);
     if(o.mine.length!==C*R)return;mine=o.mine;rev=o.rev;flag=o.flag;adj=o.adj;first=false;over=false;won=false;boom=-1;press=null;fx=[];setEl(o.el);resize();ui()}
@@ -2360,37 +2429,42 @@ const Mines=(()=>{
   return{frame,resize,save,load,pause,resume,sub:()=>{const b=store.get('bb.mnsBest'+lvl,0);return(['Facile','Moyen','Difficile'][lvl])+(b?' · record '+fmt(b):'')}}
 })();
 
-const VERSION=100; // même numéro que le cache de sw.js : tools/version.sh
+const VERSION=101; // même numéro que le cache de sw.js : tools/version.sh
 /* ================= DUEL ================= */
 const Duel=(()=>{
   const SYNC_URL='https://script.google.com/macros/s/AKfycbwQBuEKna-yqnd8VtdZV1dA9medsKJs1TN0IHgxb3iqJSjTbfVBPxuZl73f5PPc8sbHXg/exec';
-  const SECRET='bb-duel-chris-blanca';
+  const OLD_CODE='bb-duel-chris-blanca'; // ancien code, public : sert seulement tant que le nouveau script n'est pas déployé
+  const code=()=>store.get('bb.code',null)||OLD_CODE;
   const PLAYERS=['Chris','Blanca','Manou'];
   const fmt=s=>{if(!s)return'–';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   const me=()=>store.get('bb.me',null);
   const others=()=>PLAYERS.filter(p=>p!==me());
   const other=()=>others()[0];
   const lead=a=>{let n=0;while(Array.isArray(a)&&a[n])n++;return n};
-  const empty=id=>({id,v:{},blkA:[],cdy:{}});
+  // b : totaux des jeux à niveaux au début de la manche (le Duel ne compte que les progrès de la manche)
+  const empty=(id,b)=>({id,v:{},blkA:[],cdy:{},b:b||{}});
+  const lifetime=()=>{const a=k=>{const s=store.get(k,[]);return Array.isArray(s)?s:[]},n=s=>s.filter(Boolean).length,t=s=>s.reduce((x,y)=>x+(+y||0),0),
+      j=store.get('bb.jetStars',null)||{},J=[].concat(j.lib||[],j.cla||[]),T=a('bb.tuyStars'),E=a('bb.engStars'),D=a('bb.dotStars'),C=a('bb.trcStars'),p=store.get('bb.batProg',null),B=p&&Array.isArray(p.stars)?p.stars:[];
+    return{jetL:n(J),jetS:t(J),tuyL:T.length,tuyS:t(T),engL:n(E),engS:t(E),dot:n(D),dotS:t(D),trcL:n(C),trcS:t(C),batL:n(B),batS:t(B)}};
   // Manche en cours : au premier lancement, on part des records existants
   let S=store.get('bb.season',null);
-  if(!S){S=empty(1);for(let l=0;l<4;l++){S.v['bub'+l]=store.get('bb.bubBest.'+l,0);S.v['sdk'+l]=store.get('bb.sdkBest'+l,0)}
+  if(!S){if(!me())store.set('bb.join',1);S=empty(1);for(let l=0;l<4;l++){S.v['bub'+l]=store.get('bb.bubBest.'+l,0);S.v['sdk'+l]=store.get('bb.sdkBest'+l,0)}
     for(let l=0;l<3;l++)S.v['mns'+l]=store.get('bb.mnsBest'+l,0);S.v.blkC=store.get('bb.blkBest',0);
     S.v.sol1=store.get('bb.solBest1',0);S.v.sol3=store.get('bb.solBest3',0);
     S.blkA=[...Array(lead(store.get('bb.advStars',[]))).keys()].map(i=>i+1);
     const cs=store.get('bb.cdyStars',[]);if(Array.isArray(cs))cs.forEach((v,i)=>{if(v)S.cdy[i+1]=v});
     store.set('bb.season',S)}
   const save=()=>store.set('bb.season',S);
-  function report(k,v,kind,x){if(!v)return;
+  function report(k,v,kind,x){if(!v)return;if(kind==='tot'){v-=S.b&&S.b[k]||0;kind='hi'}
     if(kind==='hi'){if(v>(S.v[k]||0)){S.v[k]=v;save()}}
     else if(kind==='lo'){if(!S.v[k]||v<S.v[k]){S.v[k]=v;save()}}
     else if(kind==='inc'){S.v[k]=(S.v[k]||0)+v;save()}
     else if(kind==='set'){if(!S[k].includes(v)){S[k].push(v);save()}}
     else if(kind==='stars'){if((S.cdy[v]||0)<x){S.cdy[v]=x;save()}}}
   window._duel={report};
-  function summary(){const V=S.v,cv=Object.values(S.cdy);
-    return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:S.blkA.length,
-      cdyL:cv.length,cdyS:cv.reduce((a,b)=>a+b,0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,engL:V.engL||0,engS:V.engS||0,engD:V.engD||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavReq:window._pave?window._pave.req():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
+  function summary(){const V=S.v,cv=Object.values(S.cdy),X=S.x||{}; // S.x : totaux repris de la feuille sur un nouveau téléphone
+    return{play:window._play?window._play.export():null,sid:S.id,wid:store.get('bb.wipe',0),bub:[0,1,2,3].map(l=>V['bub'+l]||0),blkC:V.blkC||0,blkA:Math.max(S.blkA.length,X.blkA||0),
+      cdyL:Math.max(cv.length,X.cdyL||0),cdyS:Math.max(cv.reduce((a,b)=>a+b,0),X.cdyS||0),sol:[V.sol1||0,V.sol3||0],sdk:[0,1,2,3].map(l=>V['sdk'+l]||0),mns:[0,1,2].map(l=>V['mns'+l]||0),dam:[0,1,2].map(l=>V['dam'+l]||0),bil:[0,1,2].map(l=>V['bil'+l]||0),yamS:V.yamS||0,yamW:V.yamW||0,motD:V.motD||0,motL:V.motL||0,sopD:V.sopD||0,sopP:V.sopP||0,sopT:V.sopT||0,sopL:V.sopL||0,crxD:V.crxD||0,crxL:V.crxL||0,dot:V.dot||0,dotS:V.dotS||0,dotD:V.dotD||0,fusS:V.fusS||0,fusT:V.fusT||0,jetL:V.jetL||0,jetS:V.jetS||0,quaV:V.quaV||0,quaR:V.quaR||0,qua:window._qua?window._qua.export():null,bacR:V.bacR||0,bacS:V.bacS||0,bac:window._bac?window._bac.export():null,nonL:V.nonL||0,nonD:V.nonD||0,tuyL:V.tuyL||0,tuyS:V.tuyS||0,engL:V.engL||0,engS:V.engS||0,engD:V.engD||0,tarT:V.tarT||0,tarP:V.tarP||0,tarB:V.tarB||0,batL:V.batL||0,batS:V.batS||0,batD:V.batD||0,trcL:V.trcL||0,trcS:V.trcS||0,trcD:V.trcD||0,pavW:V.pavW||0,pavL:V.pavL||0,pavN:V.pavN||0,pavC:window._pave?window._pave.export():[],pavReq:window._pave?window._pave.req():[],pavLive:window._pave?window._pave.live():null,pavPlus:window._pave?window._pave.plus():null,pavB:window._pave?window._pave.best():{},pavT:window._pave?window._pave.tot():null}}
   // numéro d'un défi : l'heure, avec une place réservée à chaque joueur, pour que deux téléphones ne créent jamais le même
   let lastId=0;const newId=()=>{const n=PLAYERS.length,b=Math.max(Date.now(),lastId+n);return lastId=b-b%n+Math.max(0,PLAYERS.indexOf(me()))};
   const LV4=['Facile','Moyen','Difficile','Expert'];
@@ -2417,21 +2491,27 @@ const Duel=(()=>{
     ['Tarot',[['Donnes gagnées comme preneur',d=>d.tarT,'hi'],['Parties gagnées',d=>d.tarP,'hi'],['Meilleur score de partie',d=>d.tarB,'hi']]],
     ['Batailles',[['Niveaux réussis',d=>d.batL,'hi'],['Étoiles',d=>d.batS,'hi'],['Défis du jour gagnés',d=>d.batD,'hi']]],
     ['Trace',[['Niveaux réussis',d=>d.trcL,'hi'],['Étoiles',d=>d.trcS,'hi'],['Défis du jour gagnés',d=>d.trcD,'hi']]]];
-  let remote=store.get('bb.duelCache',{}),status='';
+  // seules les lignes des trois joueurs, nettoyées, entrent dans l'appli
+  const cleanR=j=>{const o={};for(const p of PLAYERS){const r=j&&j[p];if(r&&r.d&&typeof r.d==='object')o[p]={t:cleanIn(String(r.t||'')),d:cleanIn(r.d)}}return o};
+  let remote=cleanR(store.get('bb.duelCache',{})),status='',needCode=false;store.set('bb.duelCache',remote);
+  // une cellule de la feuille contient 50 000 caractères au plus : au besoin, on retire les listes de mots des défis
+  const fit=d=>{if(JSON.stringify(d).length>45000)d.pavC=(d.pavC||[]).map(x=>Object.assign({},x,{w:''}));return d};
   // un échange bloqué est abandonné au bout de 20 s
   const net20=(u,o)=>{const a=window.AbortController?new AbortController():null,t=setTimeout(()=>a&&a.abort(),20000);return fetch(u,Object.assign(a?{signal:a.signal}:{},o)).then(r=>r.text()).finally(()=>clearTimeout(t))};
-  async function push(){if(!SYNC_URL||!me())return 0;const n=Date.now();try{
-      await net20(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:SECRET,p:me(),d:Object.assign({ver:VERSION,n},summary())})})}catch(e){}return n}
+  async function push(){if(!SYNC_URL||!me()||store.get('bb.join',0))return 0;const n=Date.now();try{
+      await net20(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:code(),p:me(),d:fit(Object.assign({ver:VERSION,n},summary()))})})}catch(e){}return n}
+  const CODE_TXT='🔑 Code du Duel à saisir : page Duel, bouton « Code ».';
   async function pull(){if(!SYNC_URL){status='Synchronisation pas encore configurée.';return false}
-    try{const j=JSON.parse(await net20(SYNC_URL+'?k='+encodeURIComponent(SECRET)+'&t='+Date.now(),{cache:'no-store'}));
-      remote=j||{};store.set('bb.duelCache',remote);status=''}catch(e){status='Hors ligne : derniers résultats connus.';return false}
+    try{const j=JSON.parse(await net20(SYNC_URL+'?k='+encodeURIComponent(code())+'&t='+Date.now(),{cache:'no-store'}));
+      needCode=!!j&&j.e==='code'||!!store.get('bb.code',null)&&!Object.keys(j||{}).length;if(needCode){status=CODE_TXT;return false}
+      remote=cleanR(j);store.set('bb.duelCache',remote);status=''}catch(e){status='Hors ligne : derniers résultats connus.';return false}
     const os=others().map(p=>remote[p]).filter(o=>o&&o.d);if(!os.length)return false;
-    const wid=Math.max(...os.map(o=>o.d.wid||0)),sid=Math.max(...os.map(o=>o.d.sid||0));
-    if(wid>store.get('bb.wipe',0)){wipe(wid,false);return true}
-    if(sid>S.id){S=empty(sid);save();push()}
+    // jamais d'effacement commandé à distance ; une nouvelle manche ne touche que le Duel
+    const sid=Math.max(...os.map(o=>+o.d.sid||0).filter(x=>x<Date.now()+864e5),0);
+    if(sid>S.id){S=empty(sid,lifetime());save();push()}
     return false}
   function cellTxt(v,kind){return !v?'–':kind==='lo'?fmt(v):Number(v).toLocaleString('fr-FR')}
-  function render(){const P=[me()||'Moi',...others()];
+  function render(){const P=[me()||'Moi',...others()];$('#duel-wipe').hidden=me()==='Manou'||store.get('bb.only',null)==='pav';
     const D=P.map((p,k)=>{if(!k)return summary();const o=remote[p]&&remote[p].d;return o&&o.sid===S.id?o:{}});
     const W=P.map(()=>0);let html='';
     for(const[game,rows]of ROWS){if(store.get('bb.only',null)==='pav'&&game!=='Pavé')continue;html+=`<div class="dgame">${game}</div>`;
@@ -2446,12 +2526,36 @@ const Duel=(()=>{
     $('#duel-status').textContent=status||netTxt()||'Mises à jour · '+st.join(' · ')}
   // état de la synchro : '' (bon), 'off' (pas de réponse du serveur), 'ko' (mes données n'arrivent pas : relues trop anciennes deux fois de suite)
   let net='',miss=0,off=0; // off : décalage avec l'heure du serveur
-  async function sync(){const n=await push(),w=await pull(),m=remote[me()];if(!n)return w;
+  async function sync(){if(store.get('bb.join',0))return join();const n=await push(),w=await pull(),m=remote[me()];if(!n)return w;
+    if(needCode){net='code';return w}
     if(m&&m.d&&m.d.n===n&&m.t){const d=Date.parse(m.t)-n;off=Math.abs(d)>15000?d:0}
     if(status)net='off';else if(m&&m.d&&m.d.n>=n-120000){net='';miss=0}else if(++miss>1)net='ko';else net='';
     if(others().some(p=>remote[p]&&remote[p].d&&remote[p].d.ver>VERSION))window._maj&&window._maj.newer();return w}
-  const netTxt=()=>net==='off'?'⚠️ Pas de réponse du serveur : rien n’est envoyé pour l’instant.':net==='ko'?'⚠️ Le serveur du Duel n’enregistre pas tes envois.':'';
+  const netTxt=()=>net==='code'?CODE_TXT:net==='off'?'⚠️ Pas de réponse du serveur : rien n’est envoyé pour l’instant.':net==='ko'?'⚠️ Le serveur du Duel n’enregistre pas tes envois.':'';
   // état des autres joueurs (menus des jeux à distance) : en ligne, dernière synchro, version de l'appli ; une alerte réseau remplace tout
+  /* ---------- nouveau téléphone : rien n'est envoyé avant d'avoir regardé ce que la feuille contient déjà (bb.join) ---------- */
+  let asking=false;
+  async function join(){if(!me()||asking)return false;await pull();if(needCode)net='code';if(status||asking)return false;net='';
+    const r=remote[me()],d=r&&r.d,has=d&&(d.pavT&&d.pavT.n||d.play&&d.play.total||d.blkC||d.cdyL||d.dot||d.fusS||(d.bub||[]).some(Boolean));
+    if(!has){store.set('bb.join',0);return sync()}
+    if(Celebrate.active())return false;asking=true;
+    Celebrate.ask('Scores retrouvés','Le Duel contient déjà des scores pour '+me()+'. Les reprendre sur ce téléphone ? « Repartir de zéro » les remplacera.','Reprendre','Repartir de zéro',()=>restore(d),()=>{asking=false;store.set('bb.join',0);sync()});return false}
+  // reprend la manche, les records et le temps de jeu ; les niveaux des jeux viennent d'une sauvegarde (Backup)
+  function restore(d){const N=v=>{v=+v;return v>0&&isFinite(v)?v:0},A=a=>Array.isArray(a)?a:[],V=S.v,hi=(o,k,v)=>{v=N(v);if(v>(+o[k]||0))o[k]=v},lo=(o,k,v)=>{v=N(v);if(v&&(!o[k]||v<o[k]))o[k]=v};
+    const rec=(k,v,f)=>{const o={x:store.get(k,0)};f(o,'x',v);if(o.x)store.set(k,o.x)};
+    S.id=Math.max(S.id,N(d.sid));A(d.bub).forEach((v,l)=>{hi(V,'bub'+l,v);rec('bb.bubBest.'+l,v,hi)});for(const[g,K]of[['sdk','bb.sdkBest'],['mns','bb.mnsBest']])A(d[g]).forEach((v,l)=>{lo(V,g+l,v);rec(K+l,v,lo)});
+    [1,3].forEach((k,i)=>{lo(V,'sol'+k,A(d.sol)[i]);rec('bb.solBest'+k,A(d.sol)[i],lo)});for(const g of['dam','bil'])A(d[g]).forEach((v,l)=>hi(V,g+l,v));
+    for(const k in d)if(typeof d[k]==='number'&&!['sid','wid','ver','n','blkA','cdyL','cdyS'].includes(k))hi(V,k,d[k]);
+    S.x={blkA:N(d.blkA),cdyL:N(d.cdyL),cdyS:N(d.cdyS)};save();
+    for(const[k,v]of[['bb.blkBest',d.blkC],['bb.yamBest',d.yamS],['bb.yamWins',d.yamW],['bb.fusBest',d.fusS],['bb.fusTop',d.fusT]])rec(k,v,hi);
+    const b=store.get('bb.pavBest',{});for(const k in d.pavB||{})if(/^[56]-\d+-(mot|let|bon)$/.test(k))hi(b,k,d.pavB[k]);store.set('bb.pavBest',b);
+    const t=store.get('bb.pavTot',null)||{n:0,w:0,ll:0,L:''},u=d.pavT||{};hi(t,'n',u.n);hi(t,'w',u.w);if(N(u.ll)>t.ll){t.ll=N(u.ll);t.L=String(u.L||'').replace(/[^A-ZÑ]/g,'')}store.set('bb.pavTot',t);
+    const mine=A(d.pavC).filter(x=>x&&x.p===me()&&typeof x.id==='number'),h=store.get('bb.pavCh',[]);store.set('bb.pavCh',mine.filter(x=>!h.some(y=>y.id===x.id)).concat(h));
+    // les victoires de ces défis sont déjà dans les totaux repris
+    store.set('bb.pavWon',store.get('bb.pavWon',[]).concat(mine.map(x=>x.id)));
+    if(d.pavPlus&&d.pavPlus.add&&!store.get('bb.pavPlus',null)){const P={add:{},del:{}};for(const s of['add','del'])for(const l of['fr','es','en'])P[s][l]=A((d.pavPlus[s]||{})[l]).filter(w=>/^[A-ZÑ]{3,36}$/.test(w));store.set('bb.pavPlus',P)}
+    window._play&&window._play.merge(d.play);
+    store.set('bb.join',0);store.lock=true;location.reload()}
   function who(ps){const n=netTxt();if(n)return[n];if(ps.some(p=>remote[p]&&remote[p].d&&remote[p].d.ver>VERSION))return['⚠️ Ton appli n’est pas à jour : ferme-la et rouvre-la.'];
     return ps.map(p=>{const o=remote[p];if(!o||!o.d||!o.t)return'⚪ '+p+' : pas encore synchronisé';const m=Math.max(0,(Date.now()+off-Date.parse(o.t))/60000);
       return(m<1.25?'🟢 '+p+' : en ligne':'⚪ '+p+' : dernière synchro il y a '+(m<60?Math.max(2,Math.round(m))+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'))+(!(o.d.ver>=VERSION)?' · ⚠️ appli pas à jour':'')})}
@@ -2460,17 +2564,27 @@ const Duel=(()=>{
   const whoUp=()=>$$('.dwho').forEach(e=>{const h=whoIn(e.dataset.ps.split(','));if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}});
   async function open(){render();if(await sync())return;render()}
   function newRound(){Celebrate.ask('Nouvelle manche ?','Le Duel repart à zéro pour Chris, Blanca et Manou. Vos records personnels dans les jeux sont conservés.','Commencer','Annuler',async()=>{
-      S=empty(Date.now());save();render();await push()},null)}
+      S=empty(Date.now(),lifetime());save();render();await push()},null)}
   const GAME_KEYS=/^bb\.(bubBest|blkBest|advStars|cdyStars|cdyBoost|cdyAward|cdySel|cdyV2|solBest|sdkBest|mnsBest|damWins|bilWins|yamBest|yamWins|motDay|motStats|sopDay|sopBest|sopDiff|sopClue|sopLv|sopLvCur|sopTA|crxDay|crxBest|crxForce|crxCm|dotStars|dotSel|dotBoost|dotDay|dotDaily|dotTip0|dotTip1|dotTip2|dotTip3|dotTip4|dotTip5|fusBest|fusTop|jet|qua|tuy|eng|non|bac|tarBest|tarWins|batProg|batSel|trcStars|trcMed|trcDay|trcDaily|trcSel|pav|season|save)/;
-  async function wipe(wid,mine){
-    Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
-    store.set('bb.wipe',wid);S=empty(wid);save();if(mine)await push();location.reload()}
-  function wipeAll(){Celebrate.ask('Tout effacer ?','Les records et la progression de tous les jeux seront remis à zéro, sur les téléphones de Chris, Blanca et Manou. C’est définitif.','Tout effacer','Annuler',()=>wipe(Date.now(),true),null)}
-  function askWho(force){if(me()&&!force)return;const box=$('#who');box.hidden=false;
-    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{store.set('bb.me',b.dataset.p);box.hidden=true;Home.refresh();await push();const l=b.dataset.p==='Blanca'?'en':'fr';if(l!==I18N.lang)I18N.set(l)})}
-  $('#duel-new').onclick=newRound;$('#duel-wipe').onclick=wipeAll;
+  async function wipe(){Object.keys(localStorage).forEach(k=>{if(GAME_KEYS.test(k))try{localStorage.removeItem(k)}catch(e){}});
+    S=empty(S.id);save();await push();store.lock=true;location.reload()}
+  function wipeAll(){Celebrate.ask('Effacer ce téléphone ?','Les records et la progression de tous les jeux seront remis à zéro sur ce téléphone seulement. C’est définitif : fais d’abord une sauvegarde depuis l’accueil.','Tout effacer','Annuler',wipe,null)}
+  function askWho(force){const old=me();if(old&&!force)return;const box=$('#who');box.hidden=false;
+    const pick=p=>{store.set('bb.me',p);Home.refresh();if(!force||!old){const l=p==='Blanca'?'en':'fr';if(l!==I18N.lang){I18N.set(l);return}}sync().then(()=>Home.refresh())};
+    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;box.hidden=true;if(p===old)return;if(!old||store.get('bb.join',0)){pick(p);return}
+      Celebrate.ask('Changer de joueur ?','Les scores de ce téléphone remplaceront ceux de '+p+' dans le Duel.','Changer','Annuler',()=>pick(p),null)})}
+  /* ---------- code du Duel : jamais dans le dépôt ; saisi une fois, ou reçu par un lien …/index.html#code=XXXX ---------- */
+  const okCode=c=>/^[A-Za-z0-9]{16,64}$/.test(c);
+  function setCode(c){store.set('bb.code',c);net='';miss=0;status='';return sync().then(()=>{render();return!needCode&&!status})}
+  function askCode(){const box=$('#code'),inp=$('#code-in'),m=$('#code-msg');box.hidden=false;inp.value='';m.textContent='';
+    $('#code-no').onclick=()=>{box.hidden=true};$('#code-ok').onclick=async()=>{const c=inp.value.trim().replace(/^.*#code=/,'');if(!okCode(c)){m.textContent='Ce code n’est pas complet.';return}
+      const old=store.get('bb.code',null);m.textContent='Vérification…';if(await setCode(c)){box.hidden=true;return}m.textContent=needCode?'Code refusé.':'Pas de réponse du serveur, réessaie.';store.set('bb.code',old)}}
+  function linkCode(){const m=/[#&]code=([A-Za-z0-9]+)/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);const c=m[1],o=store.get('bb.code',null);if(!okCode(c)||c===o)return;
+    if(!o){setCode(c);return}Celebrate.ask('Nouveau code du Duel ?','Ce lien contient un autre code. L’utiliser sur ce téléphone ?','Utiliser','Annuler',()=>setCode(c),null)}
+  addEventListener('hashchange',linkCode);
+  $('#duel-new').onclick=newRound;$('#duel-wipe').onclick=wipeAll;$('#duel-code').onclick=askCode;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-  return{open,push,sync,askWho,me,others,PLAYERS,newId,netTxt,whoHtml,whoUp,fetchAll:async()=>{await sync();whoUp();return remote}}
+  return{open,push,sync,askWho,linkCode,needCode:()=>needCode,me,others,PLAYERS,newId,netTxt,whoHtml,whoUp,fetchAll:async()=>{await sync();whoUp();return remote}}
 })();
 
 /* ================= ACCUEIL ================= */
@@ -2541,14 +2655,25 @@ const Home=(()=>{
         P.forEach((c,k)=>{rr(g,x-S*.115,S*(.65-k*.125),S*.23,S*.115,S*.04);g.fillStyle=c;g.fill();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x-S*.08,S*(.665-k*.125),S*.16,S*.025)})})},
     fus(g,S){const s=S*.36,o=S*.12,gp=S*.04;[['2','#3b4a8f'],['0','#f2c230'],['4','#e8457a'],['8','#b45cf0']].forEach(([t,c],i)=>{const x=o+(i%2)*(s+gp),y=o+Math.floor(i/2)*(s+gp);rr(g,x,y,s,s,s*.18);g.fillStyle=c;g.fill();
         g.fillStyle=c==='#f2c230'?'#1a1300':'#fff';g.font='700 '+Math.round(s*.6)+'px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+s/2,y+s/2+1)})}};
-  function draw(){$$('.ticon').forEach(c=>{const S=72,k=DPR();c.width=S*k;c.height=S*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,S,S);ICON[c.dataset.i](g,S)})}
+  function draw(){$$('.ticon').forEach(c=>{if(!ICON[c.dataset.i])return;const S=72,k=DPR();c.width=S*k;c.height=S*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,S,S);ICON[c.dataset.i](g,S)})}
   function subs(fmt){const t=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
     const bl=store.get('bb.bubLvl',0);$('#sub-bub').textContent=['Facile','Moyen','Difficile','Expert'][bl]+' · record '+store.get('bb.bubBest.'+bl,0);
     const ab=store.get('bb.advStars',[]);let an=1;while(Array.isArray(ab)&&ab[an-1])an++;
     $('#sub-blk').textContent='Record '+store.get('bb.blkBest',0)+' · aventure niv. '+an;
     $('#sub-cdy').textContent=Candies.sub();
     const d=store.get('bb.solDraw',1),sb=store.get('bb.solBest'+d,0);$('#sub-sol').textContent='Pioche '+d+(sb?' · record '+t(sb):'');
-    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-non').textContent=Nono.sub();$('#sub-tuy').textContent=Pipes.sub();$('#sub-eng').textContent=Gears.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub()}
+    $('#sub-sdk').textContent=Sudoku.sub();$('#sub-mns').textContent=Mines.sub();$('#sub-dam').textContent=Dames.sub();$('#sub-bil').textContent=Pool.sub();$('#sub-yam').textContent=Yams.sub();$('#sub-mot').textContent=Words.sub();$('#sub-pav').textContent=Pave.sub();$('#sub-dot').textContent=Dots.sub();$('#sub-fus').textContent=Fusion.sub();$('#sub-jet').textContent=Tokens.sub();$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub();$('#sub-non').textContent=Nono.sub();$('#sub-tuy').textContent=Pipes.sub();$('#sub-eng').textContent=Gears.sub();$('#sub-tar').textContent=Tarot.sub();$('#sub-bat').textContent=Battle.sub();$('#sub-trc').textContent=Trace.sub();extras()}
+  // défis en attente : l'emoji de tête d'un sous-titre devient une étiquette
+  const CALL=/^(⚔️|⚡|✅|🏁) ?/;let allDays=false;
+  const DAYS=()=>[['mot','Mot du jour',Words,'day'],['non','Grille du jour',Nono],['mot','Mots croisés du jour',Words,'cday'],['eng','Machine du jour',Gears],['mot','Soupe du jour',Words,'sday'],['dot','Points du jour',Dots],['trc','Trace du jour',Trace],['bat','Bataille du jour',Battle]];
+  function extras(){let call='';for(const k of['pav','qua','bac']){const e=$('#sub-'+k),b=$('#bdg-'+k),t=e.textContent,on=CALL.test(t);b.hidden=!on;b.textContent='À toi';if(on){e.textContent=t.replace(CALL,'');if(store.get('bb.only',null)!=='pav'||k==='pav')call=call||e.textContent}}
+    $('#duel-sub').textContent=call||(Duel.needCode()?'Code à saisir':'Chris, Blanca et Manou');$('#time-b').textContent=PlayTime.todayTxt();$('#time-sub').textContent='aujourd’hui sur '+PlayTime.limTxt().replace(/ /g,'\u00a0');
+    const k=store.get('bb.tab',null),r=$('#resume');r.hidden=!GAMES[k];if(GAMES[k]){const s=store.get('bb.save.'+k,null)||k==='bac'&&store.get('bb.bacCur',null);r.dataset.g=k;$('#res-ic').dataset.i=k;$('#res-k').textContent=s?'Reprendre':'Rejouer';$('#res-n').textContent=$('.tile[data-g='+k+'] .tname').textContent;$('#res-s').textContent=$('#sub-'+k).textContent}
+    draw();days()}
+  function days(){const L=DAYS().map(d=>({d,ok:d[2].dayDone(d[3])})),n=L.filter(x=>x.ok).length,S=allDays?L:[...L.filter(x=>!x.ok),...L.filter(x=>x.ok)].slice(0,2),box=$('#day-list');
+    $('#day-n').textContent=n+' sur '+L.length+(n>1?' faits':' fait');box.innerHTML=S.map(({d,ok})=>`<button class="tile dayt" data-d="${L.findIndex(x=>x.d===d)}"><canvas class="ticon" data-i="${d[0]}"></canvas><span class="tx"><span class="tname">${d[1]}</span><span class="tsub">${ok?'réussi ou terminé':'à faire'}</span></span>${ok?'<em class="tbdg">Fait</em>':''}</button>`).join('');
+    box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[k,,G,m]=L[+b.dataset.d].d;if(k==='mot')G.goDay(m);show(k);if(k!=='mot')G.goDay()});
+    $('#day-more').textContent=allDays?'Voir moins':'Voir les '+L.length+' jeux du jour';$('#day-more').onclick=()=>{allDays=!allDays;days()};draw()}
   return{draw,refresh:()=>{draw();subs();$('#who-name').textContent=Duel.me()||'?'}}
 })();
 
@@ -2623,8 +2748,15 @@ const PlayTime=(()=>{
     s+='</svg>';return s+`<div class="tleg">${names.map((nm,q)=>`<span class="l${'abc'[q]}">${nm}</span>`).join('')}</div>`}
   function trend(st){if(!st)return'';const a=st.lastW,b=st.prevW;if(!a&&!b)return'pas encore de semaine complète';
     if(!b)return fmt(a);const d=Math.round((a-b)/b*100);return`${fmt(a)} <b class="${d>0?'up':'down'}">${d>0?'↗ +':'↘ '}${d} %</b>`}
+  // données d'un autre joueur : nombres et jeux connus seulement
+  function safe(P){if(!P||!/^\d{4}-\d\d-\d\d$/.test(P.start))return null;const n=v=>Math.max(0,+v||0),o={start:P.start,limit:n(P.limit),total:n(P.total),streak:Math.floor(n(P.streak)),days:{},g:{}};
+    for(const k in P.days||{})if(/^\d{4}-\d\d-\d\d$/.test(k))o.days[k]=n(P.days[k]);for(const k in P.g||{})if(GN[k])o.g[k]=n(P.g[k]);return o}
+  // nouveau téléphone : reprend les jours publiés dans le Duel ; ce qui est plus ancien (et la part de chaque jeu) est rangé sur le premier jour
+  function merge(P){P=safe(P);if(!P)return;for(const k in P.days)T.days[k]={s:(T.days[k]?T.days[k].s:0)+P.days[k],g:T.days[k]?T.days[k].g:{}};
+    const a=T.days[P.start]||(T.days[P.start]={s:0,g:{}});a.s+=Math.max(0,P.total-Object.values(P.days).reduce((x,y)=>x+y,0));for(const k in P.g)a.g[k]=(a.g[k]||0)+P.g[k];
+    if(P.start<T.start)T.start=P.start;if(P.limit)T.limit=P.limit;save()}
   function renderPage(remote){save();const P=[Duel.me()||'Moi',...Duel.others()];
-    const PD=P.map((p,k)=>k?remote&&remote[p]&&remote[p].d&&remote[p].d.play:export_()),ST=PD.map(stats);
+    const PD=P.map((p,k)=>k?safe(remote&&remote[p]&&remote[p].d&&remote[p].d.play):export_()),ST=PD.map(stats);
     const isMon=new Date().getDay()===1;
     $('#tstats').innerHTML=`
       <div class="tweek${isMon?' mon':''}"><b>${isMon?'📅 Bilan de la semaine dernière':'Semaine dernière'}</b>${P.map((p,k)=>`<span>${p} : ${trend(ST[k])}</span>`).join('')}</div>
@@ -2637,9 +2769,9 @@ const PlayTime=(()=>{
       <span class="tmuted tsmall">Rappel à 80 %, alerte à 100 %, pause des yeux toutes les 20 min, rappel après 23 h.</span></div>`;
     $('#tlim-sel').onchange=e=>{T.limit=+e.target.value;save();render();Duel.push();renderPage(remote)}}
   async function open(){renderPage(store.get('bb.duelCache',{}));const r=await Duel.fetchAll();renderPage(r)}
-  window._play={export:export_};
+  window._play={export:export_,merge};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
-  return{tick,show:v=>{el.hidden=!v;render()},export:export_,open,todayTxt:()=>fmt(day(today()).s)}
+  return{tick,show:v=>{el.hidden=!v;render()},export:export_,open,todayTxt:()=>fmt(day(today()).s),limTxt:()=>fmtS(T.limit)}
 })();
 
 </script>
@@ -2668,10 +2800,10 @@ const PlayTime=(()=>{
 /* ================= Navigation ================= */
 const GAMES={bub:Bubbles,blk:Blocks,cdy:Candies,sol:Solitaire,sdk:Sudoku,mns:Mines,dam:Dames,bil:Pool,yam:Yams,mot:Words,pav:Pave,dot:Dots,fus:Fusion,jet:Tokens,qua:Four,bac:Bac,non:Nono,tuy:Pipes,eng:Gears,tar:Tarot,bat:Battle,trc:Trace};
 let active='home';
-function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
+function show(t){if(t!==active&&GAMES[active]){Saver.one(active);GAMES[active].pause&&GAMES[active].pause()}active=t;document.body.classList.toggle('lib',t==='home');$('meta[name=theme-color]').content=t==='home'?'#f3efe6':'#141c3a';store.set('bb.last',GAMES[t]?t:'home');if(GAMES[t]&&GAMES[t].resume)GAMES[t].resume();PlayTime.show(!!GAMES[t]);$('#home').hidden=t!=='home';$('#duel').hidden=t!=='duel';$('#times').hidden=t!=='times';for(const x in GAMES)$('#g-'+x).hidden=t!==x;if(t==='duel'){Duel.open();return}if(t==='times'){PlayTime.open();return}
   for(const x in GAMES)$('#g-'+x).hidden=t!==x;
-  if(t==='home'){Home.refresh();Duel.sync().then(()=>{$('#sub-qua').textContent=Four.sub();$('#sub-bac').textContent=Bac.sub()});$('#time-sub').textContent='Aujourd’hui : '+PlayTime.todayTxt()+' · bilans de Chris, Blanca et Manou'}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
-$$('.tile').forEach(b=>b.onclick=()=>show(b.dataset.g));
+  if(t==='home'){Home.refresh();Duel.sync().then(()=>{if(active==='home')Home.refresh()});}else{store.set('bb.tab',t);requestAnimationFrame(()=>GAMES[t].resize());if(GAMES[t].enter)GAMES[t].enter()}}
+$$('.tile').forEach(b=>b.onclick=()=>show(b.dataset.g));$('#resume').onclick=()=>show($('#resume').dataset.g);
 $$('.homeb').forEach(b=>b.onclick=()=>show('home'));
 // Version « Pavé seul » : lien index.html?seul=pave (mémorisé sur le téléphone) ; index.html?seul=non pour tout réafficher
 {const q=new URLSearchParams(location.search).get('seul');if(q==='pave')store.set('bb.only','pav');else if(q==='non')store.set('bb.only',null)}
@@ -2679,7 +2811,7 @@ const ONLY=store.get('bb.only',null)==='pav';document.body.classList.toggle('onl
 $('#duel-tile').onclick=()=>show('duel');$('#lang-chip').textContent=I18N.lang==='en'?'EN':'FR';$('#lang-chip').onclick=()=>I18N.set(I18N.lang==='en'?'fr':'en');$('#time-tile').onclick=()=>show('times');$('#who-chip').onclick=()=>Duel.askWho(true);
 const Saver={one(k){const G=GAMES[k];if(!G||!G.save)return;try{const o=G.save();if(o!==undefined)store.set('bb.save.'+k,o)}catch(e){}}};
 for(const k in GAMES){const o=store.get('bb.save.'+k,null);if(o&&GAMES[k].load)try{GAMES[k].load(o)}catch(e){store.set('bb.save.'+k,null)}}
-{const L=store.get('bb.last','home');show(ONLY?'pav':GAMES[L]&&store.get('bb.save.'+L,null)?L:'home')}Duel.askWho(false);
+{const L=store.get('bb.last','home');show(ONLY?'pav':GAMES[L]&&store.get('bb.save.'+L,null)?L:'home')}Duel.askWho(false);Duel.linkCode();
 setInterval(()=>{if(GAMES[active]&&document.visibilityState==='visible')Saver.one(active)},2000);
 document.addEventListener('visibilitychange',()=>{const G=GAMES[active];if(!G)return;if(document.visibilityState==='hidden'){Saver.one(active);G.pause&&G.pause()}else G.resume&&G.resume()});
 addEventListener('pagehide',()=>{if(GAMES[active])Saver.one(active)});
@@ -2688,6 +2820,29 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(GAMES[active]&&!Celebrate.active())GAMES[active].frame(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+/* ================= Sauvegarde : tout ce que l'appli garde sur le téléphone, dans un fichier ================= */
+const Backup=(()=>{
+  const SKIP=/^bb\.(code|duelCache|majT|join)$/,KEY=/^bb\.[A-Za-z0-9.]{1,40}$/; // le code du Duel n'est jamais dans le fichier
+  // forme attendue des clés lues au démarrage : un fichier abîmé ne doit pas empêcher l'appli de s'ouvrir
+  const arr=Array.isArray,obj=v=>!!v&&typeof v==='object'&&!arr(v),ok={'bb.pavCh':arr,'bb.pavHist':arr,'bb.pavWon':arr,'bb.tuyStars':arr,'bb.dotStars':arr,'bb.trcStars':arr,'bb.trcMed':arr,'bb.engStars':arr,'bb.cdyStars':arr,'bb.advStars':arr,'bb.motStats':obj,'bb.motDay':obj,'bb.sopDay':obj,'bb.crxDay':obj,'bb.pavBest':obj,'bb.pavTot':obj,
+    'bb.play2':v=>obj(v)&&obj(v.days)&&obj(v.warn)&&typeof v.start==='string','bb.season':v=>obj(v)&&obj(v.v)&&arr(v.blkA)&&obj(v.cdy),'bb.batProg':v=>obj(v)&&arr(v.stars),'bb.me':v=>Duel.PLAYERS.includes(v)};
+  function make(){const data={};for(const k of Object.keys(localStorage))if(KEY.test(k)&&!SKIP.test(k)){const v=store.get(k,undefined);if(v!==undefined&&v!==null)data[k]=v}return{app:'mes-jeux',v:VERSION,date:new Date().toISOString(),who:Duel.me(),data}}
+  const pad=n=>String(n).padStart(2,'0');
+  function save(){if(GAMES[active])Saver.one(active);const o=make(),d=new Date(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
+    a.download='mes-jeux-'+(o.who||'joueur')+'-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('#save-t').textContent='Fichier enregistré dans les téléchargements. Garde-le ailleurs que sur ce téléphone.'}
+  // lit et contrôle un fichier ; renvoie {who, date, data} ou null
+  function read(txt){let o;try{o=JSON.parse(txt)}catch(e){return null}if(!obj(o)||o.app!=='mes-jeux'||!obj(o.data))return null;const data={};let n=0;
+    for(const k in o.data){if(!KEY.test(k)||SKIP.test(k))continue;const v=cleanIn(o.data[k]);if(v===null||ok[k]&&!ok[k](v))continue;data[k]=v;n++}
+    return n&&data['bb.season']?{who:data['bb.me']||'?',date:new Date(o.date),data}:null}
+  // tout ou rien : en cas d'échec, l'état d'avant est remis
+  function apply(data){const old={};for(const k of Object.keys(localStorage))if(KEY.test(k)&&!SKIP.test(k))old[k]=localStorage.getItem(k);const drop=()=>{for(const k of Object.keys(localStorage))if(KEY.test(k)&&!SKIP.test(k))localStorage.removeItem(k)};
+    try{drop();for(const k in data)localStorage.setItem(k,JSON.stringify(data[k]));localStorage.removeItem('bb.join')}catch(e){try{drop();for(const k in old)localStorage.setItem(k,old[k])}catch(_){}return false}store.lock=true;location.reload();return true}
+  const say=(t,s)=>Celebrate.ask(t,s,'D’accord','Fermer',null,null);
+  $('#save-go').onclick=save;$('#mem-go').onclick=save;$('#save-in').onclick=()=>$('#save-f').click();
+  $('#save-f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=f.size<2e7?read(await f.text()):null;if(!b){say('Fichier refusé','Ce n’est pas une sauvegarde de Mes jeux, ou elle est abîmée. Rien n’a changé.');return}
+    Celebrate.ask('Restaurer cette sauvegarde ?','Joueur : '+b.who+' · '+(isNaN(b.date)?'':b.date.toLocaleDateString('fr-FR'))+'. Elle remplace toute la progression de ce téléphone.','Restaurer','Annuler',()=>{if(!apply(b.data))say('Restauration impossible','Il manque de la place. Rien n’a changé.')},null)};
+  return{make,read,apply}
+})();
 /* ================= Mise à jour ================= */
 // Recherche au démarrage et à chaque retour (1 fois par heure au plus) ; appliquée aussitôt si rien n'a été touché, sinon bandeau « Redémarrer ».
 const Maj=(()=>{

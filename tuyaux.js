@@ -23,7 +23,7 @@ const Pipes=(()=>{
   function turn(i,k){cur[i]=rot(cur[i],k);ang[i]-=k*90;wet=flood();for(let q=0;q<wet.length;q++)if(!wet[q])fill[q]=0;ui();if(wet.every(x=>x))win()}
   function tap(i){if(over)return;if(lock[i]){snd(3);return}const m=cur[i];if(m===15)return;hist.push(i);taps++;hint=null;snd(0);turn(i,1)}
   function undo(){if(over||!hist.length)return;const i=hist.pop();taps--;lock[i]=0;turn(i,3)}
-  function win(){over=true;const st=starsFor(),S=best(),old=S[lv-1]||0;S[lv-1]=Math.max(old,st);store.set('bb.tuyStars',S);if(window._duel){window._duel.report('tuyL',S.length,'hi');window._duel.report('tuyS',S.reduce((a,b)=>a+(b||0),0),'hi')}
+  function win(){over=true;const st=starsFor(),S=best(),old=S[lv-1]||0;S[lv-1]=Math.max(old,st);store.set('bb.tuyStars',S);if(window._duel){window._duel.report('tuyL',S.length,'tot');window._duel.report('tuyS',S.reduce((a,b)=>a+(b||0),0),'tot')}
     const n=lv,t=taps,far=Math.max(...dist)*.05+.6;ui();setTimeout(()=>{if(active!=='tuy'||!over||lv!==n)return;snd(2);Celebrate.run(st===3?'fireworks':'confetti','⭐'.repeat(st),()=>Celebrate.ask('Niveau '+n+' réussi !',t+' rotations'+(st<3?' · 3 étoiles en '+lim()[0]:''),'Niveau suivant','Recommencer',()=>start(n+1),()=>start(n)))},far*1000)}
   // aide : tourne et verrouille une pièce mal placée, reliée à l'eau de préférence
   function help(){if(over)return;const bad=cur.map((m,i)=>m!==sol[i]?i:-1).filter(i=>i>=0);if(!bad.length)return;const near=bad.filter(i=>wet[i]),L=near.length?near:bad,i=L[rnd(L.length)];let k=0;while(rot(cur[i],k)!==sol[i])k++;taps+=3;hist=[];lock[i]=1;hint={i,t:1.4};snd(1);turn(i,k)}
