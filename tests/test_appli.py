@@ -5,7 +5,7 @@ from outils import Banc, lis, demande, attends
 B = Banc()
 PROG = {'bb.bubBest.0': 5000, 'bb.blkBest': 900, 'bb.engStars': [3, 2], 'bb.pavBest': {'5-180-let': 80}, 'bb.pavTot': {'n': 500, 'w': 9, 'll': 9, 'L': 'CHAUSSURE'},
         'bb.season': {'id': 1, 'v': {'bub0': 5000, 'blkC': 900, 'engL': 2}, 'blkA': [1, 2], 'cdy': {'1': 3}}}
-JEUX = 'bub blk cdy sol sdk mns dam bil yam mot pav dot fus jet qua bac non tuy eng tar bat trc'.split()
+JEUX = 'bub blk cdy sol sdk mns dam bil yam mot pav dot fus jet qua bac non tuy eng tar bat trc epi'.split()
 def sync(*P):
     for p in P: p.evaluate("Duel.sync()")
     P[0].wait_for_timeout(300)
@@ -140,8 +140,34 @@ def test_engrenages_leviers_vitesses_cliquets():
         a.evaluate("p=>0", 0); pose(g[7][-1])
     a.wait_for_timeout(500); e = lis(a, 'bb.engStars'); assert len(e) == 111 and e[110] == 3 and e[:5] == [3] * 5 and not a.erreurs, (e[-1:], a.erreurs)
 
+def test_pain_d_epices():
+    a = B.tel(donnees={'bb.epi': {'k': 'zut', 'c': 99, 't': 5, 'h': {'chau': [['drag', 0, 1], ['x'], None, ['l', 0, [1, 2]], ['drag', 2, 0, 1, 1.35, 0, 0, 0, 1, 1]], 'phar': 'x'}, 'd': []}})
+    assert a.evaluate("!window.THREE"), 'la 3D ne doit se charger qu’à l’ouverture du jeu'
+    a.evaluate("show('epi')"); attends(a, "!!Epices._t().G"); a.wait_for_timeout(600); n = lambda: a.evaluate("Epices._t().items.length")
+    assert n() == 1, 'données abîmées mal filtrées'
+    q = a.locator('#epi-cv').bounding_box(); X = lambda u, v: (q['x'] + q['width'] * u, q['y'] + q['height'] * v)
+    outil = lambda t: a.evaluate("t=>document.querySelector(`#epi-tray [data-t=${t}]`).click()", t)
+    for i, t in enumerate(['drag', 'boul', 'maca', 'ment', 'regl', 'coeu', 'etoi', 'cane', 'suce', 'sapi', 'bonh']): outil(t); a.mouse.click(*X(.3 + .04 * i, .55)); a.wait_for_timeout(60)
+    assert n() == 12 and a.evaluate("Epices._t().items.every(x=>x.slice(2).every(v=>Number.isFinite(v)))"); a.wait_for_timeout(500)
+    th = a.evaluate("Epices._t().G.th"); a.mouse.move(*X(.3, .5)); a.mouse.down(); a.mouse.move(*X(.6, .5), steps=6); a.mouse.up(); assert n() == 12 and a.evaluate("Epices._t().G.th") != th, 'glisser doit tourner sans poser'
+    outil('l'); a.mouse.move(*X(.3, .5)); a.mouse.down()
+    for i in range(12): a.mouse.move(*X(.3 + i * .02, .5)); a.wait_for_timeout(40)
+    a.mouse.up(); assert n() == 13 and a.evaluate("Epices._t().items[12][2].length") > 9
+    outil('x'); a.mouse.click(*X(.4, .5)); a.wait_for_timeout(100); assert n() == 12, 'gomme'
+    a.click('#epi-undo'); assert n() == 13; a.click('#epi-redo'); assert n() == 12; a.click('#epi-undo')
+    a.click('#epi-menu'); a.click('#epi-raz'); assert n() == 0 and not a.is_visible('#epi-ov'); a.click('#epi-undo'); assert n() == 13, 'tout enlever doit être annulable'
+    a.click('#epi-menu'); a.click('[data-h=chat]'); assert n() == 0 and a.is_disabled('#epi-undo'); a.click('#epi-menu'); a.click('[data-h=chau]'); assert n() == 13
+    a.click('#epi-cam'); a.wait_for_selector('#epi-img')
+    with a.expect_download() as f: a.click('#epi-dl')
+    d = open(f.value.path(), 'rb').read(); assert d[:2] == b'\xff\xd8' and len(d) > 40000; a.click('#epi-x')
+    a.click('#epi-menu'); a.click('#epi-day'); assert n() == 0 and not a.is_visible('#epi-fin'); outil('drag'); a.mouse.click(*X(.45, .6)); a.wait_for_timeout(500); assert n() == 1 and not a.evaluate("Epices.dayDone()")
+    a.click('#epi-fin'); a.wait_for_selector('#epi-img', timeout=15000); assert a.evaluate("Epices.dayDone()"); a.click('#epi-x')
+    a.evaluate("show('home')"); assert '1 sur 9' in a.inner_text('#day-n'); a.reload(); a.wait_for_timeout(500); assert a.evaluate("Epices.dayDone()") and len(lis(a, 'bb.epi')['h']['chau']) == 13
+    e = B.tel('Blanca', {'bb.lang': 'en'}); e.evaluate("show('epi')"); attends(e, "!!Epices._t().G"); e.wait_for_timeout(300); assert e.inner_text('#epi-nm') == 'Cottage' and e.inner_text('#epi-msg').startswith('Tap')
+    e.click('#epi-menu'); e.wait_for_timeout(300); assert not any(c in e.inner_text('#epi-ov') for c in 'éèàç') and not a.erreurs + e.erreurs, e.inner_text('#epi-ov')
+
 def test_petit_ecran():
-    dehors = """()=>[...document.querySelectorAll('button,select,h1,h2,.lbl,.val,.tname,.tsub,#home small,.bt small')].filter(e=>{if(!e.offsetParent)return false;const r=e.getBoundingClientRect();
+    dehors = """()=>[...document.querySelectorAll('button,select,h1,h2,.lbl,.val,.tname,.tsub,#home small,.bt small')].filter(e=>{if(!e.offsetParent||e.closest('#epi-tray'))return false;const r=e.getBoundingClientRect();
       return r.width&&(r.right>innerWidth+1.5||r.left<-1.5||e.matches('.bt small')&&e.scrollWidth>e.clientWidth+1)}).map(e=>(e.id||e.className)+' '+e.textContent.slice(0,20))"""
     pb = []
     for lang in ('fr', 'en'):
@@ -155,18 +181,18 @@ def test_petit_ecran():
     assert not pb, pb
 
 def test_accueil():
-    a = B.tel(donnees={'bb.tab': 'tuy'}); assert a.evaluate("document.querySelectorAll('.cat .tile[data-g]').length") == 22 and a.inner_text('#res-n') == 'Tuyaux'
-    assert a.inner_text('#day-n') == '0 sur 8 fait'; a.click('#day-more')
+    a = B.tel(donnees={'bb.tab': 'tuy'}); assert a.evaluate("document.querySelectorAll('.cat .tile[data-g]').length") == 23 and a.inner_text('#res-n') == 'Tuyaux'
+    assert a.inner_text('#day-n') == '0 sur 9 fait'; a.click('#day-more')
     for i, (g, quoi) in enumerate([('mot', "document.querySelector('#mot-mode').value=='day'"), ('non', "GAMES.non.dayDone()===false"), ('mot', "document.querySelector('#mot-mode').value=='cday'"), ('eng', "document.querySelector('#eng-lv').textContent=='📅'"),
-                                   ('mot', "document.querySelector('#mot-mode').value=='sday'"), ('dot', "document.querySelector('#dot-lvl').textContent.includes('📅')"), ('trc', "document.querySelector('#trc-lvl').textContent=='📅'"), ('bat', "document.querySelector('#bat-lvl').textContent.includes('📅')")]):
+                                   ('mot', "document.querySelector('#mot-mode').value=='sday'"), ('dot', "document.querySelector('#dot-lvl').textContent.includes('📅')"), ('trc', "document.querySelector('#trc-lvl').textContent=='📅'"), ('bat', "document.querySelector('#bat-lvl').textContent.includes('📅')"), ('epi', "Epices._t().daily&&document.querySelector('#epi-msg').textContent.length>5")]):
         a.click(f'[data-d="{i}"]'); a.wait_for_timeout(500); assert a.evaluate("active") == g and a.evaluate(quoi), i; a.evaluate("show('home')")
-    assert a.inner_text('#res-n') == 'Batailles'; a.click('#resume'); assert a.evaluate("active") == 'bat' and not a.erreurs, a.erreurs
+    assert a.inner_text('#res-n') == 'Pain d’épices'; a.click('#resume'); assert a.evaluate("active") == 'epi' and not a.erreurs, a.erreurs
 
 def test_tous_les_jeux_s_ouvrent_hors_ligne():
     a = B.tel(sw='allow', code=None, donnees={'bb.join': 1}); attends(a, "caches.keys().then(async k=>{const n=k.find(x=>/-v\\d+$/.test(x));return n&&(await(await caches.open(n)).keys()).length>70})")
     a.wait_for_timeout(500); a.context.set_offline(True); a.reload(); a.wait_for_timeout(600)
     for g in JEUX: a.evaluate("g=>show(g)", g); a.wait_for_timeout(200); assert a.evaluate("active") == g
-    a.evaluate("show('pav')"); a.click('[data-m=solo]'); attends(a, "Pave.save()"); a.evaluate("show('home')"); a.wait_for_timeout(200)
+    attends(a, "!!Epices._t().G"); a.evaluate("show('pav')"); a.click('[data-m=solo]'); attends(a, "Pave.save()"); a.evaluate("show('home')"); a.wait_for_timeout(200)
     assert a.evaluate("document.fonts.check('16px Bricolage')") and not a.erreurs, a.erreurs
 
 def test_version_et_fichiers():
