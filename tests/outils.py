@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 
 RACINE = os.environ.get('SITE') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = 'CodeDeTest0123456789'
+# fuseau où il est à peu près midi : sinon, lancés entre 23 h et 5 h, les tests butent sur le message « Il est tard »
+_h = 12 - datetime.datetime.now(datetime.timezone.utc).hour
+MIDI = f'Etc/GMT{-_h:+d}' if _h else 'Etc/GMT'
 
 
 class Feuille:
@@ -48,7 +51,7 @@ class Banc:
 
     def tel(s, moi='Chris', donnees=None, url='', taille=(360, 760), code=CODE, sw='block', neuf=False, zoom=1):
         c = s.nav.new_context(viewport={'width': taille[0], 'height': taille[1]}, has_touch=True, is_mobile=True, device_scale_factor=2,
-                              service_workers=sw, accept_downloads=True)
+                              service_workers=sw, accept_downloads=True, timezone_id=MIDI)
         c.route(lambda u: 'localhost' not in u and not u.startswith(('blob:', 'data:')), lambda r: s.feuille.traite(r) if 'script.google.com' in r.request.url else r.abort())
         d = {} if neuf else {'bb.season': {'id': 1, 'v': {}, 'blkA': [], 'cdy': {}}, 'bb.jetSeen': True}
         if moi: d['bb.me'] = moi
