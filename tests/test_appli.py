@@ -167,6 +167,24 @@ def test_pain_d_epices():
     e = B.tel('Blanca', {'bb.lang': 'en'}); e.evaluate("show('epi')"); attends(e, "!!Epices._t().G"); e.wait_for_timeout(300); assert e.inner_text('#epi-nm') == 'Cottage' and e.inner_text('#epi-msg').startswith('Tap')
     e.click('#epi-menu'); e.wait_for_timeout(300); assert not any(c in e.inner_text('#epi-ov') for c in 'éèàç') and not a.erreurs + e.erreurs, e.inner_text('#epi-ov')
 
+def test_pain_d_epices_defilement_et_memoire():
+    a = B.tel(); a.evaluate("show('epi')"); attends(a, "!!Epices._t().G&&!Epices._t().G.ico.length"); a.wait_for_timeout(300); c = a.context.new_cdp_session(a)
+    def glisse(x, y, dx, dy):
+        a.evaluate("document.querySelector('#epi-tray').scrollLeft=0"); c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        for i in range(1, 11): c.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 10, 'y': y + dy * i / 10}]}); a.wait_for_timeout(16)
+        c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); a.wait_for_timeout(300); return a.evaluate("document.querySelector('#epi-tray').scrollLeft")
+    for k in ['maca', 'boul', 'l']:
+        a.evaluate("document.querySelector('#epi-tray').scrollLeft=0"); b = a.locator(f'#epi-tray [data-t={k}]').bounding_box(); x, y = b['x'] + 28, b['y'] + 30
+        assert glisse(x, y, -100, 0) > 60 and glisse(x, y, -100, 40) > 40, ('le défilement des bonbons est bloqué depuis', k)
+    # tourner, poser, changer de couleur : la mémoire d'affichage ne doit jamais être recréée
+    a.evaluate("""()=>{const c=document.querySelector('#epi-cv'),d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');window.NB=0;Object.defineProperty(c,'width',{get(){return d.get.call(c)},set(v){NB++;d.set.call(c,v)}})}""")
+    q = a.locator('#epi-cv').bounding_box(); a.mouse.move(q['x'] + 40, q['y'] + 200); a.mouse.down(); a.mouse.move(q['x'] + 240, q['y'] + 220, steps=15); a.mouse.up(); a.mouse.click(q['x'] + 160, q['y'] + 260); a.click('#epi-cols [data-c="4"]'); a.click('#epi-menu')
+    attends(a, "!Epices._t().G.ico.length&&!Epices._t().G.thumb.length"); a.wait_for_timeout(400); assert a.evaluate("NB") <= 1, a.evaluate("NB"); a.click('#epi-close')  # 1 : finesse baissée si la machine est lente
+    # 3D coupée par le téléphone : elle repart, décoration intacte
+    n = a.evaluate("Epices._t().items.length"); a.evaluate("()=>{window.X=Epices._t().G.r.getContext().getExtension('WEBGL_lose_context');X.loseContext()}"); a.wait_for_timeout(300); assert a.evaluate("Epices._t().G.lost")
+    a.evaluate("()=>X.restoreContext()"); attends(a, "!Epices._t().G.lost"); a.wait_for_timeout(800)
+    a.evaluate("()=>{const G=Epices._t().G;G.r.render(G.sc,G.cam);const g=G.r.getContext(),p=new Uint8Array(4);g.readPixels(g.drawingBufferWidth/2,g.drawingBufferHeight*.45,1,1,g.RGBA,g.UNSIGNED_BYTE,p);window.PX=[...p]}"); assert a.evaluate("PX[3]") == 255 and a.evaluate("Epices._t().items.length") == n and not a.erreurs, (a.evaluate("PX"), a.erreurs)
+
 def test_petit_ecran():
     dehors = """()=>[...document.querySelectorAll('button,select,h1,h2,.lbl,.val,.tname,.tsub,#home small,.bt small')].filter(e=>{if(!e.offsetParent||e.closest('#epi-tray'))return false;const r=e.getBoundingClientRect();
       return r.width&&(r.right>innerWidth+1.5||r.left<-1.5||e.matches('.bt small')&&e.scrollWidth>e.clientWidth+1)}).map(e=>(e.id||e.className)+' '+e.textContent.slice(0,20))"""

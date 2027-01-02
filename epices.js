@@ -16,7 +16,7 @@ const Epices=(()=>{
     :TI[a[0]]!==undefined&&a.length===10&&a.slice(2).every(v=>num(v,12))&&a[9]>.1&&a[9]<3);
   function clean(L){let p=0;return(Array.isArray(L)?L:[]).filter(a=>good(a)&&(a[0]!=='l'||(p+=a[2].length)<=MAXPTS)).slice(0,MAX)}
   const S=(()=>{let o=store.get('bb.epi',null);if(!obj(o))o={};const h={};for(const k of HK)h[k]=clean(obj(o.h)&&o.h[k]);const d=obj(o.d)?o.d:{};
-    return{k:HOUSES[o.k]?o.k:HK[0],h,t:TI[o.t]!==undefined||o.t==='l'?o.t:'drag',c:COL[o.c]!==undefined?o.c:0,d:{n:num(d.n,1e6)?d.n:0,L:clean(d.L),ok:!!d.ok}}})();
+    return{q:[1,1.5,2].includes(o.q)?o.q:2,k:HOUSES[o.k]?o.k:HK[0],h,t:TI[o.t]!==undefined||o.t==='l'?o.t:'drag',c:COL[o.c]!==undefined?o.c:0,d:{n:num(d.n,1e6)?d.n:0,L:clean(d.L),ok:!!d.ok}}})();
   const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAYMS)};
   const dayHouse=n=>HK[(n+Math.floor(n/THEMES.length))%HK.length],dayTheme=n=>THEMES[n%THEMES.length];
   let daily=false,dayN=0,items=S.h[S.k],hist={},T=null,G=null,loading=null,dirty=true,anim=null,tool=S.t,msgT=0;
@@ -50,7 +50,7 @@ const Epices=(()=>{
   const PAIN='#c98542',PAIN2='#b06f33',CHOC='#6b3a20',CHOC2='#7d4728',SUC='#f0eae2';
   function builder(k){
     const M=mold(),R=seed(k.charCodeAt(0)*77+k.charCodeAt(3)),box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,n=24)=>new T.CylinderGeometry(a,b,h,n),ball=new T.SphereGeometry(1,9,7);
-    const pain=(g,x,y,z,o={})=>M.add('pain',o.c||PAIN,g,x,y,z,o.rx,o.ry,o.rz);           // biscuit : on peut y poser des bonbons
+    const pain=(g,x,y,z,o={})=>{for(const m of o.vu?['pain']:['pain','hit'])M.add(m,o.c||PAIN,g,x,y,z,o.rx,o.ry,o.rz)}; // biscuit ; « hit » = surface simplifiée où l'on pose les bonbons
     const deco=(c,g,x,y,z,o={})=>M.add('lisse',c,g,x,y,z,o.rx,o.ry,o.rz,o.sx,o.sy,o.sz);   // sucre lisse
     // cordon de glaçage à la poche : perles serrées, avec coulures si « drip »
     function cord(a,b,r=.075,drip=0){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),n=Math.max(1,Math.round(L/(r*1.35))),p=new T.Vector3();
@@ -67,7 +67,7 @@ const Epices=(()=>{
     // toit à deux pentes couvert d'écailles en chocolat ; faîte le long de z
     function roof(cx,cz,w,d,y,p,over=.28){const a=Math.atan2(p,w/2),L=Math.hypot(w/2,p)+over,D=d+over*1.6,t=.14;
       for(const s of[-1,1]){const ux=Math.cos(a)*s,uy=-Math.sin(a),nx=Math.sin(a)*s,ny=Math.cos(a),at=(l,h,z)=>[cx+ux*l+nx*h,y+p+uy*l+ny*h,cz+z];
-        pain(box(L,t,D),...at(L/2,t/2,0),{rz:-a*s,c:CHOC});
+        pain(box(L,t,D),...at(L/2,t/2,0),{rz:-a*s,c:CHOC,vu:1});M.add('hit',CHOC,box(L,t+.07,D),...at(L/2,t/2+.035,0),0,0,-a*s);
         const rows=Math.max(3,Math.round(L/.34)),n=Math.round(D/.36),g=cyl(.2,.2,.07,12);
         for(let r=0;r<rows;r++)for(let i=0;i<n+(r%2);i++){const z=-D/2+(i+(r%2?0:.5))*D/n;if(Math.abs(z)>D/2-.02&&r%2===0)continue;
           const zz=Math.max(-D/2+.1,Math.min(D/2-.1,z)),[X,Y,Z]=at((r+.62)*L/rows,t+.03,zz);M.add('pain',R()<.5?CHOC:CHOC2,g,X,Y,Z,0,0,-a*s+.1*s*-1,1,1,.94)}
@@ -87,7 +87,7 @@ const Epices=(()=>{
         pain(new T.ConeGeometry(.82,.95,36),.25,4.77,0,{c:CHOC});ring(.25,4.32,0,.8,.085,.16);deco('#e8273b',ball,.25,5.3,0,{sx:.13});
         gable(-1.75,.15,1.7,1.9,1.05,.85);door(-1.75,0,1.1,0,.56,.72,'#2c8fc4');win(-2.6,.62,.15,-Math.PI/2,.5,.42);
         for(const[a,y]of[[0,1.28],[0,2.98]]){const rr=r(y)+.0;win(.25+Math.sin(a)*rr,y,Math.cos(a)*rr,a,.4,.46)}win(.25+Math.sin(1.75)*r(2.1),2.1,Math.cos(1.75)*r(2.1),1.75,.4,.46);
-        const c=['#a9683a','#8f5530','#bb7a47'];for(let i=0;i<15;i++){const a=-1+i*.245,d=1.35+R()*.55,s=.16+R()*.2;M.add('pain',c[i%3],new T.DodecahedronGeometry(1,0),.25+Math.cos(a)*d,s*.5,-Math.sin(a)*d,R()*3,R()*3,0,s,s*.85,s)}},
+        const c=['#a9683a','#8f5530','#bb7a47'];for(let i=0;i<15;i++){const a=-1+i*.245,d=1.35+R()*.55,s=.16+R()*.2;const A=R()*3,B=R()*3;for(const m of['pain','hit'])M.add(m,c[i%3],new T.DodecahedronGeometry(1,0),.25+Math.cos(a)*d,s*.5,-Math.sin(a)*d,A,B,0,s,s*.85,s)}},
       roul(){const y=.78,w=2,L=3.5,h=1.45;pain(box(L,.16,w),0,y-.08,0,{c:CHOC});pain(box(L-.2,h,w-.16),0,y+h/2,0);
         const A=new T.Shape();A.absellipse(0,0,w/2+.2,.72,0,Math.PI,false);A.lineTo(w/2+.2,0);const g=new T.ExtrudeGeometry(A,{depth:L+.3,bevelEnabled:false,curveSegments:22});g.translate(0,0,-(L+.3)/2);pain(g,0,y+h,0,{ry:Math.PI/2,c:'#8e4f9e'});
         for(const s of[-1,1]){cord([-(L+.3)/2,y+h,s*(w/2+.2)],[(L+.3)/2,y+h,s*(w/2+.2)],.09,.22);let p=null;for(let i=0;i<=14;i++){const a=i/14*Math.PI,q=[s*(L+.3)/2,y+h+Math.sin(a)*.72,Math.cos(a)*(w/2+.2)];if(p)cord(p,q,.08);p=q}
@@ -131,10 +131,11 @@ const Epices=(()=>{
     const solid=new T.Group(),trim=new T.Group(),lines=new T.Group(),deco=new T.Group();sc.add(solid,trim,lines,deco);
     const P=[[0,-.5],[4.5,-.5],[4.66,-.34],[4.6,-.1],[4.35,0],[0,0]].map(p=>new T.Vector2(...p)),snow=new T.Mesh(new T.LatheGeometry(P,64),new T.MeshPhongMaterial({color:lin('#dde6ef'),shininess:12,side:T.DoubleSide}));snow.receiveShadow=true;sc.add(snow);
     const C=candies(),inst={};for(const[k]of TOOLS){inst[k]=[];for(const m of['t','f'])if(C[k].parts[m]){const g=C[k].merge(m),I=new T.InstancedMesh(g,mats[m],MAX);if(m==='t')I.setColorAt(0,new T.Color(1,1,1));I.count=0;I.castShadow=true;I.frustumCulled=false;I.userData={k,m};deco.add(I);inst[k].push(I)}}
-    G={r,sc,cam,sun,mats,solid,trim,lines,deco,inst,snow,ray:new T.Raycaster(),th:.5,ph:1.22,d:1,W:0,H:0,q:2,slow:0,lm:new Map(),cur:''};
-    G.sets={};cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{sync();icons()})}
-  function houseSet(k){if(!G.sets[k]){const M=builder(k),s=G.sets[k]={};for(const m of['pain','lisse','lum'])if(M.parts[m]){const e=new T.Mesh(M.merge(m),G.mats[m]);e.castShadow=m!=='lum';e.receiveShadow=m!=='lum';s[m]=e}}return G.sets[k]}
-  function setHouse(k){if(G.cur===k)return;G.cur=k;for(const g of[G.solid,G.trim])while(g.children.length)g.remove(g.children[0]);const s=houseSet(k);G.solid.add(s.pain);if(s.lum)G.solid.add(s.lum);if(s.lisse)G.trim.add(s.lisse)}
+    G={r,sc,cam,sun,mats,solid,trim,lines,deco,inst,snow,ray:new T.Raycaster(),th:.5,ph:1.22,d:1,W:0,H:0,q:S.q,slow:0,lm:new Map(),cur:''};
+    G.sets={};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G.lost=true;pen=null;ptr.clear();say('La 3D s’est arrêtée, elle redémarre…');clearTimeout(G.lt);G.lt=setTimeout(()=>{if(G.lost&&active==='epi')Celebrate.ask('La 3D s’est arrêtée','Ta décoration est enregistrée.','Relancer','Plus tard',()=>location.reload(),()=>show('home'))},5000)});
+    cv.addEventListener('webglcontextrestored',()=>{clearTimeout(G.lt);G.lost=false;G.sz='';G.q=Math.min(G.q,1.5);S.q=G.q;msgT=0;sync();icons()})}
+  function houseSet(k){if(!G.sets[k]){const M=builder(k),s=G.sets[k]={};for(const m of['pain','lisse','lum'])if(M.parts[m]){const e=new T.Mesh(M.merge(m),G.mats[m]);e.castShadow=m!=='lum';e.receiveShadow=m!=='lum';s[m]=e}s.hit=[new T.Mesh(M.merge('hit'),G.mats.pain)];if(s.lum)s.hit.push(s.lum)}return G.sets[k]}
+  function setHouse(k){if(G.cur===k)return;G.cur=k;for(const g of[G.solid,G.trim])while(g.children.length)g.remove(g.children[0]);const s=houseSet(k);G.hit=s.hit;G.solid.add(s.pain);if(s.lum)G.solid.add(s.lum);if(s.lisse)G.trim.add(s.lisse)}
   function lineMesh(pts,c){const P=[];for(let i=0;i<pts.length;i+=3)P.push(new T.Vector3(pts[i],pts[i+1],pts[i+2]));const r=.062,parts=[new T.TubeGeometry(new T.CatmullRomCurve3(P,false,'centripetal'),Math.min(360,P.length*3),r,7,false)];for(const e of[P[0],P[P.length-1]]){const b=new T.SphereGeometry(r*1.06,10,8);b.translate(e.x,e.y,e.z);parts.push(b)}
     const g=mold();for(const p of parts)g.add('x',COL[c],p);const m=new T.Mesh(g.merge('x'),G.mats.lisse);m.castShadow=m.receiveShadow=true;return m}
   const mtx={};
@@ -146,15 +147,16 @@ const Epices=(()=>{
       mtx.m.compose(mtx.p.set(a[2],a[3],a[4]),mtx.q.set(a[5],a[6],a[7],a[8]),mtx.s.set(s,s,s));for(const I of G.inst[a[0]]){const n=I.count++;I.setMatrixAt(n,mtx.m);if(I.userData.m==='t')I.setColorAt(n,mtx.c[a[1]]);I.userData.ix[n]=i}});
     for(const[a,m]of G.lm)if(!live.has(a)){G.lines.remove(m);m.geometry.dispose();G.lm.delete(a)}
     for(const k in G.inst)for(const I of G.inst[k]){I.instanceMatrix.needsUpdate=true;if(I.instanceColor)I.instanceColor.needsUpdate=true}
-    G.r.shadowMap.needsUpdate=true}
+    if(!anim)G.r.shadowMap.needsUpdate=true}
   function camera(cam,asp,k=1){const[,y,d]=HOUSES[house()],r=d*G.d*Math.max(1,.86/asp)*k;cam.aspect=asp;cam.position.set(Math.sin(G.ph)*Math.sin(G.th)*r,y+Math.cos(G.ph)*r,Math.sin(G.ph)*Math.cos(G.th)*r);cam.lookAt(0,y,0);cam.updateProjectionMatrix()}
-  function draw(){if(!G||!G.W)return;G.r.setPixelRatio(Math.min(DPR(),G.q));G.r.setSize(G.W,G.H,false);camera(G.cam,G.W/G.H);G.r.render(G.sc,G.cam)}
+  function size(w,h,q){if(G.sz===w+'/'+h+'/'+q)return;G.sz=w+'/'+h+'/'+q;if(G.r.getPixelRatio()!==q){G.r.setSize(2,2,false);G.r.setPixelRatio(q)}G.r.setSize(w,h,false)}
+  function draw(){if(!G||!G.W||G.lost)return;size(G.W,G.H,Math.min(DPR(),G.q));camera(G.cam,G.W/G.H);G.r.render(G.sc,G.cam)}
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!G)return;G.W=w;G.H=h;cv.style.width=w+'px';cv.style.height=h+'px';dirty=true}
   new ResizeObserver(resize).observe(stage);
 
   /* ---------- poser, gommer, tracer ---------- */
   function aim(x,y){camera(G.cam,G.W/G.H);G.cam.updateMatrixWorld();const b=cv.getBoundingClientRect();G.ray.setFromCamera({x:(x-b.left)/b.width*2-1,y:1-(y-b.top)/b.height*2},G.cam)}
-  function surf(x,y){aim(x,y);const h=G.ray.intersectObjects([...G.solid.children,G.snow],false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(G.ray.ray.direction)>0)n.negate();return{p:h.point,n,snow:h.object===G.snow}}
+  function surf(x,y){aim(x,y);const h=G.ray.intersectObjects([...G.hit,G.snow],false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(G.ray.ray.direction)>0)n.negate();return{p:h.point,n,snow:h.object===G.snow}}
   const r3=v=>Math.round(v*1000)/1000;
   const full=()=>{if(items.length<MAX)return false;say('La maison est pleine : gomme un bonbon pour en ajouter.');snd(2);return true};
   function place(x,y){if(full())return;const h=surf(x,y);if(!h||h.p.y<-.02)return;const k=tool,st=TOOLS[TI[k]][2],X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=h.n.clone(),q=new T.Quaternion(),s=.94+Math.random()*.16,up=st&&h.n.y>.3;
@@ -169,14 +171,14 @@ const Epices=(()=>{
   const ptsUsed=()=>items.reduce((n,a)=>n+(a[0]==='l'?a[2].length:0),0);
   function penTo(x,y){const h=surf(x,y);if(!h)return false;const p=h.p.addScaledVector(h.n,.035),L=pen.p,n=L.length;if(n){const d=Math.hypot(p.x-L[n-3],p.y-L[n-2],p.z-L[n-1]);if(d<.06)return true;if(d>.75){penEnd();pen={p:[],m:null,to:[]}}}
     if(pen.p.length>=360||ptsUsed()+pen.p.length>=MAXPTS)return true;pen.p.push(r3(p.x),r3(p.y),r3(p.z));return true}
-  function penFlush(){if(!pen||!pen.to.length)return;const Q=pen.to;pen.to=[];for(const q of Q)penTo(...q);if(pen.m){G.lines.remove(pen.m);pen.m.geometry.dispose();pen.m=null}if(pen.p.length>=6){pen.m=lineMesh(pen.p,S.c);G.lines.add(pen.m)}G.r.shadowMap.needsUpdate=true;dirty=true}
+  function penFlush(){if(!pen||!pen.to.length)return;const Q=pen.to;pen.to=[];for(const q of Q)penTo(...q);if(pen.m){G.lines.remove(pen.m);pen.m.geometry.dispose();pen.m=null}if(pen.p.length>=6){pen.m=lineMesh(pen.p,S.c);G.lines.add(pen.m)}dirty=true}
   function penEnd(drop){const o=pen;pen=null;if(!o)return;if(o.m){G.lines.remove(o.m);o.m.geometry.dispose()}dirty=true;if(drop||!o.p.length)return;if(ptsUsed()+o.p.length>MAXPTS-6||items.length>=MAX){say('Il y a déjà beaucoup de glaçage : gomme un trait pour continuer.');return}
     if(o.p.length===3)o.p.push(r3(o.p[0]+.03),o.p[1],o.p[2]);put([...items,['l',S.c,o.p]]);snd(0)}
   const ptr=new Map();let moved=false,pinch=0;
-  cv.addEventListener('pointerdown',e=>{if(!G||Celebrate.active())return;try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
+  cv.addEventListener('pointerdown',e=>{if(!G||G.lost||Celebrate.active())return;try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
     if(ptr.size>1){moved=true;pinch=0;penEnd(true);return}moved=false;if(tool==='l'){if(items.length>=MAX){full();return}pen={p:[],m:null,to:[]};if(!penTo(e.clientX,e.clientY))pen=null}});
   cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-    if(ptr.size===1&&pen){p.x=e.clientX;p.y=e.clientY;pen.to.push([p.x,p.y]);return}
+    if(ptr.size===1&&pen){p.x=e.clientX;p.y=e.clientY;const Q=pen.to,l=pen.l;if(!l||Math.hypot(p.x-l[0],p.y-l[1])>=3){pen.l=[p.x,p.y];Q.push(pen.l)}return}
     if(!moved&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<9)return;moved=true;p.x=e.clientX;p.y=e.clientY;
     const k=1/ptr.size;G.th-=dx*.0085*k;G.ph=Math.max(.35,Math.min(1.5,G.ph-dy*.006*k));
     if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)G.d=Math.max(.5,Math.min(1.35,G.d*pinch/d));pinch=d}dirty=true});
@@ -194,9 +196,12 @@ const Epices=(()=>{
   tray.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;if(tool!=='x'){S.t=tool;store.set('bb.epi',S)}msgT=0;ui()});
   cols.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.c=+b.dataset.c;if(tool==='x')tool=S.t;store.set('bb.epi',S);icons();ui()});
   // petites images des bonbons et des maisons, tirées des vrais modèles
-  function snap(w,h,sc,cam,to){const r=G.r;r.setPixelRatio(1);r.setSize(w,h,false);r.render(sc,cam);const g=to.getContext('2d');g.clearRect(0,0,to.width,to.height);g.drawImage(cv,0,0,to.width,to.height)}
-  function icons(){$('#epi-gl').setAttribute('stroke',COL[S.c]);if(!G)return;const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,20),c=mtx.c[S.c];sc.add(new T.HemisphereLight(0xffffff,0xd9c7bb,.75));const l=new T.DirectionalLight(0xffffff,.7);l.position.set(2,4,5);sc.add(l);const mt=G.mats.t.clone();mt.color.copy(c);
-    for(const[k,,st]of TOOLS){const g=new T.Group();for(const I of G.inst[k])g.add(new T.Mesh(I.geometry,I.userData.m==='t'?mt:G.mats.f));if(!st)g.rotation.set(-.35,.35,0);sc.add(g);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),z=Math.max(s.x,s.y)*.56;cam.left=cam.bottom=-z;cam.right=cam.top=z;cam.position.set(m.x,m.y,m.z+5);cam.updateProjectionMatrix();snap(96,96,sc,cam,tray.querySelector(`[data-t=${k}] canvas`));sc.remove(g)}mt.dispose();dirty=true}
+  // (dessinées dans un coin de l'image existante ; seule la grande photo change la taille)
+  function snap(w,h,sc,cam,to){const r=G.r,g=to.getContext('2d'),fit=w<=cv.width&&h<=cv.height;if(!fit)size(w,h,1);const q=r.getPixelRatio();if(fit)r.setViewport(0,0,w/q,h/q);r.render(sc,cam);g.clearRect(0,0,to.width,to.height);g.drawImage(cv,0,cv.height-h,w,h,0,0,to.width,to.height);if(fit)r.setViewport(0,0,cv.width/q,cv.height/q);dirty=true}
+  function icons(){$('#epi-gl').setAttribute('stroke',COL[S.c]);if(!G)return;G.ico=TOOLS.map(t=>t[0]);const i=G.ico.indexOf(S.t);if(i>0)G.ico.unshift(...G.ico.splice(i,1))}
+  function icon(k){if(!G.is){const sc=G.is=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0xd9c7bb,.75));const l=new T.DirectionalLight(0xffffff,.7);l.position.set(2,4,5);sc.add(l);G.ic=new T.OrthographicCamera(-1,1,1,-1,.1,20);G.im=G.mats.t.clone();G.ig={}}
+    G.im.color.copy(mtx.c[S.c]);let g=G.ig[k];if(!g){g=G.ig[k]=new T.Group();for(const I of G.inst[k])g.add(new T.Mesh(I.geometry,I.userData.m==='t'?G.im:G.mats.f));if(!TOOLS[TI[k]][2])g.rotation.set(-.35,.35,0);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());g.userData={m,z:Math.max(s.x,s.y)*.56}}
+    const{m,z}=g.userData,cam=G.ic;cam.left=cam.bottom=-z;cam.right=cam.top=z;cam.position.set(m.x,m.y,m.z+5);cam.updateProjectionMatrix();G.is.add(g);snap(96,96,G.is,cam,tray.querySelector(`[data-t=${k}] canvas`));G.is.remove(g)}
   // dessine la scène telle quelle, pour une vignette ou une photo
   function photo(w,h,to,k){const o=[G.d,G.th,G.ph];if(k){G.d=1;G.th=.5;G.ph=1.22}camera(G.cam,w/h,k||1);snap(w,h,G.sc,G.cam,to);[G.d,G.th,G.ph]=o;dirty=true}
 
@@ -210,10 +215,11 @@ const Epices=(()=>{
     ov.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>enterHouse(b.dataset.h));$('#epi-day').onclick=()=>enterHouse('day');$('#epi-close').onclick=()=>{ov.hidden=true};
     $('#epi-snd').onclick=()=>{$('#bub-snd').click();$('#epi-snd').textContent=store.get('bb.mute',false)?'🔇 Son coupé':'🔊 Son activé'};
     $('#epi-raz').onclick=()=>{ov.hidden=true;put([]);say('Maison vidée. ↶ pour tout remettre.');snd(2)};
-    if(G){const o=[daily,S.k,items];daily=false;for(const k of HK){S.k=k;items=S.h[k];sync();photo(240,200,ov.querySelector(`[data-h=${k}] canvas`),.92)}[daily,S.k,items]=o;sync()}}
+    if(G)G.thumb=[...HK]}
+  function thumb(k){const c=ov.querySelector(`[data-h=${k}] canvas`);if(ov.hidden||!c){G.thumb=[];return}const o=[daily,S.k,items,anim];daily=false;anim=null;S.k=k;items=S.h[k];sync();photo(240,200,c,.92);[daily,S.k,items,anim]=o;sync()}
   let blob=null,url='';
   const stop=()=>{if(url)URL.revokeObjectURL(url);url='';blob=null;ov.hidden=true};
-  function share(){if(!G)return;const c=document.createElement('canvas'),w=c.width=1080,h=c.height=1350,g=c.getContext('2d'),t=document.createElement('canvas');t.width=w;t.height=1165;anim=null;sync();photo(w,1165,t);
+  function share(){if(!G||G.lost)return;const c=document.createElement('canvas'),w=c.width=1080,h=c.height=1350,g=c.getContext('2d'),t=document.createElement('canvas');t.width=w;t.height=1165;anim=null;sync();photo(w,1165,t);
     const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#8fc1ea');s.addColorStop(.62,'#dbeaf3');s.addColorStop(1,'#f7e3d0');g.fillStyle=s;g.fillRect(0,0,w,h);g.drawImage(t,0,0);g.fillStyle='#fffaf2';g.fillRect(0,1165,w,h-1165);g.textAlign='center';g.fillStyle='#5a2f17';const ti=daily?dayTheme(dayN):HOUSES[house()][0];let z=62;do{g.font='700 '+z+'px Fredoka, sans-serif';z-=4}while(g.measureText(I18N.tr(ti)).width>980&&z>24);g.fillText(ti,w/2,1245);g.font='500 34px Fredoka, sans-serif';g.globalAlpha=.75;const by=Duel.me();g.fillText((by?by+' · ':'')+new Date().toLocaleDateString(I18N.lang==='en'?'en-GB':'fr-FR'),w/2,1300);
     c.toBlob(b=>{if(!b){say('La photo n’a pas pu être faite.');return}blob=b;url=URL.createObjectURL(b);const f=new File([b],'maison-pain-d-epices.jpg',{type:'image/jpeg'}),can=!!(navigator.canShare&&navigator.canShare({files:[f]}));
       ov.innerHTML=`<div class="card bsum jmenu"><h2>Ta photo</h2><img id="epi-img" alt="Ta maison décorée" src="${url}"><div class="brow">${can?'<button class="btn" id="epi-send">Envoyer</button>':''}<button class="btn${can?' alt':''}" id="epi-dl">Enregistrer</button><button class="btn alt" id="epi-x">Fermer</button></div></div>`;ov.hidden=false;
@@ -223,12 +229,13 @@ const Epices=(()=>{
 
   /* ---------- chargement de three.js, seulement à l'ouverture du jeu ---------- */
   function load3(){if(G||loading)return;msgT=0;msgEl.textContent='Le four chauffe…';loading=new Promise((ok,ko)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src='three.min.js';s.onload=ok;s.onerror=()=>{s.remove();ko()};document.head.append(s)}).then(()=>{T=window.THREE;init();sync();resize();icons();ui()}).catch(()=>{G=null;msgEl.textContent='La 3D ne démarre pas sur ce téléphone. Ferme l’appli, puis rouvre-la.'}).finally(()=>{loading=null})}
-  function frame(dt){if(msgT>0&&(msgT-=dt)<=0)ui();if(!G||!G.W)return;penFlush();if(anim){anim.t+=dt;if(anim.t>=.32)anim=null;sync()}
+  function frame(dt){if(msgT>0&&(msgT-=dt)<=0)ui();if(!G||!G.W)return;penFlush();if(anim){anim.t+=dt;if(anim.t>=.32)anim=null;sync()}if(G.lost)return;
+    if(G.thumb&&G.thumb.length)thumb(G.thumb.shift());else if(G.ico&&G.ico.length&&!ptr.size)for(const k of G.ico.splice(0,2))icon(k);
     if(!dirty)return;dirty=false;draw();
-    // téléphone lent : on baisse un peu la finesse de l'image pendant les mouvements
-    if(moved&&ptr.size){if(dt>.034)G.slow++;else if(G.slow)G.slow-=.5;if(G.slow>25&&G.q>1){G.q=Math.max(1,G.q-.5);G.slow=0}}}
+    // téléphone lent : on baisse la finesse de l'image, et on s'en souvient
+    if(moved&&ptr.size){if(dt>.034)G.slow++;else if(G.slow)G.slow-=.5;if(G.slow>10&&G.q>1){G.q=Math.max(1,G.q-.5);S.q=G.q;store.set('bb.epi',S);G.slow=0}}}
   ui();$('#epi-gl').setAttribute('stroke',COL[S.c]);
-  return{frame,resize,pause(){if(pen)penEnd();ptr.clear();moved=false},resume(){dirty=true},enter(){if(daily&&dayN!==today())enterHouse(S.k);load3();sync()},
+  return{frame,resize,pause(){if(pen)penEnd();ptr.clear();moved=false;if(G&&!G.lost)size(2,2,G.r.getPixelRatio())},resume(){dirty=true},enter(){if(daily&&dayN!==today())enterHouse(S.k);load3();sync()},
     dayDone:()=>S.d.n===today()&&S.d.ok,goDay(){enterHouse('day')},
     sub(){const n=HK.filter(k=>S.h[k].length).length;return n?n+(n>1?' maisons décorées':' maison décorée')+' sur '+HK.length:'4 maisons à décorer'},
     _t:()=>({items,G,daily,slot:slot()})}
