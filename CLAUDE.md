@@ -129,12 +129,14 @@ https://chrissorbadere.github.io/bulles-blocs/index.html — APK Android via PWA
   annulation illimitée, « ➕ Support » (1 étoile max) ; toucher ou glisser ; `bb.jetStars`, `bb.jetBest`, `bb.jetSel`, `bb.jetSeen`.
   Niveaux tous résolus par `tools/jetons-levels.js lib 2500` / `cla 5000` (deux tableaux JSON à placer dans `JETLV`).
 - Pain d'épices (`epi`, v104, 01/01/2027) : maisons à décorer en 3D, code et modèles à nous (né d'un artifact public vu par Chris : ne rien en copier). `three.min.js` = three 0.128.0 (MIT),
-  dans le cache hors ligne mais chargé seulement à l'ouverture du jeu. 4 maisons dans `builder()` (chau, phar, roul, chat), 11 bonbons dans `candies()`, glaçage au doigt, gomme, photo à partager.
+  dans le cache hors ligne mais chargé seulement à l'ouverture du jeu. 16 maisons dans `builder()` : 4 de conte (chau, phar, roul, chat) et, depuis la v109, 12 du monde avec leur pays (barr, cycl, trul, tour, kasb, taki, gass, tulo, tong, fale, chil, creo), 11 bonbons dans `candies()`, glaçage au doigt, gomme, photo à partager.
   Formes fusionnées (couleur par sommet) + bonbons en `InstancedMesh` ; rien n'est redessiné tant que rien ne bouge. Liste `items` jamais modifiée sur place : annuler / rétablir = listes d'avant
   (en mémoire, par maison). `bb.epi` {k, h:{maison:[…]}, t, c, d:{n,L,ok}} (300 objets max par maison). Maison du jour : 24 thèmes, la même pour Chris et Blanca. Pas de score ni de Duel.
   Téléphone : ne jamais appeler `setSize` / `setPixelRatio` directement (ils recréent toute la mémoire d'affichage) mais `size()` ; travaux longs étalés (`G.ico`, `G.thumb`, un ou deux par image) ;
   ombres recalculées à la fin des animations ; `hit` = surface de pose sans les écailles. La règle générale `canvas{touch-action:none}` bloque le défilement : toute barre qui défile avec des vignettes canvas doit la lever.
-  Ajouter une maison : entrée dans `HOUSES` (nom, hauteur visée, distance) + fonction du même nom dans `builder()` ; `pain()` = surface où l'on peut poser, `deco()` = non.
+  `epices.webp` = planche 4×4 des maisons nues, dans l'ordre de `HOUSES` : refaire avec `python3 tools/epices-vignettes.py` après tout changement de modèle. `bb.epiV` = photos des maisons décorées (menu).
+  Ne jamais changer la forme d'une maison déjà publiée (les bonbons posés flotteraient), ni l'ordre ou le nombre de maisons sans dater le changement dans `dayHouse` (sinon la maison du jour change en cours de route).
+  Ajouter une maison : entrée dans `HOUSES` (nom, hauteur visée, distance, pays) + fonction du même nom dans `builder()` ; `pain()` = surface où l'on peut poser, `deco()` = non.
 - Points : 6 mondes / 120 niveaux, grilles variées (5×6 à 7×8, formes, murs), obstacles, bombes, éclairs,
   défi du jour, boosters.
 

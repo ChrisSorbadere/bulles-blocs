@@ -185,6 +185,16 @@ def test_pain_d_epices_defilement_et_memoire():
     a.evaluate("()=>X.restoreContext()"); attends(a, "!Epices._t().G.lost"); a.wait_for_timeout(800)
     a.evaluate("()=>{const G=Epices._t().G;G.r.render(G.sc,G.cam);const g=G.r.getContext(),p=new Uint8Array(4);g.readPixels(g.drawingBufferWidth/2,g.drawingBufferHeight*.45,1,1,g.RGBA,g.UNSIGNED_BYTE,p);window.PX=[...p]}"); assert a.evaluate("PX[3]") == 255 and a.evaluate("Epices._t().items.length") == n and not a.erreurs, (a.evaluate("PX"), a.erreurs)
 
+def test_pain_d_epices_maisons_du_monde():
+    bon = [['drag', 0, 0, 1, 1.35, 0, 0, 0, 1, 1]] * 3
+    a = B.tel(donnees={'bb.epi': {'k': 'chau', 'h': {'chau': bon}, 'd': {}}, 'bb.epiV': {'phar': {'n': 'x', 'u': 'javascript:1'}}}); a.evaluate("show('epi')"); attends(a, "!!Epices._t().G"); K = a.evaluate("Epices._t().HK"); assert len(K) == 16
+    a.click('#epi-menu'); a.wait_for_timeout(600); assert len(a.query_selector_all('#epi-ov [data-h]')) == 16 and 'Togo et Bénin' in a.inner_text('#epi-ov') and a.evaluate("Object.keys(JSON.parse(localStorage.getItem('bb.epiV'))).join()") == 'chau'
+    for k in K:
+        a.evaluate("k=>Epices._t().va(k)", k); a.wait_for_timeout(150); m = a.evaluate("()=>{const G=Epices._t().G;return[G.r.info.memory.geometries,G.r.info.render.triangles,Object.keys(G.sets).length]}"); assert m[1] < 130000 and m[2] <= 2 and m[0] < 45, (k, m)
+        a.evaluate("document.querySelector('#epi-tray [data-t=coeu]').click()"); q = a.locator('#epi-cv').bounding_box(); a.mouse.click(q['x'] + q['width'] * .5, q['y'] + q['height'] * .5); a.wait_for_timeout(60); assert a.evaluate("Epices._t().items.length") == (4 if k == 'chau' else 1), ('on ne peut rien poser sur', k)
+    a.wait_for_timeout(500); a.reload(); a.wait_for_timeout(400); assert all(len(v) for v in lis(a, 'bb.epi')['h'].values()); assert '16 maisons décorées' in a.evaluate("Epices.sub()") and not a.erreurs, a.erreurs
+    e = B.tel('Blanca', {'bb.lang': 'en'}); e.evaluate("show('epi')"); e.click('#epi-menu'); e.wait_for_timeout(300); t = e.inner_text('#epi-ov'); assert 'Turf house' in t and 'Caribbean' in t and 'Maison' not in t, t
+
 def test_petit_ecran():
     dehors = """()=>[...document.querySelectorAll('button,select,h1,h2,.lbl,.val,.tname,.tsub,#home small,.bt small')].filter(e=>{if(!e.offsetParent||e.closest('#epi-tray'))return false;const r=e.getBoundingClientRect();
       return r.width&&(r.right>innerWidth+1.5||r.left<-1.5||e.matches('.bt small')&&e.scrollWidth>e.clientWidth+1)}).map(e=>(e.id||e.className)+' '+e.textContent.slice(0,20))"""
