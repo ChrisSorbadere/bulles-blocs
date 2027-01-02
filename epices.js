@@ -162,23 +162,25 @@ const Epices=(()=>{
     X.crossVectors(Y,Z).normalize();q.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z));if(!st)q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),k==='coeu'||k==='etoi'?(Math.random()-.5)*.3:Math.random()*6.28));
     const p=h.p.clone();if(up)p.y-=.02;else if(st)p.addScaledVector(h.n,k==='sapi'?.12:k==='bonh'?.1:.05);
     put([...items,[k,S.c,r3(p.x),r3(p.y),r3(p.z),r3(q.x),r3(q.y),r3(q.z),r3(q.w),r3(s)]],true);snd(0);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
-  function erase(x,y){aim(x,y);const H=G.ray.intersectObjects([...G.deco.children,...G.lines.children],false)[0];if(!H)return;const w=surf(x,y);if(w&&w.p.distanceTo(G.ray.ray.origin)<H.distance-.12)return;
-    const i=H.instanceId!==undefined?H.object.userData.ix[H.instanceId]:items.indexOf(H.object.userData.it);if(i>=0){put(items.filter((_,j)=>j!==i));snd(2)}}
+  function under(x,y){aim(x,y);const H=G.ray.intersectObjects([...G.deco.children,...G.lines.children],false)[0];if(!H)return-1;const w=surf(x,y);if(w&&w.p.distanceTo(G.ray.ray.origin)<H.distance-.12)return-1;
+    return H.instanceId!==undefined?H.object.userData.ix[H.instanceId]:items.indexOf(H.object.userData.it)}
+  function erase(x,y){let i=under(x,y);for(const d of[7,13])for(let a=0;i<0&&a<8;a++)i=under(x+Math.cos(a*.785)*d,y+Math.sin(a*.785)*d);if(i>=0){put(items.filter((_,j)=>j!==i));snd(2)}}
   let pen=null;
   const ptsUsed=()=>items.reduce((n,a)=>n+(a[0]==='l'?a[2].length:0),0);
-  function penTo(x,y){const h=surf(x,y);if(!h)return false;const p=h.p.addScaledVector(h.n,.035),L=pen.p,n=L.length;if(n){const d=Math.hypot(p.x-L[n-3],p.y-L[n-2],p.z-L[n-1]);if(d<.06)return true;if(d>.75){penEnd();pen={p:[],m:null}}}
-    if(pen.p.length>=360||ptsUsed()+pen.p.length>=MAXPTS)return true;pen.p.push(r3(p.x),r3(p.y),r3(p.z));if(pen.m){G.lines.remove(pen.m);pen.m.geometry.dispose();pen.m=null}if(pen.p.length>=6){pen.m=lineMesh(pen.p,S.c);G.lines.add(pen.m)}G.r.shadowMap.needsUpdate=true;dirty=true;return true}
+  function penTo(x,y){const h=surf(x,y);if(!h)return false;const p=h.p.addScaledVector(h.n,.035),L=pen.p,n=L.length;if(n){const d=Math.hypot(p.x-L[n-3],p.y-L[n-2],p.z-L[n-1]);if(d<.06)return true;if(d>.75){penEnd();pen={p:[],m:null,to:[]}}}
+    if(pen.p.length>=360||ptsUsed()+pen.p.length>=MAXPTS)return true;pen.p.push(r3(p.x),r3(p.y),r3(p.z));return true}
+  function penFlush(){if(!pen||!pen.to.length)return;const Q=pen.to;pen.to=[];for(const q of Q)penTo(...q);if(pen.m){G.lines.remove(pen.m);pen.m.geometry.dispose();pen.m=null}if(pen.p.length>=6){pen.m=lineMesh(pen.p,S.c);G.lines.add(pen.m)}G.r.shadowMap.needsUpdate=true;dirty=true}
   function penEnd(drop){const o=pen;pen=null;if(!o)return;if(o.m){G.lines.remove(o.m);o.m.geometry.dispose()}dirty=true;if(drop||!o.p.length)return;if(ptsUsed()+o.p.length>MAXPTS-6||items.length>=MAX){say('Il y a déjà beaucoup de glaçage : gomme un trait pour continuer.');return}
     if(o.p.length===3)o.p.push(r3(o.p[0]+.03),o.p[1],o.p[2]);put([...items,['l',S.c,o.p]]);snd(0)}
   const ptr=new Map();let moved=false,pinch=0;
   cv.addEventListener('pointerdown',e=>{if(!G||Celebrate.active())return;try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
-    if(ptr.size>1){moved=true;pinch=0;penEnd(true);return}moved=false;if(tool==='l'){if(items.length>=MAX){full();return}pen={p:[],m:null};if(!penTo(e.clientX,e.clientY))pen=null}});
+    if(ptr.size>1){moved=true;pinch=0;penEnd(true);return}moved=false;if(tool==='l'){if(items.length>=MAX){full();return}pen={p:[],m:null,to:[]};if(!penTo(e.clientX,e.clientY))pen=null}});
   cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-    if(ptr.size===1&&pen){p.x=e.clientX;p.y=e.clientY;pen.to=[p.x,p.y];return}
+    if(ptr.size===1&&pen){p.x=e.clientX;p.y=e.clientY;pen.to.push([p.x,p.y]);return}
     if(!moved&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<9)return;moved=true;p.x=e.clientX;p.y=e.clientY;
     const k=1/ptr.size;G.th-=dx*.0085*k;G.ph=Math.max(.35,Math.min(1.5,G.ph-dy*.006*k));
     if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)G.d=Math.max(.5,Math.min(1.35,G.d*pinch/d));pinch=d}dirty=true});
-  const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);pinch=0;if(ptr.size)return;if(pen){if(pen.to)penTo(...pen.to);penEnd(e.type==='pointercancel');return}if(!moved&&e.type==='pointerup'&&G&&tool!=='l')tool==='x'?erase(p.x,p.y):place(p.x,p.y)};
+  const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);pinch=0;if(ptr.size)return;if(pen){penFlush();penEnd(e.type==='pointercancel');return}if(!moved&&e.type==='pointerup'&&G&&tool!=='l')tool==='x'?erase(p.x,p.y):place(p.x,p.y)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{if(!G)return;e.preventDefault();G.d=Math.max(.5,Math.min(1.35,G.d*(e.deltaY>0?1.07:.93)));dirty=true},{passive:false});
 
@@ -221,7 +223,7 @@ const Epices=(()=>{
 
   /* ---------- chargement de three.js, seulement à l'ouverture du jeu ---------- */
   function load3(){if(G||loading)return;msgT=0;msgEl.textContent='Le four chauffe…';loading=new Promise((ok,ko)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src='three.min.js';s.onload=ok;s.onerror=()=>{s.remove();ko()};document.head.append(s)}).then(()=>{T=window.THREE;init();sync();resize();icons();ui()}).catch(()=>{G=null;msgEl.textContent='La 3D ne démarre pas sur ce téléphone. Ferme l’appli, puis rouvre-la.'}).finally(()=>{loading=null})}
-  function frame(dt){if(msgT>0&&(msgT-=dt)<=0)ui();if(!G||!G.W)return;if(pen&&pen.to){const p=pen.to;pen.to=null;penTo(...p)}if(anim){anim.t+=dt;if(anim.t>=.32)anim=null;sync()}
+  function frame(dt){if(msgT>0&&(msgT-=dt)<=0)ui();if(!G||!G.W)return;penFlush();if(anim){anim.t+=dt;if(anim.t>=.32)anim=null;sync()}
     if(!dirty)return;dirty=false;draw();
     // téléphone lent : on baisse un peu la finesse de l'image pendant les mouvements
     if(moved&&ptr.size){if(dt>.034)G.slow++;else if(G.slow)G.slow-=.5;if(G.slow>25&&G.q>1){G.q=Math.max(1,G.q-.5);G.slow=0}}}
