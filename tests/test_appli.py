@@ -153,6 +153,7 @@ def test_pain_d_epices():
     outil('l'); a.mouse.move(*X(.3, .5)); a.mouse.down()
     for i in range(12): a.mouse.move(*X(.3 + i * .02, .5)); a.wait_for_timeout(40)
     a.mouse.up(); assert n() == 13 and a.evaluate("Epices._t().items[12][2].length") > 9
+    a.evaluate("document.querySelector('#epi-msg').textContent='long '.repeat(18)"); assert a.locator('#epi-cv').bounding_box() == q, 'la maison bouge avec le message'
     outil('x'); a.mouse.click(X(.4, .5)[0], X(.4, .5)[1] + 8); a.wait_for_timeout(100); assert n() == 12, 'gomme'
     a.click('#epi-undo'); assert n() == 13; a.click('#epi-redo'); assert n() == 12; a.click('#epi-undo')
     a.click('#epi-menu'); a.click('#epi-raz'); assert n() == 0 and not a.is_visible('#epi-ov'); a.click('#epi-undo'); assert n() == 13, 'tout enlever doit être annulable'
