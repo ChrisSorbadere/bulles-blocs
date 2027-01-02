@@ -153,7 +153,7 @@ const Epices=(()=>{
   new ResizeObserver(resize).observe(stage);
 
   /* ---------- poser, gommer, tracer ---------- */
-  function aim(x,y){const b=cv.getBoundingClientRect();G.ray.setFromCamera({x:(x-b.left)/b.width*2-1,y:1-(y-b.top)/b.height*2},G.cam)}
+  function aim(x,y){camera(G.cam,G.W/G.H);G.cam.updateMatrixWorld();const b=cv.getBoundingClientRect();G.ray.setFromCamera({x:(x-b.left)/b.width*2-1,y:1-(y-b.top)/b.height*2},G.cam)}
   function surf(x,y){aim(x,y);const h=G.ray.intersectObjects([...G.solid.children,G.snow],false)[0];if(!h)return null;const n=h.face.normal.clone();if(n.dot(G.ray.ray.direction)>0)n.negate();return{p:h.point,n,snow:h.object===G.snow}}
   const r3=v=>Math.round(v*1000)/1000;
   const full=()=>{if(items.length<MAX)return false;say('La maison est pleine : gomme un bonbon pour en ajouter.');snd(2);return true};

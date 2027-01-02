@@ -153,7 +153,7 @@ def test_pain_d_epices():
     outil('l'); a.mouse.move(*X(.3, .5)); a.mouse.down()
     for i in range(12): a.mouse.move(*X(.3 + i * .02, .5)); a.wait_for_timeout(40)
     a.mouse.up(); assert n() == 13 and a.evaluate("Epices._t().items[12][2].length") > 9
-    outil('x'); a.mouse.click(X(.4, .5)[0], X(.4, .5)[1] + 8); a.wait_for_timeout(100); assert n() == 12, 'gomme'
+    outil('x'); a.mouse.click(X(.4, .5)[0], X(.4, .5)[1] + 8); a.wait_for_timeout(100); assert n() == 12, ('gomme', n(), q, a.evaluate("[Epices._t().G.th,Epices._t().G.ph,Epices._t().G.d,Epices._t().G.W,Epices._t().G.H,document.querySelector('#epi-tray [data-t=x]').getAttribute('aria-pressed'),document.querySelector('#ask').hidden]"), a.evaluate("JSON.stringify(Epices._t().items)"))
     a.click('#epi-undo'); assert n() == 13; a.click('#epi-redo'); assert n() == 12; a.click('#epi-undo')
     a.click('#epi-menu'); a.click('#epi-raz'); assert n() == 0 and not a.is_visible('#epi-ov'); a.click('#epi-undo'); assert n() == 13, 'tout enlever doit être annulable'
     a.click('#epi-menu'); a.click('[data-h=chat]'); assert n() == 0 and a.is_disabled('#epi-undo'); a.click('#epi-menu'); a.click('[data-h=chau]'); assert n() == 13
